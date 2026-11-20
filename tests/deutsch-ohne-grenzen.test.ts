@@ -122,7 +122,8 @@ describe('Deutsch ohne Grenzen · integración', () => {
       category: 'Sprechen', kind: 'Unterricht / Kommunikationstraining', duration: '75 Minuten', unit: 8 });
     expect(e.topics).toEqual(['Sprechen', 'Alltag', 'Wortschatz', 'Satzbau', 'Kommunikation', 'Modalverben', 'Perfekt']);
     expect(createHash('sha256').update(html.replace(/\r\n?/g, '\n')).digest('hex')).toBe(e.sha256);
-    expect(parseCatalog(raw).some((p) => p.id === 'deutsch-ohne-grenzen')).toBe(true);
+    expect(parseCatalog(raw).find((p) => p.id === 'deutsch-ohne-grenzen')?.category).toBe('Sprechen');
+    expect(parseCatalog(raw).filter((p) => p.category === 'Sprechen').map((p) => p.id)).toEqual(['deutsch-ohne-grenzen']);
   });
 
   it('curso: sesión complementaria en «Ver» de la Lektion 8, sin nueva Lektion ni pasos nuevos', () => {

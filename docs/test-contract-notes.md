@@ -211,4 +211,5 @@ Expectativas que cambian a propósito (hay una presentación más; no se relajó
 - `tests/presentations.test.ts` y `tests/teacher-os.test.ts`: de once a doce presentaciones. Los cinco PDF no cambian.
 - `tests/course.test.ts` · `courseOrder`: el catálogo ordenado termina en `…, mein-alltag, deutsch-ohne-grenzen`.
 - `tests/course.test.ts` · «cubre todas las presentaciones» y «número de unidad»: el curso enlaza las presentaciones mediante `presentation`, `review` y ahora también `speaking`. La regla sigue siendo la misma: toda entrada del catálogo tiene que estar enlazada desde una Lektion.
+- Biblioteca de materiales: el catálogo admite `category` (opcional, validada en `parseCatalog`). `LIBRARY_TOPICS` suma la balda **Sprechen** (`/biblioteca#sprechen`), que filtra por categoría; Tema 1 se mantiene igual.
 - Pruebas nuevas: `tests/deutsch-ohne-grenzen.test.ts` (contenido e integración) y `tests/deutsch-ohne-grenzen-browser.mjs` (navegador real).

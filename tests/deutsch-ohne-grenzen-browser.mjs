@@ -215,6 +215,14 @@ try {
   await A.hover(`a[href="${DECK}"]`); await sleep(500);
   check(await waitFor(A, `(document.querySelector('#bs-card')?.textContent||'').includes('Sprechen')`, 3000), '/biblioteca: ficha con categoría Sprechen');
   await A.shot('biblioteca');
+  // Materiales · balda propia «Sprechen» (pestaña y enlace directo /biblioteca#sprechen)
+  await A.eval(`[...document.querySelectorAll('.lib-tabs [role=tab]')].find(b=>b.textContent.includes('Sprechen'))?.click();true`); await sleep(600);
+  check(await A.eval(`(()=>{const l=[...document.querySelectorAll('.bs-book a')].map(a=>a.getAttribute('href'));return l.length===1&&l[0]==='${DECK}'})()`), '/biblioteca · pestaña Sprechen: solo esta presentación');
+  await A.shot('biblioteca-sprechen');
+  await A.go('/biblioteca#sprechen');
+  check(await waitFor(A, `document.querySelector('.lib-tabs [aria-selected=true]')?.textContent.includes('Sprechen') && document.querySelectorAll('.bs-book a').length===1`), '/biblioteca#sprechen abre directamente la balda Sprechen');
+  await A.eval(`[...document.querySelectorAll('.lib-tabs [role=tab]')].find(b=>b.textContent.includes('Tema 1'))?.click();true`); await sleep(500);
+  check(await A.eval(`document.querySelectorAll('.bs-book a').length`) === 12, '/biblioteca · Tema 1 sigue con sus 12 libros');
   const others = await A.eval(`fetch('/presentaciones/catalogo.json').then(r=>r.json()).then(c=>c.map(p=>p.file))`);
   let all = true;
   for (const f of others) { const s = await A.eval(`fetch(${JSON.stringify(f)}).then(r=>r.status)`); if (s !== 200) { all = false; console.log('   ', f, s); } }

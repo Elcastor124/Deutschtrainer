@@ -6,10 +6,12 @@ import { COURSE, courseOrder, klausLessonHref, theoryHref } from '../course.ts';
 import { followLearningLink } from '../components/LearningNav.tsx';
 import '../library.css';
 
-/** Temas de la biblioteca. Cada tema agrupa las Lektionen de la ruta; para añadir Tema 2, añade otra entrada. */
-export const LIBRARY_TOPICS = [
+/** Temas de la biblioteca. Cada tema agrupa las Lektionen de la ruta; para añadir Tema 2, añade otra entrada.
+ *  Las categorías de material (p. ej. Sprechen) reúnen las presentaciones del catálogo con esa `category`. */
+export const LIBRARY_TOPICS: readonly { id: string; label: string; de: string; level: string; units?: readonly number[]; category?: string }[] = [
   { id: 'tema-1', label: 'Tema 1', de: 'Verstehen und anwenden', level: 'A1–A2', units: COURSE.filter((u) => !u.exam).map((u) => u.n) },
-] as const;
+  { id: 'sprechen', label: 'Sprechen', de: 'Einfach sprechen!', level: 'A1–A2', category: 'Sprechen' },
+];
 
 const unitTitle = (n?: number) => COURSE.find((u) => u.n === n)?.title.split(' · ')[0] ?? '';
 const isReview = (id: string) => COURSE.some((u) => u.review?.id === id);
@@ -26,14 +28,14 @@ export function Library() {
   const [entries, setEntries] = useState<Presentation[] | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [topic, setTopic] = useState<string>(LIBRARY_TOPICS[0].id);
+  const [topic, setTopic] = useState<string>(() => { const h = (typeof location !== 'undefined' ? location.hash ?? '' : '').slice(1); return LIBRARY_TOPICS.some((x) => x.id === h) ? h : LIBRARY_TOPICS[0].id; });
   useEffect(() => {
     let live = true; setError(false);
     void loadCatalog().then((x) => { if (live) setEntries(x); }).catch(() => { if (live) setError(true); });
     return () => { live = false; };
   }, [attempt]);
   const t = LIBRARY_TOPICS.find((x) => x.id === topic) ?? LIBRARY_TOPICS[0];
-  const items = (entries ?? []).filter((p) => p.unit !== undefined && (t.units as readonly number[]).includes(p.unit)).sort((a, b) => courseOrder(a.id) - courseOrder(b.id));
+  const items = (entries ?? []).filter((p) => t.category ? p.category === t.category : p.unit !== undefined && (t.units ?? []).includes(p.unit)).sort((a, b) => courseOrder(a.id) - courseOrder(b.id));
 
   return (
     <main className="dt-page lib-page">
