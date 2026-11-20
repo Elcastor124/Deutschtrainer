@@ -169,5 +169,27 @@
     "level": "A1–A2",
     "source": "mein-alltag.html (escrita en el repositorio)",
     "sha256": "d5ab0917512aae8103efddd81e610d0147ddb1cb5912f764ce915906848140da"
+  },
+  {
+    "id": "deutsch-ohne-grenzen",
+    "unit": 8,
+    "title": "Deutsch ohne Grenzen · Einfach sprechen!",
+    "description": "Sprechtraining (75 Minuten): Kommunikationstraining für den Unterricht. Schnelle Fragen, Bildbeschreibung, Rollenspiele mit Überraschungen, freies Sprechen (4–3–2) und Fehlerwerkstatt.",
+    "file": "/presentaciones/deutsch-ohne-grenzen.html",
+    "topics": [
+      "Sprechen",
+      "Alltag",
+      "Wortschatz",
+      "Satzbau",
+      "Kommunikation",
+      "Modalverben",
+      "Perfekt"
+    ],
+    "level": "A1–A2",
+    "source": "deutsch-ohne-grenzen.html (escrita en el repositorio)",
+    "category": "Sprechen",
+    "kind": "Unterricht / Kommunikationstraining",
+    "duration": "75 Minuten",
+    "sha256": "70185b748e4299a15cf6a2ab8d30e9e076e2971acd8f0c9f9ea3472e28316511"
   }
 ]

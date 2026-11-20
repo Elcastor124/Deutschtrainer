@@ -34,6 +34,8 @@ export interface CourseUnit {
   pdf?: boolean;
   /** Presentación extra de repaso (p. ej. el remaster 3D). */
   review?: { id: string; label: string };
+  /** Sesión complementaria de expresión oral (no cambia la numeración ni la progresión de la ruta). */
+  speaking?: { id: string; label: string };
   games: ('jenga' | 'jugar' | 'boxeo')[];
   /** Lecciones de «Clase con Klaus» (server/ai/lesson-bank-*) que explican la gramática de esta Lektion. */
   klaus?: string[];
@@ -102,7 +104,8 @@ const SEEDS: UnitSeed[] = [
   { id: 'mein-alltag', title: 'Mein Alltag · Modalverben y verbos separables', de: 'Ich muss meinen Bruder anrufen.', level: 'A1–A2',
     summary: 'Posesivos en Akkusativ (repaso), verbos modales y verbos separables en frases del día a día.',
     goals: ['Usar mein/dein/sein/ihr… en Akkusativ (meinen Bruder)', 'Conjugar können, müssen, wollen, dürfen y möchten', 'Poner el prefijo separable al final (Ich rufe … an)', 'Combinarlo: Ich muss meinen Bruder anrufen'],
-    topics: ['possessiv', 'modal', 'trennbar', 'satzbau'], presentation: 'mein-alltag', games: ['jenga', 'jugar'], klaus: ['poss-01', 'modal-01', 'trenn-01'] },
+    topics: ['possessiv', 'modal', 'trennbar', 'satzbau'], presentation: 'mein-alltag', games: ['jenga', 'jugar'], klaus: ['poss-01', 'modal-01', 'trenn-01'],
+    speaking: { id: 'deutsch-ohne-grenzen', label: 'Sprechtraining · Deutsch ohne Grenzen (75 min)' } },
   { id: 'road-to-b1', title: 'Die erste Prüfung · Simulacro', de: 'Viel Erfolg!', level: 'A1–A2 → B1',
     summary: 'Simulacro de examen de 105 minutos guiado por el profesor: lectura, dictado y audición.',
     goals: ['Leer un texto y responder con seguridad', 'Escribir un dictado', 'Entender audios cortos', 'Gestionar el tiempo de un examen'],
@@ -123,8 +126,9 @@ function buildSteps(u: UnitSeed): CourseStep[] {
     // Junto a la presentación: la teoría (para leerla con calma) y la clase de Klaus de ese tema, a un clic.
     const study: StepLink[] = u.klaus?.length ? [{ label: 'Ver la teoría', href: theoryHref(u.id) }, { label: 'Clase con Klaus', href: klausLessonHref(u.klaus[0]) }] : [];
     const reviewInVer: StepLink[] = u.noReviewStep && u.review ? [{ label: u.review.label, href: presentationHref(u.review.id), external: true }] : [];
+    const speaking: StepLink[] = u.speaking ? [{ label: u.speaking.label, href: presentationHref(u.speaking.id), external: true }] : [];
     steps.push(mk('ver', u.presentationNote ?? 'Abre la presentación de clase y recorre los ejemplos.', { label: 'Abrir presentación', href: presentationHref(pres), external: true },
-      [...study, ...(u.pdf ? [{ label: 'PDF con soluciones', href: pdfHref(pres), external: true }] : []), ...reviewInVer]));
+      [...study, ...(u.pdf ? [{ label: 'PDF con soluciones', href: pdfHref(pres), external: true }] : []), ...reviewInVer, ...speaking]));
     steps.push(mk('practicar', 'Preguntas sin tiempo de los temas de esta Lektion.', { label: 'Practicar ahora', href: `/practica${q}` }));
     // Los juegos (BlackCard, Jenga, Boxen) viven en /juegos: la ruta se centra en presentación, práctica y repaso.
     if (u.noReviewStep) return steps.map((s, i) => ({ ...s, n: i + 1 }));
@@ -183,6 +187,6 @@ export function unitStatus(unit: CourseUnit, done: ReadonlySet<string>): UnitSta
 
 /** Orden del curso para listar presentaciones (las que no estén en el curso van al final). */
 export function courseOrder(presentationId: string): number {
-  const i = COURSE.findIndex((u) => u.presentation === presentationId || u.review?.id === presentationId);
-  return i === -1 ? COURSE.length + 1 : i + (COURSE[i].review?.id === presentationId ? 0.5 : 0);
+  const i = COURSE.findIndex((u) => u.presentation === presentationId || u.review?.id === presentationId || u.speaking?.id === presentationId);
+  return i === -1 ? COURSE.length + 1 : i + (COURSE[i].review?.id === presentationId ? 0.5 : COURSE[i].speaking?.id === presentationId ? 0.75 : 0);
 }

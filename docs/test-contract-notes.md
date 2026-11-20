@@ -202,3 +202,13 @@ Simulacro de lectura A1–A2 (45 min, 25 Aufgaben, 25 puntos) con el mismo patr�
 - Progreso: el resultado entra como actividad `game: 'lesen'` (`ProgressLog.activity`). Por eso `GAMES_OK` en `server/progress.ts` incluye `lesen` (ampliación; los demás juegos no cambian). Teacher OS la muestra en la ficha del alumno (Aktivitäten) y «Mi espacio» en las últimas actividades.
 - /examenes: el bloque 3 («Próximamente A2/B1») pasa a ser el Leseverstehen; los «Próximamente» se renumeran 4 y 5. Hörverstehen y el simulacro A1–A2 no cambian.
 - Prueba de navegador: `tests/lesen-browser.mjs` (servidor propio con DATA_DIR temporal).
+
+## «Deutsch ohne Grenzen · Einfach sprechen!» (Sprechtraining 01)
+
+Presentación nativa de 75 minutos (`public/presentaciones/deutsch-ohne-grenzen.html`, 20 diapositivas) con el motor y los estilos de `unterwegs.html`. Las escenas son SVG originales dibujados en el propio HTML: no hay imágenes externas, APIs de IA ni red, salvo las fuentes y el renderer local de Klaus. Lo que anota el profesor (rúbrica y Fehlerwerkstatt) queda en el `localStorage` de su navegador. Se registra con `node scripts/catalog-native.mjs` (categoría Sprechen) y se enlaza como **sesión complementaria** dentro del paso «Ver» de la Lektion 8, mediante el campo `speaking` de `CourseUnit`. No crea una Lektion nueva ni cambia la numeración, los pasos o la progresión.
+
+Expectativas que cambian a propósito (hay una presentación más; no se relajó ninguna prueba):
+- `tests/presentations.test.ts` y `tests/teacher-os.test.ts`: de once a doce presentaciones. Los cinco PDF no cambian.
+- `tests/course.test.ts` · `courseOrder`: el catálogo ordenado termina en `…, mein-alltag, deutsch-ohne-grenzen`.
+- `tests/course.test.ts` · «cubre todas las presentaciones» y «número de unidad»: el curso enlaza las presentaciones mediante `presentation`, `review` y ahora también `speaking`. La regla sigue siendo la misma: toda entrada del catálogo tiene que estar enlazada desde una Lektion.
+- Pruebas nuevas: `tests/deutsch-ohne-grenzen.test.ts` (contenido e integración) y `tests/deutsch-ohne-grenzen-browser.mjs` (navegador real).

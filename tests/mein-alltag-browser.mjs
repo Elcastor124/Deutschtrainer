@@ -116,7 +116,7 @@ try {
   const others = await A.eval(`fetch('/presentaciones/catalogo.json').then(r=>r.json()).then(c=>c.map(p=>p.file))`);
   let all = true;
   for (const f of others) { const s = await A.eval(`fetch(${JSON.stringify(f)}).then(r=>r.status)`); if (s !== 200) { all = false; console.log('   ', f, s); } }
-  check(all && others.length === 11, `las ${others.length} presentaciones del catálogo responden 200`);
+  check(all && others.length === 12, `las ${others.length} presentaciones del catálogo responden 200`);
 } catch (e) { fails.push(String(e?.stack || e)); console.log(e); }
 await L.close();
 console.log(fails.length ? `MEIN-ALLTAG BROWSER FAIL (${fails.length})\n - ${fails.join('\n - ')}` : 'MEIN-ALLTAG BROWSER PASS');
