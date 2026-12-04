@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { SeasonEvents } from '../season/SeasonEvents.tsx';
 import { COURSE, GAME_INFO, STEP_META, nextStep, overallProgress, unitProgress, unitStatus } from '../course.ts';
 import { followLearningLink } from '../components/LearningNav.tsx';
 import { EXAMS } from './ExamHub.tsx';
@@ -180,6 +181,8 @@ export function Landing() {
         </div>
         <div className="dt-hero-visual"><Hero3D /></div>
       </section>
+
+      <SeasonEvents />
 
       {/* ── Continúa donde lo dejaste ── */}
       <section className="dt-resume" aria-labelledby="resume-title" data-reveal>

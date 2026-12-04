@@ -10,6 +10,14 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>window.__dtBootStart = performance.now();</script>
+    <script>
+      // Modo Navidad (1 dic – 6 ene): mismo criterio que src/season/season.ts, aplicado antes del primer pintado.
+      try {
+        var q = new URLSearchParams(location.search).get('navidad'), d = new Date(), m = d.getMonth();
+        var on = q === '1' || sessionStorage.getItem('dt:season-force') === '1' || (q !== '0' && localStorage.getItem('dt:season-off') !== '1' && (m === 11 || (m === 0 && d.getDate() <= 6)));
+        if (on) document.documentElement.setAttribute('data-dt-season', 'xmas');
+      } catch (e) {}
+    </script>
     <style>
       /* Preloader: painted from the first HTML byte, before any JS or webfont.
          Only opacity/transform/stroke animate, so it stays smooth while the bundle parses. */
@@ -26,6 +34,7 @@
       .dt-preloader-bar { position: relative; width: 132px; height: 1px; overflow: hidden; background: #f2f1ee1c; }
       .dt-preloader-bar b { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, #ff3832 40%, #e9b949 70%, transparent); animation: dt-pre-sweep 1300ms cubic-bezier(.45,0,.55,1) infinite; will-change: transform; }
       .dt-preloader-label { margin: -14px 0 0; font: 500 10px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: .32em; text-transform: uppercase; color: #8d8a82; }
+      html[data-dt-season='xmas'] .dt-preloader-label::after { content: ' · Frohe Weihnachten'; color: #e9b949; }
       @keyframes dt-pre-draw { to { stroke-dashoffset: 0; } }
       @keyframes dt-pre-pop { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
       @keyframes dt-pre-breathe { from { transform: scale(.9); opacity: .65; } to { transform: scale(1.08); opacity: 1; } }

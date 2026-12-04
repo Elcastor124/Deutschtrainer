@@ -20,7 +20,9 @@ describe('skins de Klaus', () => {
     expect(new Set(KLAUS_SKINS.map((s) => s.id)).size).toBe(KLAUS_SKINS.length);
     expect(KLAUS_SKINS.length).toBeGreaterThan(40);
     const owned: string[] = [];
-    for (let i = 0; i < KLAUS_SKINS.length - 1; i++) { const s = rollSkin(owned, (i * 0.37) % 1)!; expect(owned).not.toContain(s.id); owned.push(s.id); }
+    // Las exclusivas de evento (Adventskalender) nunca salen en las cajas.
+    const rollable = KLAUS_SKINS.filter((x) => !x.exclusive).length;
+    for (let i = 0; i < rollable - 1; i++) { const s = rollSkin(owned, (i * 0.37) % 1)!; expect(owned).not.toContain(s.id); expect(s.exclusive).toBeUndefined(); owned.push(s.id); }
     expect(rollSkin(owned, 0.5)).toBeNull();
   });
   it('ganador semanal: 1 lootbox una vez; abrir, equipar solo lo propio; el resto no se ve afectado', async () => {

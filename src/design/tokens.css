@@ -133,3 +133,20 @@ body[data-theme='workshop'] {
   /* Tecla con recorrido del aparato: box-shadow: var(--dt-key-shadow) (la altura sale de --depth, 3–6px). */
   --dt-key-shadow: 0 var(--depth, 4px) 0 var(--skirt);
 }
+
+/* ── 4. Temporada: Navidad (src/season/). Un tema = un bloque: html[data-dt-season='xmas'] ──
+   La identidad no cambia (negro · rojo · oro ya son navideños): solo se añaden nieve y abeto. */
+:root {
+  --dt-snow: #F6F3EC;
+  --dt-snow-shade: #CFD6DC;
+  --dt-snow-veil: rgba(246, 243, 236, 0.14);
+  --dt-pine: #3E9A63;
+  --dt-pine-deep: #17452B;
+  --dt-xmas-red: #E5332D;
+  --dt-xmas-red-deep: #7E1613;
+  --dt-xmas-night: #0b1016;
+  --dt-xmas-glow-red: rgba(255, 56, 50, 0.55);
+  --dt-xmas-glow-gold: rgba(233, 185, 73, 0.6);
+  --dt-xmas-glow-pine: rgba(95, 211, 141, 0.5);
+  --dt-xmas-glow-snow: rgba(246, 243, 236, 0.5);
+}

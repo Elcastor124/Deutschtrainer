@@ -11,6 +11,8 @@ import './styles.css';
 import { App } from './App.tsx';
 import { runBoot } from './brand/boot.ts';
 import { watchVersion } from './version-watch.ts';
+import { bootSeason } from './season/season.ts';
+bootSeason();
 watchVersion();
 
 createRoot(document.getElementById('root') as HTMLElement).render(<App />);

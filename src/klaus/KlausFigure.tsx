@@ -4,6 +4,7 @@ import './klaus.css';
 import type { KlausSkinDef } from '../../shared/klaus-skins.ts';
 import { loadKlausEngine, REACTION_STATE, type KlausController } from './engine.ts';
 import { KlausFigureSvg, reactionSkin, type KlausSkin } from './KlausFigureSvg.tsx';
+import { useSeasonOn } from '../season/season.ts';
 
 export { reactionSkin, type KlausSkin };
 
@@ -43,14 +44,16 @@ export function KlausFigure({ reaction = 'idle', reducedMotion = false, skin, lo
     });
     return () => { dead = true; ctl.current?.destroy(); ctl.current = null; };
   }, []);
-  useEffect(() => { ctl.current?.setSkin(skinId); }, [skinId, engine]);
+  // El gorro de temporada lo pinta el motor (window.__dtSeasonHat): al cambiar el modo, se redibuja también el fotograma fijo.
+  const season = useSeasonOn();
+  useEffect(() => { ctl.current?.setSkin(skinId); }, [skinId, engine, season]);
   useEffect(() => { ctl.current?.setState(state); }, [state, engine]);
   useEffect(() => { ctl.current?.setAnimationsEnabled(animated); }, [animated, engine]);
 
   if (engine === 'failed') return <KlausFigureSvg reaction={reaction} reducedMotion={reducedMotion} look={look} />;
   const celebrating = ['correct', 'streak3', 'streak5', 'streak10', 'complete'].includes(reaction);
   return <div className="klaus-figure klaus-canvas" aria-hidden="true" data-klaus-figure="" data-klaus-engine="canvas" data-klaus-ready={engine === 'ready' ? 'true' : 'false'}
-    data-klaus-reaction={reaction} data-klaus-engine-state={state} data-klaus-skin={skinId} data-klaus-look={look?.id ?? 'default'} data-klaus-motion={animated ? 'full' : 'reduced'}
+    data-klaus-reaction={reaction} data-klaus-engine-state={state} data-klaus-skin={skinId} data-klaus-look={look?.id ?? 'default'} data-klaus-motion={animated ? 'full' : 'reduced'} data-klaus-season={season ? 'xmas' : undefined}
     {...(celebrating && animated ? { 'data-klaus-burst': '' } : {})}>
     <canvas ref={canvas} />
   </div>;

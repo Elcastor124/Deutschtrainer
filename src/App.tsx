@@ -43,6 +43,9 @@ import { NotFound } from './views/NotFound.tsx';
 import { isKnownRoute, routeTitle } from '../shared/routes.ts';
 import { DailyNudge } from './components/DailyNudge.tsx';
 import { usePath } from './util.ts';
+import { SeasonLayer } from './season/SeasonLayer.tsx';
+import { Adviento } from './adviento/Adviento.tsx';
+import { Regalo } from './adviento/Regalo.tsx';
 
 export function App() {
   const path = usePath();
@@ -61,6 +64,7 @@ export function App() {
   // Título propio por página (pestaña, historial y Google). Teacher OS y salas lo gestionan igual por la tabla común.
   useEffect(() => { const t = routeTitle(path); document.title = t ?? 'Página no encontrada · Deutschtrainer'; }, [path]);
   const ref = /^\/i\/([A-Za-z0-9]{4,12})\/?$/.exec(path);
+  const gift = /^\/regalo\/([A-Za-z0-9]{4,12})\/?$/.exec(path);
   let screen;
   if (boxing) screen = <Boxing />;
   else if (m && m[1] === 't') screen = <Teacher key={m[2]} code={m[2] === 'new' ? 'new' : m[2].toUpperCase()} />;
@@ -84,6 +88,8 @@ export function App() {
   else if (/^\/tablon\/?$/.test(path)) screen = <Tablon />;
   else if (/^\/plus\/?$/.test(path)) screen = <PlusPage />;
   else if (/^\/invitar\/?$/.test(path)) screen = <Invite />;
+  else if (/^\/adviento\/?$/.test(path)) screen = <Adviento />;
+  else if (gift) screen = <Regalo key={gift[1]} code={gift[1]} />;
   else if (ref) screen = <InviteLanding key={ref[1]} code={ref[1]} />;
   else if (/^\/teoria\/[\w-]+\/?$/.test(path)) screen = <Teoria key={path} unitId={path.split('/')[2]} />;
   else if (/^\/mision\/?$/.test(path)) screen = <Mission />;
@@ -98,5 +104,5 @@ export function App() {
   else if (/^\/jugar\/?$/.test(path) || invited) screen = <GameSetup mode="blackcard" />;
   else if (path === '/' || path === '') screen = <Landing />;
   else screen = isKnownRoute(path) ? <Landing /> : <NotFound />;
-  return <><AmbientField path={path} search={search} /><Intro path={path} search={search} />{!teacherOs && <LearningNav path={invited ? '/jugar' : path} />}{!teacherOs && <DailyNudge path={path} />}<PageTransition path={path}>{screen}</PageTransition><ScrollReveal path={path} /><AchievementWatcher path={path} />{!teacherOs && <HomeworkNotice path={path} />}</>;
+  return <><AmbientField path={path} search={search} /><SeasonLayer path={path} search={search} /><Intro path={path} search={search} />{!teacherOs && <LearningNav path={invited ? '/jugar' : path} />}{!teacherOs && <DailyNudge path={path} />}<PageTransition path={path}>{screen}</PageTransition><ScrollReveal path={path} /><AchievementWatcher path={path} />{!teacherOs && <HomeworkNotice path={path} />}</>;
 }

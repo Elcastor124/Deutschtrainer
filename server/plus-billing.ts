@@ -11,7 +11,7 @@ const DAY = 86_400_000;
 
 export interface Payment { at: number; months: number; eur: number; /** «manual»: confirmado por el profesor. «bizum» = registros antiguos. */ method: 'manual' | 'bizum' }
 /** Días regalados (invitar a un amigo). No son pagos: no cuentan como ingresos. */
-export interface Bonus { at: number; days: number; reason: 'referral'; ref?: string }
+export interface Bonus { at: number; days: number; reason: 'referral' | 'advent'; ref?: string }
 export interface Sub { until: number | null; trialAt?: number; trialUntil?: number; payments: Payment[]; bonuses?: Bonus[] }
 interface Data { version: 1; subs: Record<string, Sub> }
 

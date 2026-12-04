@@ -97,9 +97,9 @@ export function KlausSkins() {
                       <span className="ks-fig"><KlausFigure look={s} still /></span>
                       <b>{s.label}</b>{on && <span className="ks-dot" aria-hidden="true" />}
                     </button>
-                    : <div className="ks-pick" aria-label={`${RARITY_LABEL[s.rarity]} sin desbloquear`}>
+                    : <div className="ks-pick" aria-label={s.exclusive ? 'Skin exclusiva del Adventskalender, sin desbloquear' : `${RARITY_LABEL[s.rarity]} sin desbloquear`} data-ks-exclusive={s.exclusive ? '' : undefined}>
                       <span className="ks-fig"><span className="ks-lock" aria-hidden="true" style={{ '--a': s.accent } as CSSProperties} /></span>
-                      <b>???</b>
+                      <b>{s.exclusive ? 'Adviento' : '???'}</b>
                     </div>}
                 </li>;
               })}

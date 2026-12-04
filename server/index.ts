@@ -41,6 +41,9 @@ import { AiUsage } from './ai/usage.ts';
 import { FreeAccess, lektionOfPresentation } from './free-access.ts';
 import { PlusBilling, PLUS_PRICE_EUR, TRIAL_DAYS } from './plus-billing.ts';
 import { Referrals, REFERRAL_DAYS } from './referrals.ts';
+import { Advent } from './advent.ts';
+import { ADVENT, ADVENT_GIFT_DAYS, adventSeason } from '../shared/advent.ts';
+import { KLAUS_DEFAULT } from '../shared/klaus-skins.ts';
 import { isKnownRoute, SITEMAP_PATHS } from '../shared/routes.ts';
 import { MockLlm } from './ai/mock-llm.ts';
 import { buildProviders, loadAiConfig, OpenRouterFreeLlm } from './ai/providers.ts';
@@ -386,7 +389,23 @@ function activateReferral(inviteeId: string) {
   if (r.inviter && accounts.byId(r.inviter)) plusBilling.grantDays(r.inviter, REFERRAL_DAYS, 'referral', `by:${r.invitee}`, hasUndatedPlus(r.inviter));
   console.log(`[referral] activada: +${REFERRAL_DAYS} días a ambos`);
 }
-progressHandler.log.onRecord = (ev) => { if (isAccountProfile(ev.profile) && referrals.data.byInvitee[ev.profile]?.status === 'pending') activateReferral(ev.profile); };
+// Adventskalender: puertas, premios y el enlace-regalo de una semana de Plus para un amigo nuevo (ver server/advent.ts).
+const advent = new Advent({ dataDir: DATA_DIR });
+/** Día local para el calendario. ADVENT_TODAY=YYYY-MM-DD lo fija en desarrollo (nunca se define en producción). */
+const adventDay = () => (/^\d{4}-\d{2}-\d{2}$/.test(process.env.ADVENT_TODAY ?? '') ? process.env.ADVENT_TODAY! : madridDay(Date.now()));
+function activateGift(inviteeId: string) {
+  const g = advent.activate(inviteeId); if (!g) return;
+  plusBilling.grantDays(inviteeId, ADVENT_GIFT_DAYS, 'advent', `gift:${g.code}`, hasUndatedPlus(inviteeId));
+  // Quien regaló gana una caja de skin de Klaus.
+  const owner = accounts.byId(g.owner);
+  if (owner) { (owner.klaus ??= { owned: [], equipped: KLAUS_DEFAULT, boxes: 0, won: [] }).boxes++; accounts.persist(); }
+  console.log(`[advent] regalo activado: +${ADVENT_GIFT_DAYS} días al amigo, +1 caja a quien regaló`);
+}
+progressHandler.log.onRecord = (ev) => {
+  if (!isAccountProfile(ev.profile)) return;
+  if (referrals.data.byInvitee[ev.profile]?.status === 'pending') activateReferral(ev.profile);
+  if (advent.receivedBy(ev.profile)?.status === 'pending') activateGift(ev.profile);
+};
 let presCatalog: { id: string; unit?: number }[] = [];
 try { presCatalog = JSON.parse(readFileSync(join(ROOT, 'public', 'presentaciones', 'catalogo.json'), 'utf8')); } catch { /* sin catálogo: nada que limitar */ }
 const klausAi = createKlausAi({
@@ -400,7 +419,7 @@ const tablon = createTablon({
   hasActivity: (id) => progressHandler.log.events.some((e) => e.profile === id) || klausAi.active(id),
 });
 const courseProgress = createCourseProgress({ accounts, store: new CourseProgressStore(DATA_DIR) });
-const forgetAccount = (id: string) => { courseProgress.forget(id); lesenHandler.forget(id); delete store.data.profiles[id]; store.saveSoon(); teacherData.forget(id); learningStore.forget(id); klausAi.forget(id); tablon.forget(id); freeAccess.forget(id); plusBilling.forget(id); referrals.forget(id); };
+const forgetAccount = (id: string) => { advent.forget(id); courseProgress.forget(id); lesenHandler.forget(id); delete store.data.profiles[id]; store.saveSoon(); teacherData.forget(id); learningStore.forget(id); klausAi.forget(id); tablon.forget(id); freeAccess.forget(id); plusBilling.forget(id); referrals.forget(id); };
 playApi.setOnRemoved(forgetAccount);
 const teacherOs = createTeacherOs({
   accounts, guard, log: () => progressHandler.log, bank, data: teacherData, publicDir: join(ROOT, 'public'), onRemoved: forgetAccount, learning: (id) => learning.history(id),
@@ -457,6 +476,61 @@ function httpJson(res: ServerResponse, status: number, body: unknown, err?: unkn
   res.end(JSON.stringify(body));
 }
 
+/**
+ * Adventskalender: GET /api/advent/state (público; con cuenta incluye lo abierto y su regalo) · POST /api/advent/open { day }
+ * · GET /api/advent/gift/check?code= (público) · POST /api/advent/gift/claim { code }.
+ */
+async function adventApi(req: IncomingMessage, res: ServerResponse, url: URL) {
+  res.setHeader('content-type', 'application/json; charset=utf-8'); res.setHeader('cache-control', 'no-store');
+  const route = url.pathname.slice('/api/advent/'.length);
+  const out = (status: number, body: unknown) => { res.statusCode = status; return res.end(JSON.stringify(body)); };
+  const s = adventSeason(adventDay());
+  const who = identify(accounts, req);
+  const a = who.kind === 'account' ? who.account : null;
+  const alias = (id?: string) => (id ? accounts.byId(id)?.alias ?? 'Cuenta borrada' : null);
+  const state = () => {
+    const gift = a ? advent.giftOf(a.id, s.season) : null, got = a ? advent.receivedBy(a.id) : null;
+    return {
+      season: s.season, open: s.open, today: s.today, logged: !!a, opened: a ? advent.opened(a.id, s.season) : [],
+      gift: gift ? { code: gift.code, status: gift.status, friend: alias(gift.invitee) } : null,
+      received: got ? { from: alias(got.owner), status: got.status, days: ADVENT_GIFT_DAYS } : null,
+      boxes: a?.klaus?.boxes ?? 0, plusUntil: a ? plusBilling.untilOf(a.id) : null,
+    };
+  };
+  if (route === 'state' && req.method === 'GET') {
+    // La primera actividad pudo ser con Klaus (no pasa por el registro de progreso): se comprueba aquí también.
+    if (a && advent.receivedBy(a.id)?.status === 'pending' && klausAi.active(a.id)) activateGift(a.id);
+    return out(200, state());
+  }
+  if (route === 'gift/check' && req.method === 'GET') {
+    const g = advent.gift(url.searchParams.get('code'));
+    const from = g ? accounts.byId(g.owner)?.alias ?? null : null;
+    return out(200, g && from ? { ok: true, alias: from, days: ADVENT_GIFT_DAYS, used: g.status !== 'open' } : { ok: false });
+  }
+  if (req.method !== 'POST' || (route !== 'open' && route !== 'gift/claim')) return out(404, { error: 'No existe.' });
+  if (!a) return out(401, { error: 'Inicia sesión para abrir puertas y guardar tus premios.' });
+  let raw = '';
+  for await (const chunk of req) { raw += chunk; if (raw.length > 512) return out(413, { error: 'Petición demasiado grande.' }); }
+  let input: Record<string, unknown> = {};
+  try { input = JSON.parse(raw || '{}'); } catch { return out(400, { error: 'JSON no válido.' }); }
+  if (route === 'open') {
+    const r = advent.open(a.id, s.season, input.day, s.open ? s.today : 0);
+    if (!r.ok) return out(r.code === 'day' ? 404 : 409, { error: r.error, code: r.code });
+    const k = (a.klaus ??= { owned: [], equipped: KLAUS_DEFAULT, boxes: 0, won: [] });
+    const reward = r.reward; let granted = true;
+    if (reward.kind === 'box') { k.boxes++; accounts.persist(); }
+    else if (reward.kind === 'skin') { if (!k.owned.includes(reward.skin)) k.owned.push(reward.skin); accounts.persist(); }
+    else if (reward.kind === 'plus') granted = plusBilling.grantDays(a.id, reward.days, 'advent', `advent:${s.season}:${r.day}`, hasUndatedPlus(a.id)).granted;
+    else if (reward.kind === 'gift') advent.giftOf(a.id, s.season, true);
+    return out(200, { ...state(), day: r.day, reward, granted, word: ADVENT[r.day - 1].de });
+  }
+  const r = advent.claimGift(a, input.code, guard.ip(req), madridDay(Date.now()), !!referrals.data.byInvitee[a.id]);
+  if (!r.ok) return out(r.code === 'code' ? 404 : 409, { error: r.error, code: r.code });
+  // Si ya tenía actividad (raro en una cuenta nueva), se activa al momento.
+  if (progressHandler.log.events.some((e) => e.profile === a.id) || klausAi.active(a.id)) activateGift(a.id);
+  return out(200, state());
+}
+
 /** Invita a un amigo: GET /api/referral/me · GET /api/referral/check?code= (público) · POST /api/referral/claim { code }. */
 async function referralApi(req: IncomingMessage, res: ServerResponse, url: URL) {
   res.setHeader('content-type', 'application/json; charset=utf-8'); res.setHeader('cache-control', 'no-store');
@@ -479,6 +553,7 @@ async function referralApi(req: IncomingMessage, res: ServerResponse, url: URL) 
     for await (const chunk of req) { raw += chunk; if (raw.length > 512) { res.statusCode = 413; return res.end(JSON.stringify({ error: 'Petición demasiado grande.' })); } }
     let input: Record<string, unknown> = {};
     try { input = JSON.parse(raw || '{}'); } catch { res.statusCode = 400; return res.end(JSON.stringify({ error: 'JSON no válido.' })); }
+    if (advent.receivedBy(a.id)) { res.statusCode = 409; return res.end(JSON.stringify({ error: 'Tu cuenta ya entró con un regalo de Adviento.', code: 'already' })); }
     const r = referrals.claim(a, input.code, guard.ip(req), madridDay(Date.now()));
     if (!r.ok) { res.statusCode = r.code === 'code' ? 404 : 409; return res.end(JSON.stringify({ error: r.error, code: r.code })); }
     // Si ya tenía actividad (raro en una cuenta nueva), se premia al momento.
@@ -568,6 +643,7 @@ function serve(req: IncomingMessage, res: ServerResponse) {
     const i = plusBilling.info(a.id);
     return res.end(JSON.stringify({ plan: planOfAccount(a), until: i.until, trial: i.trial, trialUsed: i.trialUsed, trialDays: TRIAL_DAYS, price: PLUS_PRICE_EUR }));
   }
+  if (url.pathname.startsWith('/api/advent/')) return void adventApi(req, res, url).catch((e: unknown) => httpJson(res, 500, { error: 'Error con el calendario de Adviento.' }, e));
   if (url.pathname.startsWith('/api/referral/')) return void referralApi(req, res, url).catch((e: unknown) => httpJson(res, 500, { error: 'Error con la invitación.' }, e));
   // Aviso diario al entrar (solo dentro de la web): racha, misión, repasos pendientes, cupo Free y Plus que caduca.
   if (url.pathname === '/api/daily') {
@@ -676,7 +752,7 @@ let closing = false;
 const shutdown = async () => {
   if (closing) return; closing = true;
   store.data.rooms = Object.fromEntries([...rooms].map(([k, r]) => [k, r.s]));
-  store.flush(); progressHandler.log.flush(); klausAi.flush(); tablon.flush(); courseProgress.flush(); freeAccess.flush(); plusBilling.flush(); referrals.flush();
+  store.flush(); progressHandler.log.flush(); klausAi.flush(); tablon.flush(); courseProgress.flush(); freeAccess.flush(); plusBilling.flush(); referrals.flush(); advent.flush();
   // Última subida antes de apagar (un deploy en Render manda SIGTERM): como mucho 8 s.
   await Promise.race([cloud.flush(), new Promise((r) => setTimeout(r, 8000))]);
   instanceLock.release(); process.exit(0);

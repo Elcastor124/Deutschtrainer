@@ -65,12 +65,28 @@ const COMMENTS: Record<KlausReaction, readonly string[]> = {
   ],
 };
 
+/** Frases de temporada: con el modo Navidad encendido se intercalan con las habituales (una de cada dos). */
+const XMAS: Partial<Record<KlausReaction, readonly string[]>> = {
+  waving: ['Frohe Weihnachten! Hoy practico con gorro. Abriga esas declinaciones.', 'Ho, ho… miau. Soy Klaus; el trineo está aparcado en doble fila.'],
+  idle: ['Sin prisa: fuera nieva y aquí dentro hay «Plätzchen».', 'Estoy vigilando a los renos. Tú sigue cuando quieras.'],
+  thinking: ['Denkpause con «Glühwein»… el mío es sin alcohol, soy un gato.', 'Piensa con calma. Hasta el «Weihnachtsmann» revisa su lista dos veces.'],
+  correct: ['Richtig! Eso va directo a la lista de los que se portan bien.', 'Sehr gut! Un acierto más y te presto el gorro.', 'Wunderbar! Los renos han aplaudido. Con las pezuñas, pero cuenta.'],
+  support: ['Kein Problem. Ni el primer «Lebkuchen» sale perfecto. Otra vez.', 'Alles gut: en diciembre los errores también se envuelven y se aprenden.'],
+  streak3: ['Drei! Tres seguidas: suenan las «Glocken».'],
+  streak5: ['Fünf! Racha de cinco: el trineo va con turbo.'],
+  streak10: ['Zehn! Diez seguidas. «Frohes Fest!» El gorro te queda mejor que la corona.'],
+  complete: ['Geschafft! Sesión terminada. «Schöne Feiertage» y a por el «Stollen».'],
+};
+const seasonOn = () => typeof document !== 'undefined' && document.documentElement.dataset.dtSeason === 'xmas';
+
 /** Local, deterministic per-state rotation. Network renders never advance this deck. */
 export class KlausComments {
   private counts = new Map<KlausReaction, number>();
   private previous = '';
   next(kind: KlausReaction): string {
-    const deck = COMMENTS[kind];
+    const extra = seasonOn() ? XMAS[kind] : undefined;
+    // Con temporada: habitual, navideña, habitual… (misma rotación determinista, baraja más larga).
+    const deck = extra ? COMMENTS[kind].flatMap((line, i) => (i < extra.length ? [extra[i], line] : [line])) : COMMENTS[kind];
     let index = this.counts.get(kind) ?? 0;
     if (deck[index % deck.length] === this.previous) index++;
     this.previous = deck[index % deck.length];

@@ -1,6 +1,6 @@
 // Skins de Klaus (catálogo compartido servidor/cliente). Paletas tomadas de klaus_vector.py (renderer de escritorio).
 export type KlausRarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
-export interface KlausSkinDef { id: string; label: string; line: string; accent: string; secondary: string; glow: boolean; rarity: KlausRarity; emoji: string }
+export interface KlausSkinDef { id: string; label: string; line: string; accent: string; secondary: string; glow: boolean; rarity: KlausRarity; emoji: string; /** Solo se consigue en un evento (Adventskalender): no sale en las cajas. */ exclusive?: true }
 
 export const KLAUS_SKINS: KlausSkinDef[] = [
   { id: 'default', label: 'ORIGINAL', line: '#F4F4F4', accent: '#F2C65D', secondary: '#777777', glow: false, rarity: 'common', emoji: '' },
@@ -55,6 +55,11 @@ export const KLAUS_SKINS: KlausSkinDef[] = [
   { id: 'agent', label: 'AGENT', line: '#F4F4F4', accent: '#5E5CE6', secondary: '#30D158', glow: false, rarity: 'common', emoji: '🕵️' },
   { id: 'prototype', label: 'PROTOTYPE', line: '#F4F4F4', accent: '#FFD60A', secondary: '#30D158', glow: false, rarity: 'legendary', emoji: '🧪' },
   { id: 'fernsehturm', label: 'FERNSEHTURM', line: '#F4F4F4', accent: '#34C759', secondary: '#FF9F0A', glow: false, rarity: 'legendary', emoji: '🗼' },
+  // Exclusivas del Adventskalender (días 10, 17 y 24).
+  { id: 'bescherung', label: 'BESCHERUNG', line: '#FFE08A', accent: '#FFC233', secondary: '#FF3B3B', glow: true, rarity: 'legendary', emoji: '🎁', exclusive: true },
+  { id: 'engel', label: 'ENGEL', line: '#FFFFFF', accent: '#DCE6F2', secondary: '#FFD466', glow: true, rarity: 'epic', emoji: '😇', exclusive: true },
+  { id: 'krampus', label: 'KRAMPUS', line: '#FFFFFF', accent: '#FF3B3B', secondary: '#FF3B3B', glow: true, rarity: 'epic', emoji: '😈', exclusive: true },
+  { id: 'winterschal', label: 'WINTERSCHAL', line: '#FFFFFF', accent: '#4DB2FF', secondary: '#4DB2FF', glow: true, rarity: 'epic', emoji: '🧣', exclusive: true },
 ];
 export const KLAUS_DEFAULT = 'default';
 export const RARITY_LABEL: Record<KlausRarity, string> = { common: 'Común', rare: 'Rara', epic: 'Épica', legendary: 'Legendaria', mythic: 'Mítica' };
@@ -64,7 +69,7 @@ export const klausSkin = (id: string | null | undefined): KlausSkinDef => KLAUS_
 
 /** Elige una skin que el alumno aún no tiene (rnd ∈ [0,1)). null si ya las tiene todas. */
 export function rollSkin(owned: readonly string[], rnd: number): KlausSkinDef | null {
-  const pool = KLAUS_SKINS.filter((s) => s.id !== KLAUS_DEFAULT && !owned.includes(s.id));
+  const pool = KLAUS_SKINS.filter((s) => s.id !== KLAUS_DEFAULT && !s.exclusive && !owned.includes(s.id));
   if (!pool.length) return null;
   const total = pool.reduce((m, s) => m + RARITY_WEIGHT[s.rarity], 0);
   let x = rnd * total;

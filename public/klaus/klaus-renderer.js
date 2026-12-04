@@ -141,6 +141,12 @@ for (_sid of _PROCEDURAL_SKINS) {
   _pysetdefault(SKINS, _sid, new KlausSkinStyle(_sid, _sid.replace("_", " ").toUpperCase(), "#F4F4F4", "#FF3B30", "#777777", "procedural"));
 }
 _pyupdate(SKINS, {["analog"]: new KlausSkinStyle("analog", "ANALOG", "#E8C85A", "#E8C85A", "#B9B1A0"), ["metro"]: new KlausSkinStyle("metro", "METRO 3_AM", "#F1EFE9", "#8B5A3C", "#4A403A"), ["crt"]: new KlausSkinStyle("crt", "CRT", "#4D9A5F", "#397A4A", "#285237"), ["berliner"]: new KlausSkinStyle("berliner", "OCTERFEST", "#F4F1E8", "#D7A93A", "#315D3A"), ["glyph"]: new KlausSkinStyle("glyph", "GLYPH", "#F4F4F4", "#FFFFFF", "#777777"), ["pilot"]: new KlausSkinStyle("pilot", "PILOT", "#F4F4F4", "#5D96DA", "#254D7C"), ["kernel"]: new KlausSkinStyle("kernel", "KERNEL", "#A8FFB0", "#5AD66F", "#214D2A", "procedural", true), ["skater"]: new KlausSkinStyle("skater", "SKATER", "#F4F4F4", "#8E55B8", "#5B356E"), ["vinyl"]: new KlausSkinStyle("vinyl", "VINYL", "#F4F4F4", "#C99C48", "#5F5041"), ["alpen"]: new KlausSkinStyle("alpen", "ALPEN", "#F4F4F4", "#B94D45", "#6E8DA0"), ["void"]: new KlausSkinStyle("void", "VOID", "#F5F0FA", "#9C28D7", "#551069", "procedural", true), ["monolith"]: new KlausSkinStyle("monolith", "MONOLITH", "#F6F0E5", "#FFE20A", "#79513F", "procedural", true), ["ghost"]: new KlausSkinStyle("ghost", "GHOST", "#EDEAF8", "#9D6BFF", "#5F4A85", "procedural", true), ["glitch"]: new KlausSkinStyle("glitch", "GLITCH", "#FFFFFF", "#FF3FA4", "#2DD7FF", "procedural", true), ["maestro"]: new KlausSkinStyle("maestro", "MAESTRO", "#F4F1E8", "#D7B55A", "#8B7A4D", "procedural", true), ["mechanic"]: new KlausSkinStyle("mechanic", "MECHANIC", "#F2F2F2", "#FF8A2A", "#6E7377", "procedural", true), ["noir"]: new KlausSkinStyle("noir", "NOIR", "#ECEBE8", "#C9B88A", "#46484B", "procedural", true), ["null"]: new KlausSkinStyle("null", "NULL", "#F4F4F4", "#FF334F", "#44474A", "procedural", true), ["rockstar"]: new KlausSkinStyle("rockstar", "ROCKSTAR", "#F6F2ED", "#FF2D55", "#8A5CFF", "procedural", true), ["ubahn_ghost"]: new KlausSkinStyle("ubahn_ghost", "U-BAHN GHOST", "#E8F1F7", "#91A8BC", "#566B7C", "procedural", true), ["astronaut"]: new KlausSkinStyle("astronaut", "ASTRONAUT", "#F7FBFF", "#6DA8FF", "#9D7CFF", "procedural", true), ["chrome"]: new KlausSkinStyle("chrome", "CHROME", "#F7F7F7", "#4285F4", "#EA4335", "procedural", true), ["eclipse"]: new KlausSkinStyle("eclipse", "ECLIPSE", "#FAF7ED", "#F28C28", "#73C7FF", "procedural", true), ["emperor"]: new KlausSkinStyle("emperor", "EMPEROR", "#F6E7BE", "#C79A3B", "#6B2B86", "procedural", true)});
+// Deutschtrainer: skins exclusivas del Adventskalender (no vienen del renderer de escritorio ni salen en las cajas).
+SKINS["bescherung"] = new KlausSkinStyle("bescherung", "BESCHERUNG", "#FFE08A", "#FFC233", "#FF3B3B", "xmas", true);
+SKINS["engel"] = new KlausSkinStyle("engel", "ENGEL", "#FFFFFF", "#DCE6F2", "#FFD466", "xmas", true);
+SKINS["krampus"] = new KlausSkinStyle("krampus", "KRAMPUS", "#FFFFFF", "#FFE1E1", "#FF3B3B", "xmas", true);
+SKINS["winterschal"] = new KlausSkinStyle("winterschal", "WINTERSCHAL", "#FFFFFF", "#E3F1FF", "#4DB2FF", "xmas", true);
+
 function skin_style(skin_id) { // Python L173
   return _pyget(SKINS, (skin_id || "default").trim().toLowerCase(), SKINS["default"]);
 }
@@ -200,12 +206,20 @@ function compute_pose(state, t, animations_enabled = true) { // Python L242
     }
     return pose;
   }
-  pose.ty = (math.sin((t * 1.45)) * 0.45);
-  pose.scale_y = (1.0 + (math.sin((t * 1.45)) * 0.0035));
+  // Deutschtrainer: respiración más viva para todas las skins (sube y baja, se mece y se estira un poco), sin salirse del lienzo.
+  pose.ty = ((math.sin((t * 1.45)) * 1.15) + (math.sin((t * 0.61)) * 0.35));
+  pose.tx = (math.sin((t * 0.83)) * 0.55);
+  pose.rotation = (math.sin((t * 0.97)) * 1.7);
+  pose.scale_y = (1.0 + (math.sin((t * 1.45)) * 0.011));
+  pose.scale_x = (1.0 - (math.sin((t * 1.45)) * 0.006));
   pose.blink = _periodic_blink(t);
+  pose.whisker_pulse = ((max(0.0, math.sin(((t * 0.9) + 0.6))) ** 6) * 0.9);
+  pose.mouth_bounce = (math.sin((t * 1.45)) * 0.35);
   if (((state === "idle"))) {
-    pose.eye_dx = (math.sin((t * 0.58)) * 0.35);
-    pose.ear_right = ((max(0.0, math.sin(((t * 0.72) - 1.4))) ** 14) * 2.0);
+    pose.eye_dx = ((math.sin((t * 0.58)) * 0.7) + (math.sin((t * 1.31)) * 0.2));
+    pose.eye_dy = (math.sin((t * 0.41)) * 0.25);
+    pose.ear_right = ((max(0.0, math.sin(((t * 0.72) - 1.4))) ** 14) * 3.2);
+    pose.ear_left = ((max(0.0, math.sin(((t * 0.53) + 0.9))) ** 18) * 2.6);
   }
   else {
     if (((state === "happy"))) {
@@ -355,13 +369,15 @@ function paint_klaus(painter, target_rect, skin_id = "default", state = "idle", 
   rect = _fit_signature_rect(target_rect);
   center = rect.center();
   painter.translate(center);
-  painter.translate(pose.tx, pose.ty);
+  _xpose = pose;
+  painter.translate((pose.tx * max(1.0, (rect.width() / 110))), (pose.ty * max(1.0, (rect.width() / 110)))); // Deutschtrainer: el vaivén crece con el lienzo
   painter.rotate(pose.rotation);
   painter.scale(pose.scale_x, pose.scale_y);
   painter.translate(_pyneg(center));
   stroke = max(1.45, (rect.width() * 0.0105));
   main_pen = _pen(style.line, stroke);
   _paint_skin_background(painter, rect, style, (animations_enabled ? t : 0.0));
+  if (style.accessory === "xmas") { _bg_xmas(painter, rect, style.skin_id, (animations_enabled ? t : 0.0)); }
   if ((style.glow && ((!_pyin(style.skin_id, new Set(["eclipse", "samurai", "prototype", "void", "monolith"])))))) {
     glow = new QColor(style.accent);
     glow.setAlpha(65);
@@ -424,6 +440,8 @@ function paint_klaus(painter, target_rect, skin_id = "default", state = "idle", 
     }
   }
   _paint_skin_accessory(painter, rect, style, pose, (animations_enabled ? t : 0.0));
+  if (style.accessory === "xmas") { _fg_xmas(painter, rect, style.skin_id, (animations_enabled ? t : 0.0)); }
+  if (XMAS_HAT.has(style.skin_id)) { _fg_season_hat(painter, rect, (animations_enabled ? t : 0.0)); } // Deutschtrainer: gorro de temporada sobre cualquier skin
   _paint_behavior_overlay(painter, rect, style, pose, t);
   if (((pose.sparkle > 0))) {
     _paint_celebration_sparks(painter, rect, new QColor(style.accent), new QColor(style.secondary), t);
@@ -2345,8 +2363,13 @@ function _bg_samurai(painter, rect, t) { // Python L3945
   slash_white = new QColor("#FFFFFF");
   slash_blue = new QColor("#CDEBFF");
   painter.setPen(Qt.PenStyle.NoPen);
-  painter.setBrush(new QColor(moon.red(), moon.green(), moon.blue(), 26));
-  painter.drawEllipse(_p(rect, 18, 22), (rect.width() * 0.18), (rect.height() * 0.22));
+  // Deutschtrainer: sol rojo naciente detrás del casco (antes una luna gris que parecía una mancha).
+  painter.setBrush(new QColor(crimson.red(), crimson.green(), crimson.blue(), int((70 + (math.sin((t * 0.9)) * 14)))));
+  painter.drawEllipse(_p(rect, 50, 36), (rect.width() * 0.4), (rect.width() * 0.4));
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+  painter.setPen(_pen(crimson, max(1.0, (rect.width() * 0.004)), 150));
+  painter.drawEllipse(_p(rect, 50, 36), (rect.width() * 0.4), (rect.width() * 0.4));
+  painter.setPen(Qt.PenStyle.NoPen);
   lanes = [[[23, _pyneg(8)], [15, 18], [5, 32], [13, 50], [4, 67], [14, 88]], [[38, _pyneg(10)], [31, 12], [23, 28], [29, 45], [20, 62], [27, 88]], [[49, _pyneg(12)], [43, 7], [38, 22], [43, 38], [35, 56], [42, 82]], [[61, _pyneg(10)], [68, 10], [77, 24], [70, 43], [80, 62], [73, 88]], [[77, _pyneg(9)], [84, 13], [95, 30], [87, 48], [97, 66], [88, 88]], [[52, _pyneg(14)], [57, 5], [63, 18], [58, 34], [66, 52], [61, 78]]];
   function lane_point(points, u) { // Python L3983
     let local, pos, s, seg, seg_count, x0, x1, y0, y1;
@@ -3094,9 +3117,298 @@ function _bg_autobahn(painter, rect, t) { // Python L5206
   _bg_night_rider(painter, rect, t);
 }
 
+// ── Skins del Adventskalender (línea de neón, como el Klaus original) ───────────────────────────────
+// bescherung: gorro, estrellas, laurel y regalo · engel: aureola y alas · krampus: cuernos, alas y cola · winterschal: gorro, bufanda y copos.
+// La firma de Klaus no cambia: todo esto se pinta encima (_fg_xmas). El gorro lo pone _fg_season_hat solo en las dos que lo llevan.
+const XMAS = { gold: "#FFD466", goldDeep: "#E9B949", red: "#FF3B3B", redDeep: "#C81E1E", ice: "#4DB2FF", wing: "#E8ECF2", dark: "#0B0B0B", green: "#3FA35F" };
+const XMAS_HAT = new Set(["bescherung", "winterschal"]);
+let _xpose = null; // pose del fotograma en curso, para los accesorios que siguen el parpadeo o la mirada
+/** Trazo de neón: halo ancho translúcido + línea nítida (con relleno opcional). */
+function _neon(painter, path, color, width, fill) {
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+  painter.setPen(_pen(color, (width * 3.4), 42));
+  painter.drawPath(path);
+  painter.setPen(_pen(color, (width * 1.9), 70));
+  painter.drawPath(path);
+  if (fill) { painter.setBrush(fill); }
+  painter.setPen(_pen(color, width, 255));
+  painter.drawPath(path);
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+}
+/** Estrella de n puntas centrada en (x, y) —unidades de la firma—; radios en píxeles. */
+function _xmas_star(rect, x, y, outer, inner, n, turn) {
+  let a, c, i, path, r;
+  c = _p(rect, x, y); path = new QPainterPath();
+  for (i = 0; i < (n * 2); i++) {
+    a = ((((i * math.pi) / n) - (math.pi / 2)) + (turn || 0)); r = ((i % 2) ? inner : outer);
+    if (i === 0) { path.moveTo((c.x() + (math.cos(a) * r)), (c.y() + (math.sin(a) * r))); } else { path.lineTo((c.x() + (math.cos(a) * r)), (c.y() + (math.sin(a) * r))); }
+  }
+  path.closeSubpath();
+  return path;
+}
+function _xmas_flake(painter, rect, x, y, r, color, width, turn) {
+  let a, c, i, path, s;
+  c = _p(rect, x, y); path = new QPainterPath();
+  for (i = 0; i < 6; i++) {
+    a = (((i * math.pi) / 3) + (turn || 0));
+    path.moveTo(c.x(), c.y()); path.lineTo((c.x() + (math.cos(a) * r)), (c.y() + (math.sin(a) * r)));
+    for (s of [-1, 1]) {
+      path.moveTo((c.x() + (math.cos(a) * r * 0.58)), (c.y() + (math.sin(a) * r * 0.58)));
+      path.lineTo((c.x() + (math.cos((a + (s * 0.5))) * r * 0.92)), (c.y() + (math.sin((a + (s * 0.5))) * r * 0.92)));
+    }
+  }
+  _neon(painter, path, color, width, null);
+}
+/** Punto de la firma, reflejado si side = 1 y girado `deg` grados (en píxeles) alrededor de (px, py). Con deg > 0 la punta exterior sube. */
+function _xm(rect, side, px, py, deg) {
+  let a, ca, pv, sa;
+  pv = _p(rect, (side ? (100 - px) : px), py); a = math.radians((side ? (0 - deg) : deg)); ca = math.cos(a); sa = math.sin(a);
+  return (x, y) => {
+    const q = _p(rect, (side ? (100 - x) : x), y), dx = (q.x() - pv.x()), dy = (q.y() - pv.y());
+    return new QPointF(((pv.x() + (dx * ca)) - (dy * sa)), ((pv.y() + (dx * sa)) + (dy * ca)));
+  };
+}
+/** Aleteo: vaivén continuo y, cada `every` segundos, una ráfaga de batidas fuertes. */
+function _xmas_flap(t, speed, base, every, burst) {
+  let c;
+  c = _pymod(t, every);
+  return ((math.sin((t * speed)) * base) + ((c < 1.1) ? ((math.sin((((c / 1.1) * math.pi) * 5)) * burst) * (1 - (c / 1.1))) : 0));
+}
+// Detrás de la cara: lo que cae o sube (polvo de oro, plumas, brasas, nieve).
+function _bg_xmas(painter, rect, sid, t) {
+  let a, c, h, i, path, q, r, x, y;
+  h = rect.height();
+  painter.save();
+  painter.setPen(Qt.PenStyle.NoPen);
+  if (sid === "bescherung") {
+    for (i = 0; i < 14; i++) {
+      q = _pymod(((t * (0.07 + ((i % 4) * 0.012))) + (i * 0.173)), 1.0);
+      x = ((((i * 37) % 112) - 6) + (math.sin(((t * 0.9) + (i * 1.7))) * 2.2)); y = (-8 + (q * 116));
+      a = (math.sin((q * math.pi)) * (0.45 + (0.55 * abs(math.sin(((t * 3.1) + (i * 2.3)))))));
+      painter.setBrush(new QColor(255, 212, 102, Math.round(210 * a)));
+      r = (h * (0.006 + ((i % 3) * 0.0025)));
+      painter.drawPath(_xmas_star(rect, x, y, (r * 2.2), (r * 0.6), 4, (t + i)));
+    }
+  }
+  else if (sid === "engel") {
+    for (i = 0; i < 7; i++) {
+      q = _pymod(((t * (0.055 + ((i % 3) * 0.012))) + (i * 0.211)), 1.0);
+      x = ((((i * 43) % 104) - 2) + (math.sin(((t * 1.1) + (i * 1.9))) * 5.5)); y = (-8 + (q * 116));
+      c = _p(rect, x, y); r = (h * 0.026);
+      painter.save(); painter.translate(c); painter.rotate(((math.sin(((t * 1.1) + (i * 1.9))) * 38) + 20));
+      path = new QPainterPath();
+      path.moveTo(new QPointF((0 - r), 0)); path.quadTo(new QPointF(0, (0 - (r * 0.55))), new QPointF(r, 0)); path.quadTo(new QPointF(0, (r * 0.55)), new QPointF((0 - r), 0));
+      painter.setBrush(new QColor(232, 236, 242, Math.round(26 * math.sin((q * math.pi)))));
+      painter.setPen(_pen(XMAS.wing, max(0.8, (h * 0.006)), Math.round(150 * math.sin((q * math.pi)))));
+      painter.drawPath(path); painter.drawLine(new QPointF((0 - r), 0), new QPointF((r * 0.7), 0));
+      painter.restore();
+    }
+  }
+  else if (sid === "krampus") {
+    for (i = 0; i < 18; i++) {
+      q = _pymod(((t * (0.16 + ((i % 5) * 0.03))) + (i * 0.137)), 1.0);
+      x = ((((i * 29) % 110) - 5) + (math.sin(((t * 1.7) + (i * 2.1))) * 3.0)); y = (110 - (q * 95));
+      painter.setBrush(new QColor(255, ((i % 3) ? 70 : 150), ((i % 3) ? 50 : 60), Math.round(230 * ((1 - q) ** 1.4))));
+      r = (h * (0.005 + ((i % 3) * 0.003)) * (1 - (q * 0.5)));
+      painter.drawEllipse(_p(rect, x, y), r, r);
+    }
+  }
+  else if (sid === "winterschal") {
+    for (i = 0; i < 22; i++) {
+      q = _pymod(((t * (0.075 + ((i % 5) * 0.016))) + (i * 0.119)), 1.0);
+      x = (((((i * 31) % 116) - 8) + (math.sin(((t * 0.8) + (i * 1.3))) * 3.5)) + (q * 6)); y = (-9 + (q * 118));
+      painter.setBrush(new QColor(((i % 4) ? 222 : 120), ((i % 4) ? 238 : 190), 255, Math.round((120 + ((i % 3) * 45)) * math.sin((q * math.pi)))));
+      r = (h * (0.005 + ((i % 4) * 0.0022)));
+      painter.drawEllipse(_p(rect, x, y), r, r);
+    }
+  }
+  painter.restore();
+}
+// Delante de la cara.
+function _fg_xmas(painter, rect, sid, t) {
+  let c, g, h, hop, i, k, lw, path, pulse, q, side, u, w, x, y;
+  h = rect.height(); lw = max(1.3, (h * 0.02));
+  pulse = (0.5 + (0.5 * math.sin((t * 2.4))));
+  painter.save();
+  if (sid === "bescherung") {
+    // Destellos que se encienden y apagan por turnos, y dos estrellas que giran y flotan.
+    for (i of [[11, 27, 0.05, 0.0], [93, 41, 0.042, 1.9], [3, 52, 0.03, 3.4], [97, 14, 0.032, 4.6], [88, 66, 0.026, 0.9], [14, 8, 0.028, 2.7]]) {
+      k = (max(0.0, math.sin(((t * 1.9) + i[3]))) ** 2);
+      painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(new QColor(255, 212, 102, Math.round(255 * k)));
+      painter.drawPath(_xmas_star(rect, i[0], i[1], (h * i[2] * (0.35 + (0.85 * k))), (h * i[2] * 0.16), 4, (t * 0.35)));
+    }
+    for (i of [[5.5, 78, -0.25, 0.0], [94.5, 78, 0.25, 1.6]]) {
+      k = math.sin(((t * 1.5) + i[3]));
+      _neon(painter, _xmas_star(rect, i[0], (i[1] + (k * 1.6)), (h * (0.062 + (0.006 * k))), (h * 0.027), 5, (i[2] + (math.sin(((t * 0.9) + i[3])) * 0.42))), XMAS.gold, (lw * 0.8), new QColor(XMAS.goldDeep));
+    }
+    // Ramas de laurel que se mecen: tallo fino y hojas de almendra.
+    for (side of [0, 1]) {
+      w = _xm(rect, side, 40, 106.5, (math.sin(((t * 1.25) + (side * 1.1))) * 3.2));
+      path = new QPainterPath();
+      path.moveTo(w(9, 89)); path.cubicTo(w(10.5, 99.5), w(24, 106.5), w(40, 106.5));
+      painter.setPen(_pen(XMAS.gold, (lw * 0.7), 255)); painter.setBrush(Qt.BrushStyle.NoBrush); painter.drawPath(path);
+      path = new QPainterPath();
+      for (i of [[9.6, 92.5, 4.4, 88.5, 6.4, 86], [12, 97.5, 5.6, 95.5, 6.6, 92], [16.5, 101.6, 9.6, 102.2, 9.4, 98.2], [22.5, 104.4, 16, 106.6, 14.6, 103],
+                 [29.5, 106, 24, 109, 21.8, 106], [11.6, 96.4, 16.4, 94.6, 15.4, 91], [17.6, 102.2, 22.6, 100.6, 22.4, 97.2], [25.5, 105.2, 30.6, 103.6, 31, 100.4], [34, 106.4, 38.6, 104.4, 39.6, 101.4]]) {
+        path.moveTo(w(i[0], i[1])); path.quadTo(w(i[2], i[3]), w(i[4], i[5])); path.quadTo(w((((i[0] + i[4]) / 2) + ((i[4] - i[2]) * 0.35)), (((i[1] + i[5]) / 2) + ((i[5] - i[3]) * 0.35))), w(i[0], i[1]));
+      }
+      _neon(painter, path, XMAS.gold, (lw * 0.6), new QColor(XMAS.goldDeep));
+    }
+    // El regalo tapa la boca y da un brinco cada pocos segundos: la tapa salta y escupe chispas doradas.
+    c = _pymod(t, 3.4);
+    hop = ((c < 0.75) ? math.sin(((c / 0.75) * math.pi)) : 0.0);
+    y = (0 - (hop * 1.6)); u = (0 - (hop * 5.2)); g = (math.sin((t * 3.1)) * 0.5);
+    painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(new QColor(XMAS.dark));
+    painter.drawRect(_rect(rect, 39, 81, 61, 103));
+    if (hop > 0.02) {
+      q = (c / 0.75);
+      for (i of [[-13, -15, 0.0], [-6, -21, 0.7], [1, -24, 1.4], [8, -20, 2.1], [14, -14, 2.8]]) {
+        painter.setBrush(new QColor(255, 220, 120, Math.round(255 * (1 - q))));
+        painter.drawPath(_xmas_star(rect, (50 + (i[0] * q)), ((84 + (i[1] * q)) + ((q * q) * 6)), (h * 0.022 * (1 - (q * 0.4))), (h * 0.006), 4, (t * 2)));
+      }
+    }
+    path = new QPainterPath();
+    path.moveTo(_p(rect, 41.5, (87 + y))); path.lineTo(_p(rect, 58.5, (87 + y))); path.lineTo(_p(rect, 58.5, (102 + (y * 0.3)))); path.lineTo(_p(rect, 41.5, (102 + (y * 0.3)))); path.closeSubpath();
+    _neon(painter, path, XMAS.gold, (lw * 0.8), new QColor(XMAS.redDeep));
+    painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(new QColor(XMAS.gold));
+    painter.drawRect(_rect(rect, 48, (87 + y), 52, (102 + (y * 0.3))));
+    w = _xm(rect, 0, 50, (85 + u), (hop * -7));
+    path = new QPainterPath();
+    path.moveTo(w(40, (82.5 + u))); path.lineTo(w(60, (82.5 + u))); path.lineTo(w(60, (87 + u))); path.lineTo(w(40, (87 + u))); path.closeSubpath();
+    _neon(painter, path, XMAS.gold, (lw * 0.8), new QColor(XMAS.red));
+    path = new QPainterPath();
+    path.moveTo(w(48, (82.5 + u))); path.lineTo(w(52, (82.5 + u))); path.lineTo(w(52, (87 + u))); path.lineTo(w(48, (87 + u))); path.closeSubpath();
+    painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(new QColor(XMAS.gold)); painter.drawPath(path);
+    path = new QPainterPath();
+    path.moveTo(w(50, (82 + u))); path.cubicTo(w(44, (80.5 + u)), w((41.5 - g), ((75.5 + u) - g)), w((45.5 - g), ((74.5 + u) - g))); path.cubicTo(w(48.5, (74 + u)), w(50, (78.5 + u)), w(50, (82 + u)));
+    path.cubicTo(w(56, (80.5 + u)), w((58.5 + g), ((75.5 + u) + g)), w((54.5 + g), ((74.5 + u) + g))); path.cubicTo(w(51.5, (74 + u)), w(50, (78.5 + u)), w(50, (82 + u)));
+    _neon(painter, path, XMAS.gold, (lw * 0.9), new QColor(XMAS.dark));
+  }
+  else if (sid === "engel") {
+    // Aureola que flota, se ladea y lleva un destello dando vueltas; alas de pluma que baten.
+    y = (-2.5 + (math.sin((t * 1.6)) * 1.5));
+    w = _xm(rect, 0, 50, y, (math.sin((t * 0.8)) * 5));
+    path = new QPainterPath();
+    path.moveTo(w(33, y)); path.cubicTo(w(33, (y - 4.8)), w(67, (y - 4.8)), w(67, y)); path.cubicTo(w(67, (y + 4.8)), w(33, (y + 4.8)), w(33, y));
+    painter.setBrush(Qt.BrushStyle.NoBrush); painter.setPen(_pen(XMAS.gold, (lw * (5.5 + (2.5 * pulse))), 26)); painter.drawPath(path);
+    _neon(painter, path, XMAS.gold, (lw * 1.5), null);
+    c = w((50 + (math.cos((t * 1.7)) * 17)), (y + (math.sin((t * 1.7)) * 3.6)));
+    painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(new QColor(255, 248, 220, 245));
+    path = new QPainterPath();
+    for (i = 0; i < 8; i++) { k = ((i % 2) ? (h * 0.008) : (h * 0.034)); q = ((i * math.pi) / 4); if (i === 0) { path.moveTo((c.x() + (math.cos(q) * k)), (c.y() + (math.sin(q) * k))); } else { path.lineTo((c.x() + (math.cos(q) * k)), (c.y() + (math.sin(q) * k))); } }
+    path.closeSubpath(); painter.drawPath(path);
+    u = _xmas_flap(t, 2.3, 7.0, 5.5, 13.0);
+    for (side of [0, 1]) {
+      w = _xm(rect, side, 17, 90.5, u);
+      path = new QPainterPath();
+      path.moveTo(w(17, 87)); path.cubicTo(w(10, 77), w(0.5, 74), w(-6.5, 77));
+      path.cubicTo(w(-5.5, 81), w(-3.5, 83.5), w(-0.5, 84.5)); path.cubicTo(w(-3.5, 85.5), w(-2.5, 89.5), w(1.5, 90.5));
+      path.cubicTo(w(-0.5, 92), w(2.5, 95.5), w(6.5, 95.5)); path.cubicTo(w(7.5, 98), w(13, 98.5), w(17, 94)); path.closeSubpath();
+      _neon(painter, path, XMAS.wing, lw, new QColor(232, 236, 242, Math.round(34 + (30 * pulse))));
+      path = new QPainterPath();
+      path.moveTo(w(-0.5, 84.5)); path.quadTo(w(5, 83), w(10, 85.5));
+      path.moveTo(w(1.5, 90.5)); path.quadTo(w(6.5, 89), w(11.5, 90.5));
+      painter.setPen(_pen(XMAS.wing, (lw * 0.75), 220)); painter.setBrush(Qt.BrushStyle.NoBrush); painter.drawPath(path);
+    }
+  }
+  else if (sid === "krampus") {
+    // Cuernos que arden, alas de murciélago que baten y cola que da latigazos, todo en rojo.
+    u = _xmas_flap(t, 3.4, 6.5, 4.2, 15.0);
+    k = (0.5 + (0.5 * math.sin((t * 3.3))));
+    for (side of [0, 1]) {
+      w = _xm(rect, side, 21, 27, (math.sin(((t * 1.9) + side)) * 2.4));
+      path = new QPainterPath();
+      path.moveTo(w(18.5, 30)); path.cubicTo(w(8.5, 24), w(8, 9), w(17, 1.5)); path.cubicTo(w(15, 11), w(18.5, 20), w(24.5, 24.5)); path.closeSubpath();
+      painter.setBrush(Qt.BrushStyle.NoBrush); painter.setPen(_pen(XMAS.red, (lw * (4.5 + (3.5 * k))), 30)); painter.drawPath(path);
+      _neon(painter, path, XMAS.red, lw, new QColor(255, 59, 59, Math.round(80 + (110 * k))));
+      w = _xm(rect, side, 17, 91, u);
+      path = new QPainterPath();
+      path.moveTo(w(17, 88.5)); path.lineTo(w(4, 79.5));
+      path.cubicTo(w(3.5, 83.5), w(0, 85.5), w(-6, 86)); path.cubicTo(w(-2.5, 88), w(-1.5, 91), w(-1.5, 94));
+      path.cubicTo(w(3, 92), w(6, 93.5), w(8, 96.5)); path.cubicTo(w(10, 93.5), w(13.5, 92.5), w(17, 93.5)); path.closeSubpath();
+      _neon(painter, path, XMAS.red, lw, new QColor(255, 59, 59, 62));
+      path = new QPainterPath();
+      path.moveTo(w(4, 79.5)); path.quadTo(w(5, 87), w(-1.5, 94));
+      path.moveTo(w(4, 79.5)); path.quadTo(w(9, 87), w(8, 96.5));
+      painter.setPen(_pen(XMAS.red, (lw * 0.7), 230)); painter.setBrush(Qt.BrushStyle.NoBrush); painter.drawPath(path);
+    }
+    c = _pymod(t, 3.1);
+    u = ((math.sin((t * 2.6)) * 2.6) + ((c < 0.5) ? (math.sin(((c / 0.5) * math.pi * 2)) * 4.0) : 0));
+    g = (math.cos((t * 2.6)) * 1.6);
+    path = new QPainterPath();
+    path.moveTo(_p(rect, 59, 101.5)); path.cubicTo(_p(rect, (64 - (u * 0.4)), (108 + (g * 0.4))), _p(rect, (75 + (u * 0.5)), (108.5 - (g * 0.5))), _p(rect, (79.5 + u), (103 + g)));
+    _neon(painter, path, XMAS.red, lw, null);
+    w = _xm(rect, 0, (79.5 + u), (103 + g), (u * -6));
+    path = new QPainterPath();
+    path.moveTo(w((83.5 + u), (98 + g))); path.lineTo(w((76.5 + u), (101 + g))); path.lineTo(w((82.5 + u), (105.8 + g))); path.closeSubpath();
+    _neon(painter, path, XMAS.red, (lw * 0.8), new QColor(XMAS.red));
+  }
+  else if (sid === "winterschal") {
+    // Bufanda azul sobre la boca, con la punta ondeando al viento, y copos que giran.
+    k = math.sin((t * 2.7)); g = math.sin(((t * 2.7) - 1.1));
+    path = new QPainterPath();
+    path.moveTo(_p(rect, 87, 87.5)); path.quadTo(_p(rect, 95.5, (87.5 + (k * 2.6))), _p(rect, (103.5 + (g * 1.2)), (92 + (g * 3.4))));
+    path.lineTo(_p(rect, (104.5 + (g * 1.2)), (103 + (g * 3.4)))); path.quadTo(_p(rect, 96.5, (98.5 + (k * 2.6))), _p(rect, 88, 99)); path.closeSubpath();
+    _neon(painter, path, XMAS.ice, lw, new QColor("#0B1626"));
+    path = new QPainterPath();
+    path.moveTo(_p(rect, 96, ((89.2 + (k * 1.3)) + (g * 0.85)))); path.lineTo(_p(rect, 96.8, ((100 + (k * 1.3)) + (g * 0.85))));
+    painter.setPen(_pen(XMAS.ice, (lw * 0.8), 235)); painter.setBrush(Qt.BrushStyle.NoBrush); painter.drawPath(path);
+    u = (math.sin((t * 1.45)) * 0.7);
+    path = new QPainterPath();
+    path.moveTo(_p(rect, 11, 84.5)); path.quadTo(_p(rect, 50, (92 + u)), _p(rect, 89, 84.5)); path.lineTo(_p(rect, 90, 99.5)); path.quadTo(_p(rect, 50, (108 + (u * 1.6))), _p(rect, 10, 99.5)); path.closeSubpath();
+    _neon(painter, path, XMAS.ice, lw, new QColor("#0B1626"));
+    path = new QPainterPath();
+    for (q of [0.14, 0.28, 0.42, 0.58, 0.72, 0.86]) {
+      path.moveTo(_p(rect, (11 + (78 * q)), (84.5 + ((15 + (u * 2)) * q * (1 - q))))); path.lineTo(_p(rect, (10 + (80 * q)), (99.5 + ((17 + (u * 3.2)) * q * (1 - q)))));
+    }
+    painter.setPen(_pen(XMAS.ice, (lw * 0.8), 235)); painter.setBrush(Qt.BrushStyle.NoBrush); painter.drawPath(path);
+    for (i of [[5, 31, 0.05, 0.0, 0.5], [97, 58, 0.04, 2.0, -0.4], [2, 64, 0.03, 3.6, 0.7], [93, 20, 0.028, 5.0, -0.6]]) {
+      k = (0.86 + (0.2 * (0.5 + (0.5 * math.sin(((t * 2.1) + i[3]))))));
+      _xmas_flake(painter, rect, (i[0] + (math.sin(((t * 0.8) + i[3])) * 1.6)), (i[1] + (math.sin(((t * 1.1) + i[3])) * 2.6)), (h * i[2] * k), XMAS.ice, (lw * 0.7), (t * i[4]));
+    }
+  }
+  painter.restore();
+}
+
+// Añadido en la web (no viene del renderer de escritorio): gorro de Papá Noel de temporada.
+// Va dentro de la transformación de la pose, así que sigue a la cabeza al inclinarse o saltar. Centrado entre las orejas.
+function _fg_season_hat(painter, rect, t) {
+  let cone, fold, r, red, shade, sway, white;
+  sway = ((math.sin((t * 1.7)) * 2.0) + (math.sin((t * 4.3)) * 0.5));
+  red = new QColor("#E5332D");
+  shade = new QColor("#A81F1B");
+  white = new QColor("#F6F3EC");
+  painter.save();
+  cone = new QPainterPath();
+  cone.moveTo(_p(rect, 34.5, 31));
+  cone.cubicTo(_p(rect, 35.5, 16), _p(rect, 43, 3.5), _p(rect, 51.5, 3.5));
+  cone.cubicTo(_p(rect, 59, 3.5), _p(rect, (65 + sway), 7), _p(rect, (67.5 + sway), 14.5));
+  cone.cubicTo(_p(rect, (63.5 + sway), 11.5), _p(rect, 59.5, 13), _p(rect, 61, 20));
+  cone.cubicTo(_p(rect, 62, 25), _p(rect, 64.5, 28), _p(rect, 65.5, 31));
+  cone.closeSubpath();
+  painter.setPen(_pen(white, max(1.0, (rect.width() * 0.006)), 235));
+  painter.setBrush(red);
+  painter.drawPath(cone);
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+  painter.setPen(_pen(shade, max(1.0, (rect.width() * 0.008)), 210));
+  fold = new QPainterPath();
+  fold.moveTo(_p(rect, 46, 24));
+  fold.quadTo(_p(rect, 50, 13), _p(rect, 58, 11));
+  painter.drawPath(fold);
+  painter.setPen(_pen(white, max(3.0, (rect.height() * 0.078)), 255));
+  painter.drawLine(_p(rect, 34, 31.5), _p(rect, 66, 31.5));
+  painter.setPen(_pen("#CFD6DC", max(0.8, (rect.width() * 0.004)), 200));
+  painter.drawLine(_p(rect, 35, 34.4), _p(rect, 65, 34.4));
+  r = max(2.2, (rect.height() * 0.045));
+  painter.setPen(_pen(white, 1, 255));
+  painter.setBrush(white);
+  painter.drawEllipse(_p(rect, (68 + sway), 16), r, r);
+  painter.restore();
+}
+
 function _paint_skin_accessory(painter, rect, style, pose, t) { // Python L5215
   let medium, sid, thin;
-  if (((style.accessory === "none"))) {
+  if (((style.accessory === "none")) || ((style.accessory === "xmas"))) {
     return undefined;
   }
   painter.save();
@@ -5086,9 +5398,27 @@ function _fg_samurai_legendary(painter, rect, t, thin, medium) { // Python L8460
   painter.setPen(_pen(steel, (thin * 0.65), 155));
   painter.setBrush(new QColor(10, 11, 12, 240));
   painter.drawPath(mask);
-  painter.setPen(_pen(crimson_hot, (thin * 0.7), 200));
-  painter.drawLine(_p(rect, 35, 56), _p(rect, 43, 57));
-  painter.drawLine(_p(rect, 65, 56), _p(rect, 57, 57));
+  // Deutschtrainer: los ojos de Klaus (^ ^) arden en la máscara, parpadean y siguen la mirada; con el tajo se ponen al blanco.
+  cycle = _pymod(t, 5.2);
+  strength = (((cycle < 0.52)) ? min(1.0, (cycle / 0.2)) : max(0.0, (1 - ((cycle - 0.52) / 0.6))));
+  k = (0.5 + (0.5 * math.sin((t * 2.6))));
+  for (x of [41, 59]) {
+    sx = (x + (_xpose ? (_xpose.eye_dx * 1.4) : 0)); sy = (58.2 + (_xpose ? _xpose.eye_dy : 0));
+    yy = (4.6 * (1.0 - min(1.0, max(0.0, (_xpose ? _xpose.blink : 0)))));
+    inner = new QPainterPath();
+    inner.moveTo(_p(rect, (sx - 4.2), (sy + 1.6))); inner.lineTo(_p(rect, sx, (sy - yy))); inner.lineTo(_p(rect, (sx + 4.2), (sy + 1.6)));
+    painter.setBrush(Qt.BrushStyle.NoBrush);
+    painter.setPen(_pen(crimson_hot, (medium * (2.6 + (1.2 * k))), int((46 + (40 * k)))));
+    painter.drawPath(inner);
+    c = new QColor(int((212 + (43 * strength))), int((59 + (190 * strength))), int((69 + (180 * strength))));
+    painter.setPen(_pen(c, (medium * 0.95), 255));
+    painter.drawPath(inner);
+  }
+  c = new QColor(crimson_hot);
+  c.setAlpha(int((60 + (120 * k))));
+  painter.setPen(_pen(c, (thin * 1.6), c.alpha()));
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+  painter.drawEllipse(_p(rect, 50, 37), (rect.width() * (0.021 + (0.006 * k))), (rect.height() * (0.027 + (0.008 * k))));
   for (side of [_pyneg(1), 1]) {
     outer = (((side < 0)) ? 12 : 88);
     inner = (((side < 0)) ? 37 : 63);
@@ -5113,6 +5443,15 @@ function _fg_samurai_legendary(painter, rect, t, thin, medium) { // Python L8460
         painter.drawEllipse(_p(rect, x, (yy + 2)), rr, rr);
       }
     }
+    // Los bigotes de la firma (> <) van encima de la hombrera, que antes los tapaba.
+    k = (_xpose ? _xpose.whisker_pulse : 0);
+    inner = new QPainterPath();
+    inner.moveTo(_p(rect, (50 + (side * (30 + k))), 84)); inner.lineTo(_p(rect, (50 + (side * (19 - (k * 0.25)))), 91)); inner.lineTo(_p(rect, (50 + (side * (30 + k))), 98));
+    painter.setBrush(Qt.BrushStyle.NoBrush);
+    painter.setPen(_pen(black, (medium * 1.9), 150));
+    painter.drawPath(inner);
+    painter.setPen(_pen(ivory, (medium * 0.95), 255));
+    painter.drawPath(inner);
   }
   cycle = _pymod(t, 5.2);
   active = ((cycle < 0.95));
@@ -5127,46 +5466,56 @@ function _fg_samurai_legendary(painter, rect, t, thin, medium) { // Python L8460
       slash_progress = 0.0;
     }
   }
-  base_angle = _pyneg(11);
-  slash_angle = _pyneg(24);
-  angle = (((base_angle * (1 - slash_progress)) + (slash_angle * slash_progress)) + (math.sin((t * 0.7)) * 1.3));
+  // Deutschtrainer: katana rehecha (antes eran cuatro palos): empuñadura con trenzado, tsuba, hoja curva con filo y un brillo que la recorre.
+  base_angle = 9;
+  slash_angle = _pyneg(13);
+  angle = (((base_angle * (1 - slash_progress)) + (slash_angle * slash_progress)) + (math.sin((t * 1.1)) * 2.6));
+  if ((_xpose && ((_xpose.wave > 0.5)))) { angle += (math.sin((t * 4.6)) * 9); } // la samurái no saca pata de gato: saluda con la katana
   painter.save();
-  pivot = _p(rect, 90, 95);
+  pivot = _p(rect, 91.5, 93);
   painter.translate(pivot);
   painter.rotate(angle);
   sx = (rect.width() / 100);
-  sy = (rect.height() / 100);
-  painter.setPen(_pen(crimson, max(2.0, (medium * 1.15)), 230));
-  painter.drawLine(new QPointF((_pyneg(4) * sx), (5 * sy)), new QPointF((1 * sx), (_pyneg(28) * sy)));
-  painter.setPen(_pen(new QColor("#241317"), max(0.9, (thin * 0.8)), 180));
-  painter.drawLine(new QPointF((_pyneg(3) * sx), (3 * sy)), new QPointF((1 * sx), (_pyneg(27) * sy)));
-  painter.setPen(_pen(blade_white, max(1.4, (medium * 0.82)), 255));
-  painter.drawLine(new QPointF((2 * sx), (_pyneg(1) * sy)), new QPointF((13 * sx), (_pyneg(38) * sy)));
-  painter.setPen(_pen(new QColor("#7D858A"), max(0.7, (thin * 0.55)), 170));
-  painter.drawLine(new QPointF((3.2 * sx), (_pyneg(2) * sy)), new QPointF((13.5 * sx), (_pyneg(37) * sy)));
-  painter.setPen(_pen(gold_hot, max(1.6, (medium * 1.05)), 245));
-  painter.drawLine(new QPointF((_pyneg(2) * sx), (_pyneg(3) * sy)), new QPointF((6 * sx), (_pyneg(1.5) * sy)));
-  painter.setPen(_pen(new QColor("#ECE4D2"), max(1.2, (medium * 0.75)), 235));
-  painter.drawLine(new QPointF((_pyneg(2) * sx), (_pyneg(2) * sy)), new QPointF((_pyneg(6) * sx), (9 * sy)));
-  painter.setPen(_pen(crimson_hot, max(0.8, (thin * 0.55)), 190));
-  for (k of range(3)) {
-    yy = ((1 + (k * 3)) * sy);
-    painter.drawLine(new QPointF((_pyneg(6) * sx), yy), new QPointF((_pyneg(2) * sx), (yy + (2 * sy))));
+  const K = (x, y) => new QPointF((x * sx), (y * sx));
+  hp = new QPainterPath();
+  hp.moveTo(K(_pyneg(1.0), _pyneg(6))); hp.cubicTo(K(_pyneg(1.5), _pyneg(18)), K(_pyneg(0.6), _pyneg(31)), K(2.9, _pyneg(41)));
+  hp.cubicTo(K(2.5, _pyneg(31)), K(1.8, _pyneg(18)), K(1.5, _pyneg(6))); hp.closeSubpath();
+  painter.setPen(_pen(new QColor("#9EDCFF"), max(2.0, (medium * 1.9)), 46));
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+  painter.drawPath(hp);
+  painter.setPen(_pen(blade_white, max(0.9, (thin * 0.7)), 255));
+  painter.setBrush(new QColor("#C9D2D8"));
+  painter.drawPath(hp);
+  inner = new QPainterPath();
+  inner.moveTo(K(0.9, _pyneg(7))); inner.cubicTo(K(1.2, _pyneg(18)), K(1.7, _pyneg(30)), K(2.6, _pyneg(38.5)));
+  painter.setPen(_pen(new QColor("#6F7A82"), max(0.6, (thin * 0.5)), 200));
+  painter.setBrush(Qt.BrushStyle.NoBrush);
+  painter.drawPath(inner);
+  k = _pymod((t * 0.45), 1.0);
+  if (((k < 0.5))) {
+    yy = (_pyneg(8) - ((k / 0.5) * 31));
+    c = new QColor("#FFFFFF");
+    c.setAlpha(int((255 * math.sin(((k / 0.5) * math.pi)))));
+    painter.setPen(_pen(c, max(1.4, (medium * 1.1)), c.alpha()));
+    painter.drawLine(K(_pyneg(0.2), yy), K(0.5, (yy - 4.5)));
   }
+  painter.setPen(_pen(gold_hot, max(0.8, (thin * 0.6)), 255));
+  painter.setBrush(gold);
+  painter.drawRect(new QRectF(K(_pyneg(1.2), _pyneg(6.2)), K(1.7, _pyneg(4.4))));
+  painter.drawEllipse(K(0.2, _pyneg(3.8)), (3.7 * sx), (1.25 * sx));
+  painter.setPen(_pen(gold, max(0.8, (thin * 0.6)), 235));
+  painter.setBrush(crimson);
+  painter.drawRoundedRect(new QRectF(K(_pyneg(1.3), _pyneg(3.2)), K(1.7, 7.6)), (0.8 * sx), (0.8 * sx));
+  painter.setPen(_pen(gold_hot, max(0.6, (thin * 0.45)), 220));
+  for (k of range(4)) {
+    yy = (_pyneg(2.4) + (k * 2.5));
+    painter.drawLine(K(_pyneg(1.3), yy), K(1.7, (yy + 2.0)));
+    painter.drawLine(K(1.7, yy), K(_pyneg(1.3), (yy + 2.0)));
+  }
+  painter.setPen(Qt.PenStyle.NoPen);
+  painter.setBrush(gold_hot);
+  painter.drawRoundedRect(new QRectF(K(_pyneg(1.5), 7.2), K(1.9, 8.6)), (0.5 * sx), (0.5 * sx));
   painter.restore();
-  if (active) {
-    if (((cycle < 0.52))) {
-      strength = min(1.0, (cycle / 0.2));
-    }
-    else {
-      strength = max(0.0, (1 - ((cycle - 0.52) / 0.43)));
-    }
-    c = new QColor(crimson_hot);
-    c.setAlpha(int((90 + (strength * 165))));
-    painter.setPen(_pen(c, (thin * 0.95), c.alpha()));
-    painter.drawLine(_p(rect, 36, 56), _p(rect, 43, 56));
-    painter.drawLine(_p(rect, 57, 56), _p(rect, 64, 56));
-  }
 }
 
 function _fg_fernsehturm(painter, rect, t, thin, medium) { // Python L8733
@@ -5800,36 +6149,6 @@ function _paint_samurai_slash_overlay(painter, rect, t) { // Python L9363
     painter.setPen(_pen(c, max(2.5, (rect.width() * 0.012)), c.alpha()));
     painter.drawPath(prefix2);
   }
-  if (((progress > 0.62))) {
-    orb_prog = min(1.0, ((progress - 0.62) / 0.38));
-    orb = new QPainterPath();
-    orb.moveTo(_p(rect, 4, 58));
-    orb.cubicTo(_p(rect, 10, 26), _p(rect, 86, 19), _p(rect, 98, 52));
-    orb.cubicTo(_p(rect, 90, 81), _p(rect, 20, 88), _p(rect, 4, 58));
-    pts3 = Array.from(range(samples), i => orb.pointAtPercent((i / (samples - 1))));
-    vis3 = max(2, int((1 + (orb_prog * (samples - 1)))));
-    prefix3 = new QPainterPath();
-    prefix3.moveTo(pts3[0]);
-    for (p of pts3.slice(1, vis3)) {
-      prefix3.lineTo(p);
-    }
-    c = new QColor("#FFFFFF");
-    c.setAlpha(int((alpha * 0.68)));
-    painter.setPen(_pen(c, max(2.2, (rect.width() * 0.01)), c.alpha()));
-    painter.drawPath(prefix3);
-  }
-  if (((progress > 0.78))) {
-    strength = ((progress - 0.78) / 0.22);
-    [cx, cy] = [53, 48];
-    for ([i, a] of enumerate([0, 0.45, 1.0, 1.55, 2.1, 2.7, 3.15, 3.8, 4.45, 5.2])) {
-      inner = (8 + (_pymod(i, 3) * 2));
-      outer = ((14 + (strength * 10)) + (_pymod(i, 4) * 2));
-      c = new QColor((((_pymod(i, 2) === 0)) ? "#FFFFFF" : "#BDEBFF"));
-      c.setAlpha(int((alpha * (0.45 + (0.05 * _pymod(i, 4))))));
-      painter.setPen(_pen(c, max(0.8, (rect.width() * 0.0035)), c.alpha()));
-      painter.drawLine(_p(rect, (cx + (math.cos(a) * inner)), (cy + (math.sin(a) * inner))), _p(rect, (cx + (math.cos(a) * outer)), (cy + (math.sin(a) * outer))));
-    }
-  }
   if (((progress > 0.5))) {
     c = new QColor("#D92738");
     c.setAlpha(int((alpha * 0.45)));
@@ -5847,7 +6166,7 @@ function _paint_behavior_overlay(painter, rect, style, pose, t) { // Python L955
   painter.save();
   stroke = max(1.2, (rect.width() * 0.0075));
   line = new QColor(style.line);
-  if (((pose.wave > 0.5))) {
+  if ((((pose.wave > 0.5)) && ((style.skin_id !== "samurai")))) {
     // Pata (Deutschtrainer Plus): nace justo bajo la mejilla derecha, sin hueco con la cara y con el mismo trazo.
     // Unidad isótropa (u = 1 % del ancho) para que la pata no se deforme con la proporción 1.2 del retrato.
     const u = (rect.width() / 100);

@@ -10,12 +10,12 @@ try {
   const B = await L.newPage('klaus skins', 1280, 900);
   await B.go('/preview/klaus');
   await B.until(`!!window.KlausWeb || !!document.querySelector('[data-klaus-engine="canvas"][data-klaus-ready="true"]')`, 'motor cargado por la app');
-  check(await B.eval(`window.KlausWeb.skins().length === 52`), 'el motor registra 52 skins');
+  check(await B.eval(`window.KlausWeb.skins().length === 56`), 'el motor registra 56 skins');
   check(await B.eval(`window.KlausWeb.states().length === 12`), 'el motor expone los 12 estados originales');
   check(await B.eval(`!!document.querySelector('[data-klaus-engine="canvas"] canvas')`), 'KlausFigure monta un <canvas> del motor');
   check(await B.eval(`document.querySelectorAll('script[data-klaus-engine]').length === 1`), 'el script del motor se carga una sola vez');
 
-  // 52 skins × 12 estados: sin excepciones y con tinta visible (el lienzo no sale vacío).
+  // 56 skins × 12 estados: sin excepciones y con tinta visible (el lienzo no sale vacío).
   const sweep = await B.eval(`(() => {
     const api = window.KlausWeb, out = { empty: [], errors: [], drawn: 0 };
     const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;left:0;top:0;width:240px;height:200px;opacity:0;pointer-events:none'; document.body.appendChild(c);
@@ -27,8 +27,8 @@ try {
     }
     c.remove(); return out;
   })()`);
-  check(sweep.errors.length === 0, `624 dibujos (52 skins × 12 estados) sin excepciones${sweep.errors.length ? ' → ' + sweep.errors.slice(0, 3) : ''}`);
-  check(sweep.drawn === 624 && sweep.empty.length === 0, `ninguno sale vacío (${sweep.drawn} dibujados)${sweep.empty.length ? ' → ' + sweep.empty.slice(0, 5) : ''}`);
+  check(sweep.errors.length === 0, `672 dibujos (56 skins × 12 estados) sin excepciones${sweep.errors.length ? ' → ' + sweep.errors.slice(0, 3) : ''}`);
+  check(sweep.drawn === 672 && sweep.empty.length === 0, `ninguno sale vacío (${sweep.drawn} dibujados)${sweep.empty.length ? ' → ' + sweep.empty.slice(0, 5) : ''}`);
 
   // Colección real: cuenta de alumno con skin equipada y listado (cada ficha con su canvas fijo).
   const reg = await B.eval(`fetch('/api/account/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({alias:'SkinQA'+(Date.now()%1000),password:'zorro-azul-mesa-72-lluvia',rankingOptIn:false})}).then(async r=>({s:r.status,e:(await r.json()).error||null}))`);
@@ -37,7 +37,7 @@ try {
   await B.go('/klaus');
   await B.until(`!!document.querySelector('.ks-card')`, 'colección /klaus');
   const grid = await B.eval(`({cards: document.querySelectorAll('.ks-card').length, locked: document.querySelectorAll('.ks-card.locked').length, canvases: document.querySelectorAll('.ks-card [data-klaus-engine=canvas] canvas').length, still: [...document.querySelectorAll('.ks-card [data-klaus-engine=canvas]')].every(e => e.dataset.klausMotion === 'reduced')})`);
-  check(grid.cards === 52, `la colección lista las 52 skins (${grid.cards})`);
+  check(grid.cards === 56, `la colección lista las 56 skins (${grid.cards})`);
   check(grid.canvases >= 1 && grid.still, 'las fichas poseídas usan lienzo fijo (sin bucle de animación por tarjeta)');
 
   // Pausa global de efectos y prefers-reduced-motion: el motor deja de animar.

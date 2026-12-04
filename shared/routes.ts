@@ -20,6 +20,8 @@ const ROUTES: [RegExp, string, string | null][] = [
   [/^\/entrar\/?$/, 'Entrar', null],
   [/^\/invitar\/?$/, 'Invita a un amigo', null],
   [/^\/i\/[A-Za-z0-9]{4,12}\/?$/, 'Te han invitado a Deutschtrainer', null],
+  [/^\/adviento\/?$/, 'Adventskalender · 24 puertas con Klaus', '/adviento'],
+  [/^\/regalo\/[A-Za-z0-9]{4,12}\/?$/, 'Te han regalado una semana de Plus', null],
   [/^\/klaus\/?$/, 'Klaus', '/klaus'],
   [/^\/escribir\/?$/, 'Schreibt mit Klaus', null],
   [/^\/unterricht\/?$/, 'Unterricht mit Klaus', null],
