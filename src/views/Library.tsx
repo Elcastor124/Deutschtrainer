@@ -11,7 +11,7 @@ import '../library.css';
 export const LIBRARY_TOPICS: readonly { id: string; label: string; de: string; level: string; units?: readonly number[]; category?: string }[] = [
   { id: 'tema-1', label: 'Tema 1', de: 'Verstehen und anwenden', level: 'A1–A2', units: COURSE.filter((u) => !u.exam).map((u) => u.n) },
   { id: 'sprechen', label: 'Sprechen', de: 'Einfach sprechen!', level: 'A1–A2', category: 'Sprechen' },
-  { id: 'negocios', label: 'Negocios', de: 'Kaufen und verkaufen', level: 'A1–A2', category: 'Business' },
+  { id: 'negocios', label: 'Negocios', de: 'Verkaufen wie ein Profi', level: 'A1–A2', category: 'Business' },
 ];
 
 const unitTitle = (n?: number) => COURSE.find((u) => u.n === n)?.title.split(' · ')[0] ?? '';

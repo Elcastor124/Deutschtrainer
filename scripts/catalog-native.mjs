@@ -15,9 +15,9 @@ const NATIVE = [{
   topics: ['Sprechen', 'Alltag', 'Wortschatz', 'Satzbau', 'Kommunikation', 'Modalverben', 'Perfekt'], level: 'A1–A2', source: 'deutsch-ohne-grenzen.html (escrita en el repositorio)',
   category: 'Sprechen', kind: 'Unterricht / Kommunikationstraining', duration: '75 Minuten',
 }, {
-  id: 'business-deutsch', unit: 2, title: 'Business-Deutsch · Kaufen und verkaufen',
-  description: 'Unterricht (75 Minuten): Wortschatz der Firma, Preise sagen, du oder Sie, höflich fragen, Verkaufsgespräch, Produkte vergleichen, Rollenspiele (Laden, Reklamation, Basar, Telefon), Pitch in 60 Sekunden und Investorenrunde.',
-  topics: ['Business', 'Einkaufen', 'Zahlen', 'Höflichkeit', 'Komparativ', 'Kommunikation'], level: 'A1–A2', source: 'business-deutsch.html (escrita en el repositorio)',
+  id: 'business-deutsch', unit: 2, title: 'Business-Deutsch · Verkaufen wie ein Profi',
+  description: 'Unterricht (75 Minuten) aus Sicht des Verkäufers: Bedarf ermitteln, Merkmal → Vorteil → Nutzen, Komparativ und Superlativ, Werbung mit Imperativ, Einwände beantworten, Rollenspiele, Pitch und Investorenrunde. Danach 24 Minuten Repaso aus Tema 1 (Akkusativ, Dativ, Perfekt, weil, Modalverben).',
+  topics: ['Business', 'Verkaufen', 'Komparativ', 'Superlativ', 'Imperativ', 'Repaso'], level: 'A1–A2', source: 'business-deutsch.html (escrita en el repositorio)',
   category: 'Business', kind: 'Unterricht / Business-Deutsch', duration: '75 Minuten',
 }];
 const file = join(dir, 'catalogo.json');

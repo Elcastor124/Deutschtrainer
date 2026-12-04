@@ -1,4 +1,4 @@
-// «Business-Deutsch · Kaufen und verkaufen» — clase nativa de negocios y venta (A1–A2, 75 min).
+// «Business-Deutsch · Verkaufen wie ein Profi» — clase nativa de venta (A1–A2, 75 min: 51 de venta + 24 de repaso del Tema 1).
 // Comprueba minutaje y notas, que los datos de clase son correctos (precios en letra, artículos, soluciones),
 // que no usa red, IA, imágenes externas ni audio, y la integración en curso + biblioteca sin cambiar la ruta.
 import { describe, expect, it } from 'vitest';
@@ -18,22 +18,6 @@ const constant = <T>(name: string): T => {
 };
 const raw = JSON.parse(readFileSync(resolve(root, 'public/presentaciones/catalogo.json'), 'utf8')) as Record<string, unknown>[];
 
-/** Número en letra como se dice un precio en alemán (hundert/tausend sin «ein», como en clase). */
-function zahl(n: number): string {
-  const E = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
-  const Z = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
-  const pre = (k: number) => (k === 1 ? '' : zahl(k));
-  if (n >= 1000) return pre(Math.floor(n / 1000)) + 'tausend' + (n % 1000 ? zahl(n % 1000) : '');
-  if (n >= 100) return pre(Math.floor(n / 100)) + 'hundert' + (n % 100 ? zahl(n % 100) : '');
-  if (n < 20) return E[n];
-  return (n % 10 ? (n % 10 === 1 ? 'ein' : E[n % 10]) + 'und' : '') + Z[Math.floor(n / 10)];
-}
-function preis(p: string): string {
-  const [eur, ct] = p.replace(' €', '').replace('.', '').split(',').map(Number);
-  if (!eur) return `${zahl(ct)} Cent`;
-  return ct ? `${zahl(eur)} Euro ${zahl(ct)}` : `${zahl(eur)} Euro`;
-}
-
 describe('Business-Deutsch · contenido', () => {
   it('20 diapositivas con minutaje continuo de 0 a 75 y notas del profesor', () => {
     const sections = [...html.matchAll(/<section class="slide[^"]*"[^>]*data-min="([^"]+)" data-note="([^"]+)"/g)];
@@ -44,64 +28,73 @@ describe('Business-Deutsch · contenido', () => {
     for (let i = 1; i < spans.length; i++) expect(spans[i][0], `diapositiva ${i + 1}`).toBe(spans[i - 1][1]);
     for (const [a, b] of spans) expect(b).toBeGreaterThan(a);
     for (const s of sections) expect(s[2].length).toBeGreaterThan(40);
-    expect(html).toContain('<title>Business-Deutsch · Kaufen und verkaufen</title>');
-  });
+      });
 
-  it('vocabulario de la empresa con el artículo correcto', () => {
+  it('vocabulario de venta con el artículo correcto (sin repetir el de otras Lektionen)', () => {
     expect(Object.fromEntries(constant<[string, string, string][]>('WORDS').map(([a, w]) => [w, a]))).toEqual({
-      Kunde: 'der', Kundin: 'die', Verkäufer: 'der', Firma: 'die', Produkt: 'das', Preis: 'der',
-      Angebot: 'das', Rabatt: 'der', Rechnung: 'die', Kassenbon: 'der', Kasse: 'die', Garantie: 'die',
+      Vorteil: 'der', Nutzen: 'der', Zielgruppe: 'die', Sonderangebot: 'das', Werbung: 'die', Marke: 'die',
+      Umsatz: 'der', Gewinn: 'der', Bestellung: 'die', Lieferung: 'die', Einwand: 'der', Qualität: 'die',
     });
   });
 
-  it('cada precio va escrito en letra exactamente como se dice', () => {
-    const prices = constant<[string, string][]>('PRICES');
-    expect(prices).toHaveLength(11);
-    for (const [p, w] of prices) expect(w, p).toBe(preis(p));
+  it('centrada en vender: sin du/Sie, precios ni Reklamation (ya están en Bank y Deutsch ohne Grenzen)', () => {
+    for (const t of ['Kassenbon', 'Reklamation', 'du <span class="soft">oder</span> Sie', 'Preise sagen', 'umtauschen']) expect(html).not.toContain(t);
+    expect(html).toContain('<title>Business-Deutsch · Verkaufen wie ein Profi</title>');
   });
 
-  it('huecos: tres opciones y la solución correcta de cada frase', () => {
-    const gaps = constant<[string, string[], number][]>('GAPS');
-    for (const [, o, k] of gaps) { expect(o).toHaveLength(3); expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThan(3); }
-    expect(gaps.map(([s, o, k]) => s.replace('___', o[k]))).toEqual([
-      'Was kosten die Äpfel?', 'Ich hätte gern einen Kaffee.', 'Kann ich mit Karte bezahlen?', 'Haben Sie das auch in Größe M?',
-      'Das ist mir zu teuer. Haben Sie etwas Billigeres?', 'Können Sie mir bitte helfen?', 'Heute gibt es 20 Prozent Rabatt.',
-      'Die Hose ist zu klein. Ich möchte sie umtauschen.',
-    ]);
+  it('Komparativ y Superlativ correctos', () => {
+    expect(Object.fromEntries(constant<[string, string][]>('PRICES'))).toEqual({
+      billig: 'billiger · am billigsten', schnell: 'schneller · am schnellsten', leicht: 'leichter · am leichtesten', modern: 'moderner · am modernsten',
+      praktisch: 'praktischer · am praktischsten', groß: 'größer · am größten', stark: 'stärker · am stärksten', teuer: 'teurer · am teuersten',
+      gut: 'besser · am besten', viel: 'mehr · am meisten', gern: 'lieber · am liebsten',
+    });
   });
 
-  it('escaleras de cortesía de menos a más y diálogo de venta que alterna vendedor/cliente', () => {
+  it('escaleras Merkmal → Vorteil (deshalb) → Nutzen → Imperativ; diálogo de venta que alterna vendedor/cliente', () => {
     const lad = constant<{ tag: string; s: string[] }[]>('HOEFLICH');
     expect(lad).toHaveLength(3);
-    for (const l of lad) { expect(l.s).toHaveLength(4); for (let k = 1; k < 4; k++) expect(l.s[k].length).toBeGreaterThan(l.s[k - 1].length); }
+    for (const l of lad) {
+      expect(l.s).toHaveLength(4);
+      for (let k = 1; k < 4; k++) expect(l.s[k].startsWith(l.s[k - 1].replace(/\.$/, '').split(',')[0])).toBe(true);
+      expect(l.s[1]).toMatch(/, deshalb /); expect(l.s[2]).toContain('Das heißt für Sie:');
+    }
     const dlg = constant<[string, 'V' | 'K', string][]>('DIALOG');
     expect(dlg).toHaveLength(10);
     expect(dlg[0][1]).toBe('V');
     for (let i = 1; i < dlg.length; i++) expect(dlg[i][1]).not.toBe(dlg[i - 1][1]);
+    expect(dlg.map((d) => d[0])).toEqual(expect.arrayContaining(['Bedarf', 'Nutzen', 'Einwand', 'Zusatz']));
   });
 
-  it('productos, comparación, regateo y ticket coherentes', () => {
-    const products = constant<{ n: string; p: string; adj: string[]; s: string }[]>('PRODUCTS');
+  it('Imperativ en los anuncios, objeciones con respuesta y regateo coherente', () => {
+    const products = constant<{ n: string; p: string; s: string }[]>('PRODUCTS');
     expect(products.map((p) => [p.n, p.p])).toEqual([['die Trinkflasche', '14,90 €'], ['der Müsliriegel', '1,80 €'], ['die Handyhülle', '9,99 €'], ['die Stofftasche', '6,00 €']]);
-    for (const p of products) { expect(p.adj).toHaveLength(3); expect(p.s).toMatch(/, (weil|deshalb|denn) /); }
-    expect(constant<string[][]>('COMPARE').every((r) => r.length === 3)).toBe(true);
+    for (const p of products) expect(p.s).toMatch(/\b(Probieren|Essen|Schützen|Kaufen|Sagen) Sie\b/);
+    const k = constant<string[]>('REKLA_K'), v = constant<string[]>('REKLA_V');
+    expect(k).toHaveLength(5); expect(v).toHaveLength(5);
     for (const [, start, min] of constant<[string, string, string][]>('NEGO')) expect(Number(min)).toBeLessThan(Number(start));
-    // Reklamation: 29,00 + 3,50 = 32,50
-    expect(html).toContain('<span>SUMME EUR</span><span>32,50</span>');
-    expect(constant<Record<string, string[]>>('TWISTS')).toMatchObject({ laden: expect.any(Array), rekla: expect.any(Array) });
     expect(constant<Record<string, string[]>>('TWISTS').laden).toHaveLength(4);
     expect(constant<Record<string, string[]>>('TWISTS').rekla).toHaveLength(3);
   });
 
-  it('Fehlerwerkstatt: frases con error y su corrección exacta', () => {
+  it('repaso de 24 minutos (51–75) con la gramática del Tema 1 y soluciones exactas', () => {
+    const sections = [...html.matchAll(/<section class="slide[^"]*"[^>]*data-min="([^"]+)"[^>]*data-help="([^"]+)"/g)];
+    expect(sections.slice(16).map((x) => [x[1], x[2]])).toEqual([['51–58', 'quiz'], ['58–65', 'fehler'], ['65–71', 'blitz'], ['71–75', 'default']]);
+    const gaps = constant<[string, string[], number][]>('GAPS');
+    for (const [, o, k] of gaps) { expect(o).toHaveLength(3); expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThan(3); }
+    expect(gaps.map(([s, o, k]) => s.replace('___', o[k]))).toEqual([
+      'Ich empfehle Ihnen den Rucksack hier.', 'Ich zeige der Kundin das neue Modell.', 'Gestern haben wir 50 Flaschen verkauft.',
+      'Der Kunde ist gestern in den Laden gekommen.', 'Sie können das Produkt eine Woche testen.', 'Wir rufen Sie morgen an.',
+      'Ich kaufe hier, weil die Qualität gut ist.', 'Frau Lorenz, ist das Ihre Tasche?',
+    ]);
     expect(constant<[string, string][]>('FEHLER')).toEqual([
-      ['Was kostet die Äpfel?', 'Was kosten die Äpfel?'],
-      ['Können Sie mir hilfst?', 'Können Sie mir helfen?'],
-      ['Das ist mehr billig als das andere Modell.', 'Das ist billiger als das andere Modell.'],
-      ['Ich möchte umtauschen die Hose.', 'Ich möchte die Hose umtauschen.'],
-      ['Ich hätte gern ein Kaffee.', 'Ich hätte gern einen Kaffee.'],
-      ['Gestern ich habe eine Mütze gekauft.', 'Gestern habe ich eine Mütze gekauft.'],
-      ['Das kostet zwanzig Euros.', 'Das kostet zwanzig Euro.'],
+      ['Gestern ich habe drei Fahrräder verkauft.', 'Gestern habe ich drei Fahrräder verkauft.'],
+      ['Der Kunde kauft das Handy, weil es ist billig.', 'Der Kunde kauft das Handy, weil es billig ist.'],
+      ['Ich muss morgen den Kunden rufen an.', 'Ich muss morgen den Kunden anrufen.'],
+      ['Wir sind 100 Flaschen verkauft.', 'Wir haben 100 Flaschen verkauft.'],
+      ['Ich gebe die Kundin einen Rabatt.', 'Ich gebe der Kundin einen Rabatt.'],
+      ['Das ist mein Firma.', 'Das ist meine Firma.'],
+      ['Ich fahre mit der Zug zur Messe.', 'Ich fahre mit dem Zug zur Messe.'],
+      ['Unser Produkt ist mehr gut als das andere.', 'Unser Produkt ist besser als das andere.'],
     ]);
     expect(constant<string[]>('CHECK')).toHaveLength(8);
   });
@@ -119,7 +112,7 @@ describe('Business-Deutsch · contenido', () => {
 describe('Business-Deutsch · integración', () => {
   it('catálogo: entrada Business con metadatos y huella SHA-256 correcta', () => {
     const e = raw.find((x) => x.id === 'business-deutsch')!;
-    expect(e).toMatchObject({ title: 'Business-Deutsch · Kaufen und verkaufen', file: '/presentaciones/business-deutsch.html', level: 'A1–A2',
+    expect(e).toMatchObject({ title: 'Business-Deutsch · Verkaufen wie ein Profi', file: '/presentaciones/business-deutsch.html', level: 'A1–A2',
       category: 'Business', kind: 'Unterricht / Business-Deutsch', duration: '75 Minuten', unit: 2 });
     expect(createHash('sha256').update(html.replace(/\r\n?/g, '\n')).digest('hex')).toBe(e.sha256);
     expect(parseCatalog(raw).filter((p) => p.category === 'Business').map((p) => p.id)).toEqual(['business-deutsch']);
@@ -131,7 +124,7 @@ describe('Business-Deutsch · integración', () => {
     expect(u.n).toBe(2);
     expect(u.presentation).toBe('bank');
     expect(u.steps.map((s) => s.id)).toEqual(['bank:ver', 'bank:practicar', 'bank:repaso']);
-    expect(u.steps[0].extra).toContainEqual({ label: 'Business-Deutsch · Kaufen und verkaufen (75 min)', href: '/presentaciones/business-deutsch.html', external: true });
+    expect(u.steps[0].extra).toContainEqual({ label: 'Business-Deutsch · Verkaufen wie ein Profi (75 min)', href: '/presentaciones/business-deutsch.html', external: true });
     expect(courseOrder('business-deutsch')).toBeGreaterThan(courseOrder('bank'));
     expect(courseOrder('business-deutsch')).toBeLessThan(courseOrder('bank') + 1);
     // La sesión de Sprechen de la Lektion 8 sigue igual
@@ -140,6 +133,6 @@ describe('Business-Deutsch · integración', () => {
 
   it('biblioteca: estantería «Negocios» con la categoría Business', () => {
     const lib = readFileSync(resolve(root, 'src/views/Library.tsx'), 'utf8');
-    expect(lib).toContain("{ id: 'negocios', label: 'Negocios', de: 'Kaufen und verkaufen', level: 'A1–A2', category: 'Business' }");
+    expect(lib).toContain("{ id: 'negocios', label: 'Negocios', de: 'Verkaufen wie ein Profi', level: 'A1–A2', category: 'Business' }");
   });
 });

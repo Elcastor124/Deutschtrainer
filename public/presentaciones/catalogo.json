@@ -195,22 +195,22 @@
   {
     "id": "business-deutsch",
     "unit": 2,
-    "title": "Business-Deutsch · Kaufen und verkaufen",
-    "description": "Unterricht (75 Minuten): Wortschatz der Firma, Preise sagen, du oder Sie, höflich fragen, Verkaufsgespräch, Produkte vergleichen, Rollenspiele (Laden, Reklamation, Basar, Telefon), Pitch in 60 Sekunden und Investorenrunde.",
+    "title": "Business-Deutsch · Verkaufen wie ein Profi",
+    "description": "Unterricht (75 Minuten) aus Sicht des Verkäufers: Bedarf ermitteln, Merkmal → Vorteil → Nutzen, Komparativ und Superlativ, Werbung mit Imperativ, Einwände beantworten, Rollenspiele, Pitch und Investorenrunde. Danach 24 Minuten Repaso aus Tema 1 (Akkusativ, Dativ, Perfekt, weil, Modalverben).",
     "file": "/presentaciones/business-deutsch.html",
     "topics": [
       "Business",
-      "Einkaufen",
-      "Zahlen",
-      "Höflichkeit",
+      "Verkaufen",
       "Komparativ",
-      "Kommunikation"
+      "Superlativ",
+      "Imperativ",
+      "Repaso"
     ],
     "level": "A1–A2",
     "source": "business-deutsch.html (escrita en el repositorio)",
     "category": "Business",
     "kind": "Unterricht / Business-Deutsch",
     "duration": "75 Minuten",
-    "sha256": "aa8ffce646c9f2f4393f235caad59683ca79ddd8cdcb63e51182cc306e845c14"
+    "sha256": "e34196a3890a3ebf41c24c9b9328a3c18c16443af977c63d4b02f7985c67eacb"
   }
 ]

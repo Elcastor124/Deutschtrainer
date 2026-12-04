@@ -81,7 +81,7 @@ const SEEDS: UnitSeed[] = [
     summary: 'Vocabulario del banco, trato formal con «Sie» y diálogos para situaciones reales.',
     goals: ['Usar Sie y las fórmulas de cortesía', 'Pedir algo con möchte / können', 'Entender un diálogo en el banco', 'Recordar el vocabulario con su artículo'],
     topics: ['vocab', 'alltag', 'modal'], presentation: 'bank', pdf: true, games: ['jenga', 'jugar'], klaus: ['modal-01'],
-    business: { id: 'business-deutsch', label: 'Business-Deutsch · Kaufen und verkaufen (75 min)' } },
+    business: { id: 'business-deutsch', label: 'Business-Deutsch · Verkaufen wie ein Profi (75 min)' } },
   { id: 'nebensaetze-perfekt', title: 'Warum? · Nebensätze y Perfekt', de: '…, weil ich Deutsch gelernt habe.', level: 'A1–A2',
     summary: 'weil, obwohl, dass y deshalb; contar el pasado con haben/sein + Partizip II y el verbo al final.',
     goals: ['Unir frases con weil, obwohl y dass (verbo al final)', 'Usar deshalb con inversión', 'Formar el Perfekt con haben o sein', 'Escribir el Partizip II de verbos frecuentes'],
