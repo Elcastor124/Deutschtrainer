@@ -1,8 +1,8 @@
-// Leseverstehen 001 — /examenes/lesen-001
+// Leseverstehen 001 — /examenes/lesen-001 · Leseverstehen 002 — /examenes/lesen-002 (misma vista, otra configuración)
 //  · Práctica (solo): el alumno lee y responde a su ritmo; las respuestas se guardan en el dispositivo. Corrección en el SERVIDOR al terminar
 //    (el bundle no contiene la clave). Con cuenta, el resultado se guarda una vez por intento (refrescar no duplica).
 //  · Clase: el profesor crea la sala, empieza y termina; los alumnos responden en su dispositivo. Mismo patrón que Hörverstehen 001.
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { LesenAction, LesenBlock, LesenExam, LesenPart, LesenQuestion, LesenResult, LesenReviewItem, LesenScore, LesenView } from '../../shared/lesen.ts';
 import { matchingConflict } from '../../shared/lesen.ts';
 import { mmss, navigate, store, teacherKey } from '../util.ts';
@@ -10,13 +10,18 @@ import '../horen.css';
 import '../lesen.css';
 
 type Mode = { kind: 'choose' } | { kind: 'practice' } | { kind: 'room'; code: string; token: string; role: 'teacher' | 'player' };
-const BASE = '/examenes/lesen-001';
-const SESSION = 'dt:lesen:session';
-const PRACTICE = 'dt:lesen:practice:v1';
-const TOTAL = 25;
+// Un examen = una configuración. 001 conserva rutas, claves de almacenamiento y textos de siempre.
+export interface LesenCfg { n: string; base: string; api: string; session: string; practice: string; eyebrow: string; subtitle: string; total: number; teile: [string, number, number][] }
+export const LESEN_CFG: Record<'001' | '002', LesenCfg> = {
+  '001': { n: '001', base: '/examenes/lesen-001', api: '/api/lesen/', session: 'dt:lesen:session', practice: 'dt:lesen:practice:v1', eyebrow: 'A1–A2 · Leseverstehen · 45 Minuten · 25 Aufgaben', subtitle: 'Alltag und Kommunikation', total: 25,
+    teile: [['Ein neuer Alltag', 8, 5], ['Das Jugendzentrum Linden', 8, 5], ['Welche Anzeige passt?', 10, 6], ['Eine E-Mail von der Schule', 10, 5], ['Regeln im Lernhaus', 9, 4]] },
+  '002': { n: '002', base: '/examenes/lesen-002', api: '/api/lesen-002/', session: 'dt:lesen-002:session', practice: 'dt:lesen-002:practice:v1', eyebrow: 'Prüfung A2 · Teil 2 · Leseverstehen · 45 Minuten · 25 Aufgaben', subtitle: 'Einkaufen, Geld und Arbeit', total: 25,
+    teile: [['Mein erster Ferienjob', 8, 5], ['Elektromarkt Blitz', 8, 5], ['Welche Anzeige passt?', 10, 6], ['Eine E-Mail zum Praktikum', 10, 5], ['Häufige Fragen im Online-Shop', 9, 4]] },
+};
+const Cfg = createContext<LesenCfg>(LESEN_CFG['001']);
 
-async function api<T>(path: string, init: { body?: unknown; token?: string } = {}): Promise<T> {
-  const r = await fetch(`/api/lesen/${path}`, {
+async function api<T>(base: string, path: string, init: { body?: unknown; token?: string } = {}): Promise<T> {
+  const r = await fetch(`${base}${path}`, {
     method: init.body === undefined ? 'GET' : 'POST', cache: 'no-store', credentials: 'same-origin',
     headers: { ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}), ...(path === 'create' && teacherKey() ? { 'X-Teacher-Key': teacherKey()! } : {}) },
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
@@ -25,25 +30,31 @@ async function api<T>(path: string, init: { body?: unknown; token?: string } = {
   if (!r.ok) throw new Error((data as { error?: string })?.error ?? 'No se pudo completar la acción.');
   return data as T;
 }
-function readSession(): Mode | null { try { const s = JSON.parse(store.get(SESSION) ?? 'null'); return s?.code && s?.token && (s.role === 'teacher' || s.role === 'player') ? { kind: 'room', ...s } : null; } catch { return null; } }
+function readSession(SESSION: string): Mode | null { try { const s = JSON.parse(store.get(SESSION) ?? 'null'); return s?.code && s?.token && (s.role === 'teacher' || s.role === 'player') ? { kind: 'room', ...s } : null; } catch { return null; } }
 const newAttempt = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
 
-export function Lesen() {
+export function Lesen({ exam = '001' }: { exam?: keyof typeof LESEN_CFG } = {}) {
+  const cfg = LESEN_CFG[exam];
+  return <Cfg.Provider value={cfg}><LesenScreen key={cfg.n} cfg={cfg} /></Cfg.Provider>;
+}
+
+function LesenScreen({ cfg }: { cfg: LesenCfg }) {
+  const { base: BASE, session: SESSION } = cfg;
   const [mode, setMode] = useState<Mode>(() => {
     const q = new URLSearchParams(location.search);
     if (q.get('modo') === 'practica') return { kind: 'practice' };
-    const s = readSession(); if (s && s.kind === 'room' && (!q.get('code') || q.get('code') === s.code)) return s;
+    const s = readSession(SESSION); if (s && s.kind === 'room' && (!q.get('code') || q.get('code') === s.code)) return s;
     return { kind: 'choose' };
   });
   const enterRoom = (m: Extract<Mode, { kind: 'room' }>) => { store.set(SESSION, JSON.stringify({ code: m.code, token: m.token, role: m.role })); history.replaceState(null, '', `${BASE}?code=${m.code}`); setMode(m); };
   const leave = () => { store.del(SESSION); history.replaceState(null, '', BASE); setMode({ kind: 'choose' }); };
   return (
-    <main className="dt-page hv-page lv-page" data-lesen-mode={mode.kind === 'room' ? mode.role : mode.kind}>
+    <main className="dt-page hv-page lv-page" data-lesen-exam={cfg.n} data-lesen-mode={mode.kind === 'room' ? mode.role : mode.kind}>
       <header className="hv-head">
         <a className="rs-back" href="/examenes" onClick={(e) => { e.preventDefault(); navigate('/examenes'); }}>← Exámenes de práctica</a>
-        <p className="dt-eyebrow">A1–A2 · Leseverstehen · 45 Minuten · 25 Aufgaben</p>
+        <p className="dt-eyebrow">{cfg.eyebrow}</p>
         <h1 lang="de">Leseverstehen<b className="dt-punkt">.</b></h1>
-        <p className="hv-sub" lang="de">Alltag und Kommunikation</p>
+        <p className="hv-sub" lang="de">{cfg.subtitle}</p>
         {mode.kind === 'room' && <p className="hv-sub"><span className="hv-led on" aria-hidden="true" />{mode.role === 'teacher' ? 'Profesor · panel privado' : 'Alumno'} · Sala <b className="hv-dot">{mode.code}</b> <button type="button" className="hv-link" onClick={leave}>Salir</button></p>}
       </header>
       {mode.kind === 'choose' && <Choose onPractice={() => { history.replaceState(null, '', `${BASE}?modo=practica`); setMode({ kind: 'practice' }); }} onRoom={enterRoom} />}
@@ -53,15 +64,15 @@ export function Lesen() {
   );
 }
 
-const TEILE: [string, number, number][] = [['Ein neuer Alltag', 8, 5], ['Das Jugendzentrum Linden', 8, 5], ['Welche Anzeige passt?', 10, 6], ['Eine E-Mail von der Schule', 10, 5], ['Regeln im Lernhaus', 9, 4]];
 function Choose({ onPractice, onRoom }: { onPractice: () => void; onRoom: (m: Extract<Mode, { kind: 'room' }>) => void }) {
+  const cfg = useContext(Cfg); const TEILE = cfg.teile;
   const [code, setCode] = useState(() => new URLSearchParams(location.search).get('code')?.toUpperCase() ?? '');
   const [name, setName] = useState(() => store.get('dt:lesen:name') ?? '');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const go = async (kind: 'create' | 'join') => {
     setBusy(true); setErr('');
     try {
-      const w = await api<{ code: string; token: string; role: 'teacher' | 'player' }>(kind, { body: kind === 'create' ? {} : { code: code.trim().toUpperCase(), name: name.trim() } });
+      const w = await api<{ code: string; token: string; role: 'teacher' | 'player' }>(cfg.api, kind, { body: kind === 'create' ? {} : { code: code.trim().toUpperCase(), name: name.trim() } });
       if (kind === 'join') store.set('dt:lesen:name', name.trim());
       onRoom({ kind: 'room', ...w });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
@@ -69,7 +80,7 @@ function Choose({ onPractice, onRoom }: { onPractice: () => void; onRoom: (m: Ex
   return (
     <div className="hv-choose">
       <section className="hv-card hv-card-main">
-        <p className="hv-mono">25 Aufgaben · 5 Teile · 45 min · 25 Punkte</p>
+        <p className="hv-mono">{cfg.total} Aufgaben · {TEILE.length} Teile · 45 min · {cfg.total} Punkte</p>
         <h2>Simulacro de lectura</h2>
         <ol className="hv-teile" lang="de">{TEILE.map(([t, m, n], i) => <li key={t}><span className="hv-dot">{i + 1}</span>{t}<small className="lv-teil-meta">{m} min · {n}</small></li>)}</ol>
         <button type="button" className="dt-btn dt-btn-primary" data-lesen-practice="" onClick={onPractice}><span className="dt-btn-label">Hacerlo a mi ritmo →</span></button>
@@ -199,16 +210,17 @@ function PartStage({ part, children, clock }: { part: LesenPart; children: React
 /* ───────────────────────────── Práctica ───────────────────────────── */
 interface PracticeState { attempt: string; answers: Record<string, string>; part: number; elapsed: number; partMs: Record<number, number>; result: LesenResult | null }
 const freshPractice = (): PracticeState => ({ attempt: newAttempt(), answers: {}, part: 0, elapsed: 0, partMs: {}, result: null });
-function loadPractice(): PracticeState {
+function loadPractice(PRACTICE: string): PracticeState {
   try { const s = JSON.parse(store.get(PRACTICE) ?? 'null'); if (s && typeof s.attempt === 'string' && s.answers && typeof s.answers === 'object') return { ...freshPractice(), ...s }; } catch { /* nada guardado */ }
   return freshPractice();
 }
 
 function Practice({ onExit }: { onExit: () => void }) {
+  const cfg = useContext(Cfg); const { practice: PRACTICE, total: TOTAL } = cfg;
   const [exam, setExam] = useState<LesenExam | null>(null);
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  const [s, setS] = useState<PracticeState>(loadPractice);
-  useEffect(() => { api<{ exam: LesenExam }>('exam').then((r) => setExam(r.exam)).catch((e: Error) => setErr(e.message)); }, []);
+  const [s, setS] = useState<PracticeState>(() => loadPractice(PRACTICE));
+  useEffect(() => { api<{ exam: LesenExam }>(cfg.api, 'exam').then((r) => setExam(r.exam)).catch((e: Error) => setErr(e.message)); }, []);
   useEffect(() => { store.set(PRACTICE, JSON.stringify(s)); }, [s]);
   // Reloj: solo corre con la pestaña visible y antes de corregir. Nunca bloquea al alumno.
   const done = !!s.result;
@@ -232,7 +244,7 @@ function Practice({ onExit }: { onExit: () => void }) {
     const left = TOTAL - answered;
     if (left && !confirm(`Te faltan ${left} respuesta${left === 1 ? '' : 's'}: contarán como 0. ¿Terminar y corregir?`)) return;
     setBusy(true); setErr('');
-    try { const r = await api<LesenResult>('practice/check', { body: { attempt: s.attempt, answers: s.answers, finish: true } }); setS((x) => ({ ...x, result: r, part: 0 })); }
+    try { const r = await api<LesenResult>(cfg.api, 'practice/check', { body: { attempt: s.attempt, answers: s.answers, finish: true } }); setS((x) => ({ ...x, result: r, part: 0 })); }
     catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const goPart = (i: number) => setS((x) => ({ ...x, part: i }));
@@ -267,21 +279,23 @@ function Practice({ onExit }: { onExit: () => void }) {
 
 /* ───────────────────────────── Clase ───────────────────────────── */
 function useRoom(code: string, token: string) {
+  const cfg = useContext(Cfg);
   const [v, setV] = useState<LesenView | null>(null); const [error, setError] = useState('');
   useEffect(() => {
     let alive = true; let t = 0;
     const poll = async () => {
-      try { const x = await api<LesenView>(`state?code=${code}`, { token }); if (alive) { setV(x); setError(''); } } catch (e) { if (alive) setError((e as Error).message); }
+      try { const x = await api<LesenView>(cfg.api, `state?code=${code}`, { token }); if (alive) { setV(x); setError(''); } } catch (e) { if (alive) setError((e as Error).message); }
       if (alive) t = window.setTimeout(() => { void poll(); }, 2000);
     };
     void poll(); return () => { alive = false; clearTimeout(t); };
-  }, [code, token]);
-  const act = async (a: LesenAction) => { try { setV(await api<LesenView>('action', { token, body: { code, action: a } })); setError(''); } catch (e) { setError((e as Error).message); } };
+  }, [code, token, cfg.api]);
+  const act = async (a: LesenAction) => { try { setV(await api<LesenView>(cfg.api, 'action', { token, body: { code, action: a } })); setError(''); } catch (e) { setError((e as Error).message); } };
   return { v, error, act };
 }
 
 function Room({ code, token, role, onLeave }: { code: string; token: string; role: 'teacher' | 'player'; onLeave: () => void }) {
   const { v, error, act } = useRoom(code, token);
+  const TOTAL = useContext(Cfg).total;
   const [part, setPart] = useState(0);
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(id); }, []);
@@ -312,7 +326,7 @@ function Room({ code, token, role, onLeave }: { code: string; token: string; rol
         <PartTabs exam={v.exam} part={part} answers={answers} review={review} onGo={setPart} />
         <div className="lv-main"><PartStage part={p}>
           <Questions part={p} answers={answers} disabled={v.status !== 'running'} review={review} onPick={pick} />
-          <div className="hv-nav-row">{part > 0 && <button type="button" className="dt-btn dt-btn-ghost" onClick={() => setPart(part - 1)}><span className="dt-btn-label">← Teil {part}</span></button>}<span className="spacer" />{part < 4 && <button type="button" className="dt-btn dt-btn-ghost" onClick={() => setPart(part + 1)}><span className="dt-btn-label">Teil {part + 2} →</span></button>}</div>
+          <div className="hv-nav-row">{part > 0 && <button type="button" className="dt-btn dt-btn-ghost" onClick={() => setPart(part - 1)}><span className="dt-btn-label">← Teil {part}</span></button>}<span className="spacer" />{part < v.exam.parts.length - 1 && <button type="button" className="dt-btn dt-btn-ghost" onClick={() => setPart(part + 1)}><span className="dt-btn-label">Teil {part + 2} →</span></button>}</div>
         </PartStage></div>
         <aside className="hv-side">
           <div className="hv-card"><p className="hv-mono">Fortschritt</p><div className="hv-meter"><span style={{ width: `${(Object.keys(answers).length / TOTAL) * 100}%` }} /></div><p className="hv-stat"><b className="hv-dot">{Object.keys(answers).length}</b>/{TOTAL} respondidas</p>
@@ -325,6 +339,7 @@ function Room({ code, token, role, onLeave }: { code: string; token: string; rol
 }
 
 function TeacherPanel({ v, act }: { v: LesenView; act: (a: LesenAction) => Promise<void> }) {
+  const { base: BASE, total: TOTAL } = useContext(Cfg);
   const [open, setOpen] = useState<string | null>(null);
   const finished = v.status === 'finished';
   const qs = useMemo(() => v.exam.parts.flatMap((p) => p.questions), [v.exam]);

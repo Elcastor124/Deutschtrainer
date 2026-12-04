@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business-Deutsch · Kaufen und verkaufen</title>
+<link rel="stylesheet" href="/design-tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Business-Deutsch · Kaufen und verkaufen — motor de diapositivas de «Deutsch ohne Grenzen» (unterwegs), estilos propios. */
+:root{--navy:var(--dt-ink-0);--ink:var(--dt-paper);--line:var(--dt-hair-2);--dim:var(--dt-muted);--gold:var(--dt-gold);--red:var(--dt-red);--mint:#3fcf8e;--sky:#4aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--dt-display);background:var(--navy);color:var(--ink)}
+button{font-family:inherit}
+/* ===== DECK + TRANSICIONES ===== */
+#deck{position:absolute;inset:0}
+section.slide{position:absolute;inset:0;padding:5vh 6vw 9vh;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;overflow-x:hidden;z-index:1;pointer-events:none;opacity:0;
+  clip-path:circle(0% at var(--cx,50%) 50%);transition:clip-path .75s cubic-bezier(.7,0,.2,1),opacity .4s ease}
+section.slide.on{z-index:2;pointer-events:auto;opacity:1;clip-path:circle(160% at var(--cx,50%) 50%)}
+section.slide::-webkit-scrollbar{width:6px}section.slide::-webkit-scrollbar-thumb{background:rgba(127,127,127,.4);border-radius:9px}
+section.slide>*:not(.orbs){position:relative;z-index:1}
+.slide.on .a{animation:rise .75s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 70ms + 260ms)}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.97);filter:blur(6px)}}
+.orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.orbs span{position:absolute;font-weight:900;line-height:1;opacity:.045;animation:drift linear infinite;font-family:var(--dt-mono)}
+@keyframes drift{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-50px) rotate(12deg)}100%{transform:translateY(0) rotate(0)}}
+/* ===== FONDOS ===== */
+.bg-navy{background:radial-gradient(900px 600px at 80% 0%,color-mix(in srgb,var(--dt-gold) 10%,transparent),transparent 70%),var(--dt-ink-1)}
+.bg-light{background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(900px 600px at 80% 0%,color-mix(in srgb,var(--dt-red) 9%,transparent),transparent 70%),var(--dt-ink-1)}
+.bg-gold{background:linear-gradient(140deg,color-mix(in srgb,#fcd34d 26%,var(--dt-ink-1)) 0%,var(--dt-ink-0) 100%)}
+.bg-coral{background:linear-gradient(140deg,color-mix(in srgb,var(--dt-red) 28%,var(--dt-ink-1)) 0%,var(--dt-ink-0) 100%)}
+.bg-mint{background:linear-gradient(140deg,color-mix(in srgb,#10b981 24%,var(--dt-ink-1)) 0%,var(--dt-ink-0) 100%)}
+/* ===== TIPOGRAFÍA ===== */
+.eyebrow{font-size:clamp(11px,1.1vw,15px);letter-spacing:.42em;text-transform:uppercase;font-weight:800;opacity:.65;margin-bottom:1.6vh}
+h1{font-size:clamp(50px,9.5vw,150px);line-height:.86;letter-spacing:-.05em;font-weight:900}
+h2{font-size:clamp(30px,4.4vw,66px);line-height:.95;letter-spacing:-.035em;font-weight:900}
+h3{font-size:clamp(18px,1.9vw,30px);font-weight:900;letter-spacing:-.02em}
+.lead{font-size:clamp(16px,1.9vw,28px);line-height:1.38;font-weight:600}
+.tiny{font-size:clamp(12px,1.1vw,16px);opacity:.7;font-weight:600}
+.soft{opacity:.78;font-weight:500}
+.dot{color:var(--red)}.au{color:var(--gold)}
+.row{display:flex;gap:1.1vw;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:1.2vw}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3.4vw;align-items:center}
+.split.wide{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.mt1{margin-top:1.1vh}.mt2{margin-top:2.1vh}.mt3{margin-top:3.2vh}
+.der{color:#6aa8ff}.die{color:#ff6b66}.das{color:#4fd69a}.pl{color:#c69bff}
+.lbl{font-family:var(--dt-mono);font-size:clamp(11px,1vw,14px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.8vh}
+.chip{display:inline-block;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:.6vh 1vw;font-size:clamp(12px,1.2vw,18px);font-weight:700;margin:.3vh .2vw}
+.chip.g{background:rgba(233,185,73,.14);border-color:rgba(233,185,73,.5)}
+.box2{background:var(--dt-ink-2);border:1px solid var(--line);border-radius:20px;padding:1.8vh 1.4vw}
+.rule{border-left:6px solid var(--gold);background:rgba(233,185,73,.12);border-radius:0 16px 16px 0;padding:1.2vh 1.2vw;font-size:clamp(13px,1.45vw,22px);font-weight:700;line-height:1.45}
+.rule b{color:var(--gold)}
+/* ===== BOTONES ===== */
+.b{border:none;font-weight:800;cursor:pointer;border-radius:99px;padding:1.2vh 1.8vw;font-size:clamp(13px,1.3vw,19px);transition:.2s;background:var(--dt-paper);color:#141414;position:relative;overflow:hidden}
+.b:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.b:active{transform:scale(.96)}
+.b.g{background:var(--gold);color:#2a1d00}.b.r{background:var(--red);color:#fff}
+.b.w{background:var(--dt-ink-2);color:var(--ink);border:2px solid var(--line)}
+.b.o{background:transparent;border:2px solid currentColor;color:inherit}
+.b.sm{padding:.8vh 1.2vw;font-size:clamp(12px,1.1vw,16px)}
+.b.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.b .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.b:focus-visible,.rv:focus-visible,.flip:focus-visible,.pick:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* ===== REVEAL ===== */
+.rv{background:var(--dt-ink-2);border:2px solid var(--line);border-radius:20px;padding:1.8vh 1.3vw;cursor:pointer;color:var(--ink);text-align:left;transition:transform .25s cubic-bezier(.2,.8,.3,1),border-color .25s,background .25s}
+.rv:hover{transform:translateY(-5px);border-color:var(--gold)}
+.rv .front{font-size:clamp(14px,1.55vw,24px);font-weight:800;line-height:1.28}
+.rv .back{max-height:0;opacity:0;overflow:hidden;transition:max-height .45s,opacity .45s,margin .45s;font-size:clamp(14px,1.5vw,23px);color:var(--gold);font-weight:800;line-height:1.35}
+.rv.open{border-color:var(--gold);background:color-mix(in srgb,var(--dt-gold) 9%,var(--dt-ink-2))}
+.rv.open .back{max-height:30vh;opacity:1;margin-top:1vh}
+.rv .k{display:block;font-family:var(--dt-mono);font-size:.62em;color:var(--red);letter-spacing:.12em;margin-bottom:.5vh}
+/* ===== FLIP ===== */
+.flip{perspective:900px;cursor:pointer;min-height:12vh;background:none;border:0;color:inherit;padding:0}
+.flip .in{position:relative;width:100%;height:100%;min-height:inherit;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.4,.4,1)}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1vh .8vw}
+.flip .f{background:var(--dt-ink-2);border:2px solid var(--line)}
+.flip .bk{transform:rotateY(180deg);background:color-mix(in srgb,var(--dt-gold) 16%,var(--dt-ink-2));border:2px solid var(--gold)}
+.flip:hover .f{border-color:var(--gold)}
+.flip .w{font-size:clamp(15px,1.75vw,27px);font-weight:900;letter-spacing:-.02em}
+.flip .t{font-size:clamp(11px,1.1vw,16px);font-weight:700;opacity:.8;line-height:1.3;margin-top:.4vh}
+/* ===== HERO ===== */
+.hero{padding:0;justify-content:flex-end}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(7,7,7,.93) 0%,rgba(7,7,7,.55) 55%,rgba(7,7,7,.15) 100%),linear-gradient(0deg,rgba(7,7,7,.9),transparent 50%);pointer-events:none}
+.hero-in{position:relative;z-index:2;padding:0 6vw 11vh;max-width:1250px}
+.hero h1{font-size:clamp(46px,8vw,128px);line-height:.88}
+.sub{font-family:var(--dt-mono);color:var(--gold);font-size:clamp(16px,1.9vw,28px);font-weight:700;letter-spacing:.06em;margin-top:2vh}
+.hero-art{position:absolute;right:4vw;top:8vh;width:min(34vw,520px);z-index:1;opacity:.95}
+/* ===== PREGUNTAS ===== */
+.qstage{position:relative;background:var(--dt-ink-2);border:2px solid var(--line);border-radius:28px;padding:5vh 4vw;min-height:26vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.qstage::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--gold)}
+.qbig{font-size:clamp(26px,4.1vw,62px);font-weight:800;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.qbig.in{animation:qIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes qIn{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+.qcount{font-family:var(--dt-mono);font-size:clamp(12px,1.1vw,16px);color:var(--gold);font-weight:700;letter-spacing:.14em;margin-bottom:1.6vh}
+.follow{display:flex;flex-wrap:wrap;gap:.7vw}
+.fchip{font-size:clamp(15px,1.7vw,26px);font-weight:800;padding:.8vh 1.2vw;border-radius:14px;border:2px solid var(--gold);opacity:0;transform:translateY(10px);transition:.4s cubic-bezier(.2,1.3,.4,1);transition-delay:calc(var(--k)*60ms)}
+.follow.on .fchip{opacity:1;transform:none}
+/* ===== PRECIOS ===== */
+.price{font-family:var(--dt-mono);font-size:clamp(64px,12vw,190px);font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.price.in{animation:qIn .5s cubic-bezier(.2,.8,.2,1)}
+.say{font-size:clamp(22px,3.2vw,50px);font-weight:800;min-height:1.3em;margin-top:2vh;opacity:0;transform:translateY(10px);transition:.4s}
+.say.on{opacity:1;transform:none}
+.coins .art{width:100%;max-height:46vh}
+/* ===== DU / SIE ===== */
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw}
+.vs .rv .front{font-size:clamp(15px,1.7vw,26px)}
+/* ===== ESCALERA ===== */
+.tabs{display:flex;gap:.5vw;flex-wrap:wrap}
+.ladder{display:flex;flex-direction:column;gap:1.2vh}
+.rung{display:grid;grid-template-columns:clamp(70px,7vw,110px) 1fr;gap:1.2vw;align-items:center;opacity:.06;filter:blur(4px);transform:translateX(-14px);transition:.55s cubic-bezier(.2,.8,.2,1)}
+.rung.show{opacity:1;filter:none;transform:none}
+.rung .lv{font-family:var(--dt-mono);font-size:clamp(11px,1vw,15px);font-weight:700;letter-spacing:.14em;color:var(--gold);border-right:3px solid var(--red);padding-right:.8vw;text-align:right}
+.rung .tx{font-size:clamp(16px,1.9vw,30px);font-weight:700;line-height:1.3}
+.rung .tx mark{background:none;color:var(--gold);font-weight:900}
+.meter{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--red),var(--gold),var(--mint));position:relative;margin-top:2vh}
+.meter i{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);left:var(--m,12%);transition:left .6s cubic-bezier(.3,1.3,.4,1);box-shadow:0 0 0 5px rgba(255,255,255,.2)}
+.meter-l{display:flex;justify-content:space-between;font-family:var(--dt-mono);font-size:clamp(11px,1vw,14px);opacity:.7;margin-top:1.4vh}
+/* ===== DIÁLOGO ===== */
+.dlg{display:grid;gap:.75vh}
+.ln{display:grid;grid-template-columns:clamp(96px,9vw,140px) auto 1fr;gap:1vw;align-items:center;cursor:pointer}
+.ln .ph{font-family:var(--dt-mono);font-size:clamp(10px,.95vw,13px);letter-spacing:.12em;text-transform:uppercase;opacity:.6;text-align:right}
+.ln .who{width:clamp(30px,2.6vw,42px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:clamp(13px,1.3vw,19px)}
+.ln.V .who{background:var(--gold);color:#2a1d00}.ln.K .who{background:var(--sky);color:#04203d}
+.ln .tx{background:var(--dt-ink-2);border:1px solid var(--line);border-radius:14px;padding:.75vh 1vw;font-size:clamp(14px,1.5vw,23px);font-weight:700;line-height:1.28}
+.ln.V .tx{border-left:4px solid var(--gold)}.ln.K .tx{border-left:4px solid var(--sky)}
+.step{opacity:.07;filter:blur(5px);transform:translateY(10px);transition:opacity .5s,filter .5s,transform .5s}
+.step.show{opacity:1;filter:none;transform:none}
+.bank{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.bank ul{list-style:none;display:grid;gap:.6vh}
+.bank li{font-size:clamp(13px,1.35vw,20px);font-weight:700;padding:.6vh .8vw;border-radius:10px;background:var(--dt-ink-3)}
+/* ===== QUIZ ===== */
+.q{background:var(--dt-ink-2);border:2px solid var(--line);border-radius:18px;padding:1.2vh 1.1vw;transition:border-color .25s,background .25s}
+.q .txt{font-size:clamp(14px,1.55vw,24px);font-weight:700;line-height:1.3}
+.q .gap{display:inline-block;min-width:3.6em;border-bottom:3px dashed #94a3b8;text-align:center;font-weight:900;transition:.3s}
+.q .opts{display:flex;gap:.4vw;margin-top:.9vh;flex-wrap:wrap}
+.pick{border:2px solid var(--line);background:var(--dt-ink-3);border-radius:10px;padding:.5vh .8vw;font-weight:900;font-size:clamp(12px,1.15vw,17px);cursor:pointer;color:var(--dt-paper-2);transition:.15s}
+.pick:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.q.right{border-color:var(--mint);background:color-mix(in srgb,#10b981 12%,var(--dt-ink-2))}
+.q.right .gap{border-color:transparent;color:var(--mint)}
+.q.bad{border-color:var(--red);animation:shake .45s}
+.pick.hit{background:var(--mint);border-color:var(--mint);color:#062a1a}
+.pick.miss{background:var(--red);border-color:var(--red);color:#fff}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.score{font-family:var(--dt-mono);font-size:clamp(16px,1.8vw,28px);font-weight:700;background:var(--gold);color:#2a1d00;border-radius:14px;padding:.6vh 1.1vw;transition:transform .3s}
+.score.bump{transform:scale(1.2)}
+/* ===== PRODUCTOS ===== */
+.prods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw}
+.prod .art{width:100%;height:16vh;display:block;margin-bottom:1vh}
+.prod .front{display:block}
+.prod .nm{display:block;font-size:clamp(15px,1.6vw,24px)}
+.prod .pr{display:inline-block;font-family:var(--dt-mono);color:var(--gold);font-size:clamp(14px,1.4vw,22px);margin:.4vh 0}
+.prod .adj{display:flex;flex-wrap:wrap;gap:.3vw;margin-top:.4vh}
+.prod .adj span{font-size:clamp(11px,1vw,15px);font-weight:700;padding:.2vh .6vw;border-radius:99px;border:1px solid var(--line)}
+/* ===== COMPARAR ===== */
+.cmp{width:100%;border-collapse:separate;border-spacing:0 .7vh;font-size:clamp(14px,1.55vw,24px)}
+.cmp th{font-family:var(--dt-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:left;padding:0 1vw}
+.cmp td{background:var(--dt-ink-2);padding:1vh 1vw;font-weight:700}
+.cmp td:first-child{border-radius:12px 0 0 12px;opacity:.75}.cmp td:last-child{border-radius:0 12px 12px 0}
+.cmp .bp{display:flex;align-items:center;gap:.8vw}
+.cmp .bp .art{width:clamp(44px,5vw,80px);height:clamp(44px,5vw,80px)}
+/* ===== IDEAS / PLANTILLA ===== */
+.tpl{display:grid;gap:1vh}
+.tpl div{font-size:clamp(16px,1.9vw,30px);font-weight:700;padding:1vh 1.2vw;border-radius:14px;background:var(--dt-ink-2);border:1px solid var(--line)}
+.tpl i{font-style:normal;display:inline-block;min-width:5em;border-bottom:3px dashed var(--gold);color:var(--gold)}
+/* ===== ESCENAS ===== */
+.scene-slide{padding:0;justify-content:flex-start;background:#070707}
+section.slide>.scene,section.slide>.scene-shade,section.slide.hero>canvas{position:absolute;inset:0;z-index:0}
+section.slide.hero>.hero-art{position:absolute;z-index:1}
+.scene{overflow:hidden}
+.scene .art{width:100%;height:100%;display:block}
+.slide.on .scene .art{animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.08) translate(-1%,-.6%)}}
+.scene-shade{pointer-events:none;background:linear-gradient(90deg,rgba(7,7,7,.9) 0%,rgba(7,7,7,.55) 45%,rgba(7,7,7,.05) 75%),linear-gradient(180deg,rgba(7,7,7,.6) 0%,transparent 26%)}
+.mhead{padding:4vh 5vw 0;max-width:62vw}
+.mhead h2{font-size:clamp(28px,3.6vw,56px)}
+.mgrid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:1.2vw;padding:1.6vh 5vw 10vh;align-items:start;max-width:78vw}
+.mpanel{background:rgba(10,10,10,.86);border:1px solid var(--line);border-radius:20px;padding:1.8vh 1.3vw;backdrop-filter:blur(6px)}
+.mpanel.v{border-top:5px solid var(--gold)}.mpanel.k{border-top:5px solid var(--sky)}.mpanel.x{border-top:5px solid var(--red)}
+.todo{list-style:none;display:grid;gap:.6vh;margin-top:.8vh}
+.ck{display:flex;align-items:center;gap:.8vw;font-size:clamp(13px,1.3vw,20px);font-weight:700;padding:.6vh .8vw;border-radius:12px;background:rgba(255,255,255,.05);border:2px solid var(--line);cursor:pointer;transition:.3s;opacity:.75;color:inherit;text-align:left;width:100%}
+.ck .box{width:clamp(18px,1.8vw,28px);height:clamp(18px,1.8vw,28px);border-radius:8px;border:3px solid rgba(255,255,255,.5);display:grid;place-items:center;flex:none;color:transparent;font-size:clamp(11px,1.1vw,17px)}
+.ck.on{opacity:1;background:rgba(63,207,142,.18);border-color:var(--mint)}
+.ck.on .box{background:var(--mint);border-color:var(--mint);color:#062a1a;animation:tick .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes tick{0%{transform:scale(.3) rotate(-30deg)}}
+.xbtns{display:flex;gap:.4vw;flex-wrap:wrap;margin-top:.8vh}
+.twist{display:none;margin-top:1.2vh;border:2px solid var(--red);border-radius:16px;padding:1.4vh 1vw;background:linear-gradient(120deg,rgba(255,56,50,.28),rgba(10,10,10,.92));font-size:clamp(16px,1.8vw,28px);font-weight:800;line-height:1.25}
+.twist.on{display:block;animation:twist .7s cubic-bezier(.2,1.4,.4,1)}
+.twist small{display:block;font-family:var(--dt-mono);font-size:.45em;color:var(--gold);letter-spacing:.16em;margin-bottom:.6vh;font-weight:700}
+@keyframes twist{0%{opacity:0;transform:scale(.85) rotate(-2deg)}60%{transform:scale(1.03)}}
+.shelf{display:grid;grid-template-columns:1fr auto;gap:.3vh 1vw;font-size:clamp(13px,1.3vw,19px);margin-top:.6vh}
+.shelf b{font-family:var(--dt-mono);color:var(--gold)}
+.shelf .out{text-decoration:line-through;opacity:.45}
+.phr{list-style:none;display:grid;gap:.5vh;margin-top:.6vh}
+.phr li{font-size:clamp(13px,1.3vw,20px);font-weight:700;padding:.5vh .7vw;border-radius:10px;background:var(--dt-ink-3)}
+/* recibo */
+.receipt{font-family:var(--dt-mono);background:#f4f1e8;color:#1c1b18;padding:2.2vh 1.4vw 3.4vh;border-radius:6px 6px 0 0;font-size:clamp(12px,1.15vw,17px);line-height:1.55;position:relative;transform:rotate(-1.5deg);box-shadow:0 24px 50px -12px rgba(0,0,0,.6)}
+.receipt::after{content:'';position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,#f4f1e8 0) 0 0/16px 12px,linear-gradient(45deg,transparent 8px,#f4f1e8 0) 0 0/16px 12px}
+.receipt h4{text-align:center;font-size:1.2em;letter-spacing:.2em}
+.receipt .r{display:flex;justify-content:space-between}
+.receipt hr{border:0;border-top:2px dashed #8b877b;margin:.8vh 0}
+.receipt .tot{font-weight:700;font-size:1.15em}
+/* negociar */
+.nego{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7vw}
+.ni{background:rgba(10,10,10,.86);border:1px solid var(--line);border-radius:16px;padding:1.4vh 1vw;cursor:pointer;color:inherit;text-align:left}
+.ni b{display:block;font-size:clamp(15px,1.55vw,24px)}
+.ni .st{font-family:var(--dt-mono);color:var(--gold);font-size:clamp(14px,1.4vw,22px)}
+.ni .mn{display:block;font-family:var(--dt-mono);font-size:clamp(12px,1.15vw,17px);color:var(--mint);opacity:0;filter:blur(6px);transition:.4s}
+.ni.open{border-color:var(--mint)}.ni.open .mn{opacity:1;filter:none}
+/* ===== PITCH ===== */
+.big-t{font-family:var(--dt-mono);font-size:clamp(70px,12vw,180px);font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big-t.run{color:var(--dt-paper)}.big-t.low{color:var(--gold)}.big-t.over{color:var(--red)}
+.pitch{list-style:none;display:grid;gap:.9vh;counter-reset:p}
+.pitch li{display:grid;grid-template-columns:clamp(110px,10vw,160px) 1fr;gap:1vw;align-items:baseline;background:var(--dt-ink-2);border:1px solid var(--line);border-radius:14px;padding:1vh 1vw}
+.pitch li b{font-family:var(--dt-mono);font-size:clamp(11px,1.05vw,15px);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.pitch li span{font-size:clamp(15px,1.65vw,25px);font-weight:700}
+/* inversores */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.8vw;margin-top:1.4vh}
+.firm{background:var(--dt-ink-2);border:2px solid var(--line);border-radius:16px;padding:1.2vh 1vw;display:flex;flex-direction:column;gap:.6vh}
+.firm.top{border-color:var(--gold);box-shadow:0 0 0 4px rgba(233,185,73,.2)}
+.firm b{font-size:clamp(15px,1.5vw,22px)}
+.firm .eur{font-family:var(--dt-mono);font-size:clamp(20px,2.4vw,36px);color:var(--gold)}
+.firm .row{gap:.4vw}
+.addf{display:flex;gap:.6vw;margin-top:1.2vh}
+.addf input,.fwin input{font-family:inherit;font-size:clamp(14px,1.4vw,20px);background:var(--dt-ink-1);color:var(--dt-paper);border:2px solid var(--line);border-radius:12px;padding:.8vh .8vw;flex:1;min-width:0}
+.addf input:focus{outline:none;border-color:var(--gold)}
+/* fehler */
+.fw-card{background:rgba(10,10,10,.75);border:2px solid rgba(233,185,73,.5);border-radius:24px;padding:4vh 2.6vw;min-height:26vh}
+.fw-n{font-family:var(--dt-mono);color:var(--gold);font-weight:700;letter-spacing:.14em;font-size:clamp(12px,1.1vw,16px)}
+.fw-s{font-size:clamp(24px,3.6vw,56px);font-weight:800;letter-spacing:-.02em;margin-top:1vh;text-decoration:underline wavy var(--red) 2px;text-underline-offset:10px}
+.fw-s.in{animation:qIn .5s}
+.fw-sol{font-size:clamp(20px,2.8vw,44px);font-weight:800;color:#7ee2a8;margin-top:2vh;min-height:1.3em;opacity:0;transform:translateY(8px);transition:.4s}
+.fw-sol.on{opacity:1;transform:none}
+/* ===== HUD ===== */
+#bar{position:fixed;top:0;left:0;height:5px;background:linear-gradient(90deg,var(--gold),var(--red));z-index:40;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#nav{position:fixed;bottom:2vh;left:2.4vw;display:flex;gap:.6vw;z-index:40}
+.nb{width:clamp(36px,3.2vw,48px);height:clamp(36px,3.2vw,48px);border-radius:50%;border:none;cursor:pointer;background:rgba(127,127,127,.22);backdrop-filter:blur(6px);font-size:clamp(14px,1.4vw,20px);font-weight:900;color:#fff;transition:.2s}
+.nb:hover{background:rgba(127,127,127,.45);transform:scale(1.12)}
+#num{position:fixed;bottom:2.6vh;right:2.4vw;font-size:clamp(11px,1.1vw,15px);font-weight:900;letter-spacing:.2em;z-index:40;pointer-events:none;background:rgba(15,15,14,.7);color:#fff;padding:.5vh .8vw;border-radius:99px}
+#notes{position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(12,12,11,.96);color:#fde68a;padding:1.4vh 12vw;font-size:clamp(13px,1.3vw,18px);font-weight:600;transform:translateY(105%);transition:.35s}
+#notes.on{transform:none}#notes b{color:#fff}
+#hint{position:fixed;bottom:2.9vh;left:50%;transform:translateX(-50%);font-size:clamp(10px,.9vw,12px);font-weight:800;letter-spacing:.12em;opacity:.35;z-index:40;pointer-events:none;text-transform:uppercase;white-space:nowrap;color:#a8a6a0}
+#cf{position:fixed;inset:0;z-index:60;pointer-events:none}
+#toolsBtn,#helpBtn{position:fixed;bottom:2vh;z-index:41;border:1px solid var(--line);background:rgba(15,15,14,.88);color:var(--dt-paper);font-weight:800;border-radius:99px;padding:.9vh 1.2vw;font-size:clamp(12px,1.1vw,15px);cursor:pointer}
+#toolsBtn{right:9vw}#helpBtn{right:calc(9vw + clamp(150px,13vw,210px))}
+#toolsBtn:hover,#helpBtn:hover{border-color:var(--gold)}
+#tools{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);z-index:45;background:rgba(12,12,11,.97);border-left:2px solid var(--gold);padding:3vh 1.6vw 4vh;overflow-y:auto;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#tools.on{transform:none}
+#tools h3{margin-bottom:1.6vh}
+#tools .grp{margin-bottom:1.8vh}
+#tools .grp b{display:block;font-family:var(--dt-mono);color:var(--gold);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.6vh}
+#tools .grp span{display:inline-block;margin:.2vh .2vw;padding:.5vh .7vw;border-radius:10px;background:var(--dt-ink-3);font-weight:700;font-size:clamp(13px,1.2vw,17px)}
+#tools .x{position:absolute;top:2vh;right:1.4vw;background:none;border:none;color:var(--dt-paper);font-size:24px;cursor:pointer}
+#help{position:fixed;right:9vw;bottom:8vh;z-index:44;width:min(430px,88vw);background:rgba(12,12,11,.96);border:1px solid var(--line);border-radius:20px;padding:1.8vh 1.2vw;display:none;gap:1vw;align-items:flex-start}
+#help.on{display:flex;animation:qIn .4s}
+#help canvas{width:84px;height:84px;flex:none}
+#help .hb b{display:block;color:var(--gold);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4vh}
+#help .hb p{font-size:clamp(14px,1.3vw,18px);font-weight:700;line-height:1.35}
+#help .hb button{margin-top:.8vh}
+/* animaciones ligeras de escena */
+.slide.on .twinkle{animation:pulse 3s ease-in-out infinite;animation-delay:calc(var(--k)*.6s)}
+.slide.on .sway{animation:sway 6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes sway{50%{transform:rotate(2deg)}}
+@media(max-height:780px){
+  section.slide{padding:3.4vh 5vw 8vh}
+  h2{font-size:clamp(26px,3.9vw,56px)}
+  .mt3{margin-top:2.2vh}.mt2{margin-top:1.4vh}
+  .q{padding:.8vh 1vw}.q .opts{margin-top:.5vh}
+  .rv{padding:1.3vh 1.1vw}
+  .qstage{min-height:20vh;padding:3.4vh 3vw}
+  .prod .art{height:12vh}
+  .mgrid{padding-bottom:9vh}
+  .dlg{gap:.5vh}.ln .tx{padding:.55vh .9vw;font-size:clamp(14px,1.4vw,21px)}
+  .dlg-slide h2{font-size:clamp(24px,3.2vw,46px)}
+}
+@media(max-width:900px){
+  .split,.split.wide,.g3,.g4,.vs,.bank,.nego{grid-template-columns:1fr}.g2,.prods{grid-template-columns:1fr 1fr}
+  .mgrid{grid-template-columns:1fr;max-width:none}.mhead{max-width:none}
+  .scene-slide{overflow-y:auto}section.slide>.scene{position:sticky;top:0;height:100vh;margin-bottom:-100vh;flex:none}section.slide>.scene-shade{position:fixed}
+  .hero-art{display:none}
+  #toolsBtn{right:4vw;bottom:8vh}#helpBtn{right:4vw;bottom:13vh}#hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.slide.on .scene .art{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<canvas id="cf"></canvas>
+<div id="deck">
+
+<!-- 01 · PORTADA -->
+<section class="slide bg-navy dark hero" id="start" data-min="0–3" data-note="Portada. Saluda ya en alemán y con «Sie» para marcar el registro de hoy: «Guten Tag! Heute sind Sie Verkäufer und Kunden.» Objetivo: al final cada grupo presenta su propio producto en 60 segundos. El botón «Verkaufskoffer» (tecla W) tiene todas las frases útiles en cualquier momento." data-help="default">
+<canvas id="px" aria-hidden="true"></canvas>
+<svg class="art hero-art" viewBox="0 0 520 420" aria-hidden="true"><defs><linearGradient id="hg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a2a27"/><stop offset="1" stop-color="#151514"/></linearGradient></defs>
+<g class="sway"><line x1="260" y1="0" x2="260" y2="58" stroke="#5c5a54" stroke-width="3"/><path d="M200 58h120l-14 26H214z" fill="#E9B949"/><ellipse cx="260" cy="86" rx="40" ry="6" fill="#E9B949" opacity=".35"/></g>
+<rect x="70" y="150" width="380" height="230" rx="18" fill="url(#hg1)" stroke="rgba(242,241,238,.16)"/>
+<path d="M70 150h380l-26 -46H96z" fill="#FF3832"/><path d="M96 104h46l-8 46H70zM188 104h46l-4 46h-50zM280 104h46l4 46h-50zM372 104h52l26 46h-74z" fill="#F2F1EE" opacity=".9"/>
+<rect x="100" y="190" width="140" height="110" rx="10" fill="#0f0f0e" stroke="rgba(242,241,238,.16)"/><rect x="118" y="244" width="40" height="56" rx="6" fill="#4aa8ff"/><rect x="166" y="226" width="56" height="74" rx="6" fill="#E9B949"/><circle cx="194" cy="214" r="12" fill="#3fcf8e"/>
+<rect x="268" y="196" width="150" height="104" rx="10" fill="#0f0f0e" stroke="rgba(242,241,238,.16)"/><text x="343" y="240" text-anchor="middle" font-family="monospace" font-size="30" font-weight="700" fill="#E9B949">-20%</text><text x="343" y="276" text-anchor="middle" font-family="monospace" font-size="16" fill="#F2F1EE" opacity=".7">ANGEBOT</text>
+<rect x="70" y="320" width="380" height="60" rx="0" fill="#1d1d1b"/><rect x="300" y="300" width="70" height="36" rx="6" fill="#2c2c2a"/><rect x="310" y="306" width="50" height="14" rx="3" fill="#3fcf8e" class="twinkle" style="--k:1"/>
+<g transform="translate(400 360)"><circle r="34" fill="#E9B949"/><circle r="26" fill="none" stroke="#A87C1E" stroke-width="3"/><text y="10" text-anchor="middle" font-family="monospace" font-size="28" font-weight="700" fill="#5a3f06">€</text></g>
+<g transform="translate(110 372)"><circle r="22" fill="#C9C7C1"/><circle r="16" fill="none" stroke="#8d8b85" stroke-width="2"/></g></svg>
+<div class="hero-in"><div class="eyebrow a">Business-Deutsch · A1–A2 · 75 Minuten</div><h1 class="a">Kaufen<br>und verkaufen<b class="dot">.</b></h1><p class="sub a">Deutsch fürs Geschäft</p><p class="lead a mt3">Heute sind Sie Verkäufer, Kunden und Chefs.</p><p class="lead a soft">Höflich fragen, Preise sagen, verhandeln – und am Ende Ihr Produkt präsentieren.</p><div class="row mt3 a"><span class="chip">Preise &amp; Zahlen</span><span class="chip">du oder Sie?</span><span class="chip">Verkaufsgespräch</span><span class="chip">Reklamation</span><span class="chip g">Pitch in 60 Sekunden</span></div></div>
+</section>
+
+<!-- 02 · CALENTAMIENTO -->
+<section class="slide bg-light" data-min="3–7" data-note="Calentamiento sin presión. Pregunta a un alumno; R (o «Nächste Frage») cambia. Si contesta con una sola palabra, pulsa «Nachfragen» y elige una pregunta de seguimiento. Objetivo: dos o tres frases por respuesta. Aquí aún vale «du»: el «Sie» llega en la diapositiva 5." data-r="warmNext" data-help="warm">
+<div class="eyebrow a">Aufwärmen · Geld und Einkaufen</div><h2 class="a">Wer kauft was<b class="dot">?</b></h2>
+<div class="qstage mt3 a"><div class="qcount" id="warmN">1 / 8</div><div class="qbig" id="warmQ">…</div></div>
+<div class="row mt2 a"><button class="b g" onclick="warmNext()">Nächste Frage (R)</button><button class="b w" onclick="warmFollow()">Nachfragen</button></div>
+<div class="follow mt2" id="follow"></div>
+</section>
+
+<!-- 03 · VOCABULARIO -->
+<section class="slide bg-navy dark" data-min="7–12" data-note="Vocabulario base con su artículo (color: der azul, die rojo, das verde). Espacio gira la siguiente tarjeta; clic gira cualquiera. Que digan la palabra CON artículo antes de girar. Estas palabras salen en todo lo que viene (y también en el examen de mañana)." data-help="words">
+<div class="eyebrow a">Wortschatz · Die Firma</div><h2 class="a">Wer? Was? Wie viel<b class="dot">?</b></h2>
+<div class="grid g4 mt3 a" id="words"></div>
+<div class="row mt2 a"><span class="lbl" style="margin:0 .6vw 0 0">Verben</span><span class="chip">kaufen</span><span class="chip">verkaufen</span><span class="chip">bezahlen</span><span class="chip">kosten</span><span class="chip">bestellen</span><span class="chip">liefern</span><span class="chip">umtauschen</span><span class="chip">anbieten</span></div>
+</section>
+
+<!-- 04 · PRECIOS -->
+<section class="slide bg-gold dark" data-min="12–16" data-note="Precios en voz alta. R saca un precio al azar; el alumno lo lee y Espacio enseña la solución. Regla: el euro y los céntimos se dicen sin «Komma»: 4,99 € = vier Euro neunundneunzig. Recuerda el orden de las unidades (neunundneunzig). Extra: 20 % = zwanzig Prozent. Aquí Espacio alterna solución y precio nuevo: para avanzar usa la flecha →." data-r="prNext" data-sp="prSpace" data-help="preis">
+<div class="split wide">
+<div><div class="eyebrow a">Zahlen · Preise sagen</div><h2 class="a">Was kostet das<b class="dot">?</b></h2>
+<div class="qstage mt3 a" style="text-align:center"><div class="qcount" id="prN">Preis 1</div><div class="price" id="prP">4,99 €</div><div class="say" id="prS"></div></div>
+<div class="row mt2 a"><button class="b g" onclick="prNext()">Neuer Preis (R)</button><button class="b w" onclick="prSpace()">Lösung (Leertaste)</button></div></div>
+<div><div class="rule a">4,99 € → <b>vier Euro neunundneunzig</b><br>0,80 € → <b>achtzig Cent</b><br>1.250 € → <b>tausendzweihundertfünfzig Euro</b><br>20 % → <b>zwanzig Prozent</b></div>
+<div class="coins mt2 a"><svg class="art" viewBox="0 0 360 230" aria-hidden="true"><rect x="40" y="40" width="250" height="120" rx="14" fill="#2f6b4f" transform="rotate(-6 165 100)"/><rect x="56" y="54" width="218" height="92" rx="10" fill="none" stroke="#9fd8bb" stroke-width="2" transform="rotate(-6 165 100)"/><text x="160" y="118" text-anchor="middle" font-family="monospace" font-size="44" font-weight="700" fill="#d9f2e5" transform="rotate(-6 165 100)">50 €</text>
+<g transform="translate(270 170)"><ellipse cx="0" cy="34" rx="46" ry="12" fill="#A87C1E"/><rect x="-46" y="10" width="92" height="24" fill="#A87C1E"/><ellipse cx="0" cy="10" rx="46" ry="12" fill="#E9B949"/><ellipse cx="0" cy="-6" rx="46" ry="12" fill="#A87C1E"/><rect x="-46" y="-30" width="92" height="24" fill="#A87C1E"/><ellipse cx="0" cy="-30" rx="46" ry="12" fill="#E9B949"/><text x="0" y="-24" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#5a3f06">2 €</text></g>
+<g transform="translate(110 196)"><ellipse rx="30" ry="9" fill="#8d8b85"/><ellipse cy="-6" rx="30" ry="9" fill="#C9C7C1"/><text y="-2" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#3a3935">50 ct</text></g></svg></div></div>
+</div>
+</section>
+
+<!-- 05 · DU / SIE -->
+<section class="slide bg-light" data-min="16–20" data-note="Con clientes: siempre «Sie». Explica la regla (verbo como «wir» + Sie con mayúscula; dein → Ihr). Lee la frase con «du» y que un alumno la diga con «Sie» ANTES de girar (Espacio). Ojo a «Hier ist Ihr Wechselgeld»." data-help="sie">
+<div class="eyebrow a">Höflichkeit · Im Geschäft</div><h2 class="a">du <span class="soft">oder</span> Sie<b class="dot">?</b></h2>
+<div class="rule mt2 a">Mit Kunden immer <b>Sie</b>: Verb wie bei <b>wir</b> + <b>Sie</b> (groß!) · dein → <b>Ihr</b> · dir → <b>Ihnen</b></div>
+<div class="vs mt2 a" id="sie"></div>
+</section>
+
+<!-- 06 · CORTESÍA -->
+<section class="slide bg-navy dark" data-min="20–24" data-note="Escalera de cortesía: Espacio sube un nivel (en dorado lo nuevo). El medidor muestra lo educado que suena. Las pestañas tienen tres escaleras. Lo importante: «Ich hätte gern …» y «Könnten Sie …?» como fórmulas fijas (no hace falta explicar el Konjunktiv II). Pide que transformen «Gib mir …!» ellos mismos." data-sp="ladSpace" data-help="hoeflich">
+<div class="eyebrow a">Höflich fragen</div><h2 class="a">Von unhöflich zu Profi<b class="dot">.</b></h2>
+<div class="tabs mt2 a" id="ladTabs"></div>
+<div class="ladder mt2 a" id="ladder"></div>
+<div class="a" style="max-width:820px"><div class="meter" id="meter"><i></i></div><div class="meter-l"><span>unhöflich</span><span>okay</span><span>sehr höflich</span></div></div>
+</section>
+
+<!-- 07 · DIÁLOGO DE VENTA -->
+<section class="slide bg-light dlg-slide" data-min="24–29" data-note="El diálogo modelo, frase a frase con Espacio. V = Verkäufer/in, K = Kunde/Kundin. Primero leedlo en parejas; luego cambiad los papeles y el producto (otra cosa, otro precio). Haced la cuenta del 10 % juntos: 44,90 − 4,49 = 40,41 €. La lista de abajo a la derecha está siempre en el Verkaufskoffer (W)." data-help="dialog">
+<div class="split wide" style="align-items:start">
+<div><div class="eyebrow a">Das Verkaufsgespräch</div><h2 class="a">Kann ich Ihnen helfen<b class="dot">?</b></h2><div class="dlg mt2" id="dlg"></div></div>
+<div class="a"><div class="lbl">Redemittel</div><div class="bank"><div><div class="lbl" style="color:var(--gold)">Verkäufer</div><ul id="bankV"></ul></div><div><div class="lbl" style="color:var(--sky)">Kunde</div><ul id="bankK"></ul></div></div></div>
+</div>
+</section>
+
+<!-- 08 · HUECOS -->
+<section class="slide bg-navy dark" data-min="29–32" data-note="Control rápido por parejas: 30 segundos, luego que voten en voz alta y pulsa. Fallo = se marca en rojo y pueden volver a intentarlo. Repasa por qué «Was kosten die …?» (plural) y «Ich hätte gern …»." data-help="quiz">
+<div class="row" style="justify-content:space-between"><div><div class="eyebrow a">Check · Lücken füllen</div><h2 class="a">Welches Wort passt<b class="dot">?</b></h2></div><div class="score a" id="qScore">0 / 8</div></div>
+<div class="grid g2 mt3 a" id="quiz"></div>
+</section>
+
+<!-- 09 · DESCRIBIR UN PRODUCTO -->
+<section class="slide bg-light" data-min="32–35" data-note="Vender = decir POR QUÉ. Clic (o Espacio) en un producto: aparece una frase de venta con «weil» o «deshalb». Después, cada alumno elige un producto y hace su propia frase con otro adjetivo. Recuerda: después de «weil» el verbo va al final." data-help="produkt">
+<div class="eyebrow a">Produkte beschreiben</div><h2 class="a">Warum soll ich das kaufen<b class="dot">?</b></h2>
+<div class="prods mt3 a" id="prods"></div>
+<div class="rule mt2 a">Unser Produkt ist <b>praktisch</b>, <b>weil</b> es … <b>ist</b>. · Es ist <b>leicht</b>, <b>deshalb</b> <b>kann</b> man es überall mitnehmen.</div>
+</section>
+
+<!-- 10 · COMPARAR -->
+<section class="slide bg-navy dark" data-min="35–38" data-note="Comparativo para vender y para elegir. Lee la tabla con ellos; Espacio abre cada pregunta con la respuesta modelo. Ojo: teuer → teurer, gut → besser, viel → mehr. La última pregunta es abierta: que defiendan su elección con «weil»." data-help="vergleich">
+<div class="eyebrow a">Vergleichen · billiger als …</div><h2 class="a">Welcher Rucksack ist besser<b class="dot">?</b></h2>
+<div class="split mt2" style="align-items:start">
+<table class="cmp a" id="cmp"></table>
+<div class="grid a" id="cmpQ" style="gap:1vh"></div>
+</div>
+<div class="rule mt2 a">billig → <b>billiger als</b> · leicht → <b>leichter als</b> · teuer → <b>teurer</b> · gut → <b>besser</b> · viel → <b>mehr</b></div>
+</section>
+
+<!-- 11 · FUNDAR LA EMPRESA -->
+<section class="slide bg-coral dark" data-min="38–41" data-note="Grupos de 3: cada grupo funda su Schülerfirma. R da una idea al azar si no se les ocurre nada. Que completen la plantilla en el cuaderno: nombre, producto, precio, por qué, clientes y eslogan. Esta empresa la usarán en los juegos de rol y en el pitch final (diapositiva 16)." data-r="ideaNext" data-help="firma">
+<div class="split wide">
+<div><div class="eyebrow a">Mission · Unsere Schülerfirma</div><h2 class="a">Gründen Sie Ihre Firma<b class="dot">!</b></h2>
+<div class="tpl mt3 a"><div>Unsere Firma heißt <i></i>.</div><div>Wir verkaufen <i></i>.</div><div>Es kostet <i></i> Euro.</div><div>Unser Produkt ist <i></i>, weil <i></i>.</div><div>Unsere Kunden sind <i></i>.</div><div>Unser Slogan: <i></i>!</div></div></div>
+<div class="a"><div class="qstage" style="min-height:22vh"><div class="qcount">Keine Idee? Drück R!</div><div class="qbig" id="ideaQ" style="font-size:clamp(24px,3.2vw,50px)">…</div></div><button class="b g mt2" onclick="ideaNext()">Idee (R)</button></div>
+</div>
+</section>
+
+<!-- 12 · JUEGO DE ROL: TIENDA -->
+<section class="slide scene-slide dark" id="laden" data-min="41–48" data-note="Juego de rol en parejas (o tú como vendedor/a). El vendedor cumple su lista; el cliente, la suya. Cuando vaya bien, lanza un imprevisto (A–D o R al azar) y que reaccionen sin salir del «Sie». Marca las casillas a medida que lo consiguen. Luego cambian los papeles." data-r="twistRand_laden" data-help="rolle">
+<div class="scene" aria-hidden="true"><svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="lw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1c1b19"/><stop offset="1" stop-color="#0d0d0c"/></linearGradient><radialGradient id="lamp" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#E9B949" stop-opacity=".35"/><stop offset="1" stop-color="#E9B949" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#lw)"/><rect x="0" y="700" width="1600" height="200" fill="#121110"/><path d="M0 700h1600" stroke="rgba(242,241,238,.1)" stroke-width="3"/>
+<g fill="none" stroke="rgba(242,241,238,.18)" stroke-width="6"><path d="M880 150h640M880 330h640M880 510h640"/></g>
+<g><rect x="900" y="80" width="70" height="70" rx="8" fill="#4aa8ff"/><rect x="985" y="96" width="60" height="54" rx="8" fill="#E9B949"/><rect x="1060" y="70" width="40" height="80" rx="16" fill="#3fcf8e"/><rect x="1115" y="90" width="90" height="60" rx="8" fill="#FF3832"/><rect x="1225" y="78" width="50" height="72" rx="20" fill="#C9C7C1"/><rect x="1290" y="98" width="110" height="52" rx="8" fill="#6b5bd6"/><rect x="1415" y="84" width="80" height="66" rx="8" fill="#E9B949"/></g>
+<g><path d="M905 330c0-40 30-60 60-60s60 20 60 60z" fill="#FF3832"/><rect x="1045" y="250" width="120" height="80" rx="10" fill="#2c2c2a"/><rect x="1060" y="262" width="90" height="18" rx="4" fill="#E9B949"/><path d="M1190 330l40-90 40 90z" fill="#4aa8ff"/><rect x="1300" y="262" width="60" height="68" rx="28" fill="#3fcf8e"/><rect x="1380" y="270" width="120" height="60" rx="8" fill="#C9C7C1"/></g>
+<g><rect x="900" y="440" width="140" height="70" rx="8" fill="#6b5bd6"/><rect x="1060" y="420" width="70" height="90" rx="30" fill="#E9B949"/><rect x="1150" y="450" width="160" height="60" rx="8" fill="#FF3832"/><circle cx="1360" cy="475" r="35" fill="#4aa8ff"/><rect x="1410" y="430" width="90" height="80" rx="8" fill="#3fcf8e"/></g>
+<g font-family="monospace" font-weight="700" font-size="20"><rect x="930" y="156" width="70" height="30" rx="4" fill="#F2F1EE"/><text x="965" y="178" text-anchor="middle" fill="#141414">9,90</text><rect x="1130" y="156" width="70" height="30" rx="4" fill="#F2F1EE"/><text x="1165" y="178" text-anchor="middle" fill="#141414">24,00</text><rect x="1330" y="336" width="70" height="30" rx="4" fill="#F2F1EE"/><text x="1365" y="358" text-anchor="middle" fill="#141414">14,90</text><rect x="1180" y="516" width="70" height="30" rx="4" fill="#FF3832"/><text x="1215" y="538" text-anchor="middle" fill="#fff">-20%</text></g>
+<rect x="760" y="600" width="820" height="130" rx="10" fill="#26241f"/><rect x="760" y="600" width="820" height="18" fill="#3a372f"/>
+<g transform="translate(1380 560)"><rect width="110" height="60" rx="8" fill="#151514"/><rect x="12" y="10" width="86" height="22" rx="4" fill="#3fcf8e" class="twinkle" style="--k:2"/><rect x="12" y="38" width="20" height="12" rx="3" fill="#5c5a54"/><rect x="45" y="38" width="20" height="12" rx="3" fill="#5c5a54"/><rect x="78" y="38" width="20" height="12" rx="3" fill="#5c5a54"/></g>
+<g transform="translate(1260 572)"><rect width="70" height="44" rx="6" fill="#F2F1EE"/><rect x="8" y="10" width="30" height="5" fill="#8b877b"/><rect x="8" y="22" width="44" height="5" fill="#8b877b"/></g>
+<g class="sway"><line x1="1200" y1="0" x2="1200" y2="40" stroke="#5c5a54" stroke-width="3"/><path d="M1160 40h80l-12 22h-56z" fill="#E9B949"/></g><rect x="900" y="40" width="600" height="560" fill="url(#lamp)"/></svg></div>
+<div class="scene-shade"></div>
+<div class="mhead"><div class="eyebrow">Rollenspiel 1 · Im Laden «Fundstück»</div><h2>Verkaufen Sie<b class="dot">!</b></h2></div>
+<div class="mgrid">
+<div class="mpanel v"><div class="lbl">Verkäufer/in</div><ul class="todo" id="todoV"></ul></div>
+<div class="mpanel k"><div class="lbl" style="color:var(--sky)">Kunde/Kundin</div><ul class="todo" id="todoK"></ul></div>
+<div class="mpanel x"><div class="lbl">Im Regal</div><div class="shelf" id="shelf"></div><div class="lbl mt2" style="color:var(--red)">Überraschung</div><div class="xbtns" id="xb-laden"></div><div class="twist" id="x-laden"></div></div>
+</div>
+</section>
+
+<!-- 13 · RECLAMACIÓN -->
+<section class="slide bg-navy dark" data-min="48–52" data-note="Reclamar y cambiar un producto. Lee las frases de cada lado; después, en parejas: uno devuelve el producto del tique (el reloj no funciona), el otro atiende. Lanza un imprevisto (A–C). «Es tut mir leid» y «Haben Sie den Kassenbon?» son las frases clave del vendedor." data-r="twistRand_rekla" data-help="rekla">
+<div class="eyebrow a">Reklamation · Umtauschen</div><h2 class="a">Das funktioniert nicht<b class="dot">!</b></h2>
+<div class="grid mt3 a" style="grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:1.6vw;align-items:start">
+<div class="receipt" aria-label="Kassenbon"><h4>FUNDSTÜCK</h4><div style="text-align:center">Marktstraße 12 · Kassenbon</div><hr><div class="r"><span>Armbanduhr</span><span>29,00</span></div><div class="r"><span>Batterie</span><span>3,50</span></div><hr><div class="r tot"><span>SUMME EUR</span><span>32,50</span></div><div class="r"><span>Karte</span><span>32,50</span></div><hr><div style="text-align:center">Umtausch innerhalb von 30 Tagen<br>nur mit Kassenbon.</div></div>
+<div><div class="lbl" style="color:var(--sky)">Kunde</div><ul class="phr" id="rkK"></ul></div>
+<div><div class="lbl">Verkäufer</div><ul class="phr" id="rkV"></ul><div class="lbl mt2" style="color:var(--red)">Überraschung</div><div class="xbtns" id="xb-rekla"></div><div class="twist" id="x-rekla"></div></div>
+</div>
+</section>
+
+<!-- 14 · NEGOCIAR -->
+<section class="slide scene-slide dark" data-min="52–56" data-note="Regatear en el bazar del colegio. Un alumno vende (sabe el precio mínimo: clic en la tarjeta SOLO lo ve él; luego vuelve a ocultarlo con otro clic), otro compra y empieza más bajo. Quien cierra el trato por encima del mínimo gana. Frases arriba; todo con «Sie»." data-help="handeln">
+<div class="scene" aria-hidden="true"><svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#0d0e12"/><g opacity=".5"><circle cx="1500" cy="110" r="60" fill="#E9B949" opacity=".15"/></g>
+<path d="M760 120 Q1180 60 1600 120" fill="none" stroke="#5c5a54" stroke-width="3"/><g><circle class="twinkle" style="--k:0" cx="820" cy="112" r="9" fill="#E9B949"/><circle class="twinkle" style="--k:1" cx="920" cy="100" r="9" fill="#FF3832"/><circle class="twinkle" style="--k:2" cx="1020" cy="92" r="9" fill="#E9B949"/><circle class="twinkle" style="--k:3" cx="1120" cy="88" r="9" fill="#3fcf8e"/><circle class="twinkle" style="--k:4" cx="1220" cy="88" r="9" fill="#E9B949"/><circle class="twinkle" style="--k:5" cx="1320" cy="92" r="9" fill="#4aa8ff"/><circle class="twinkle" style="--k:6" cx="1420" cy="100" r="9" fill="#E9B949"/><circle class="twinkle" style="--k:7" cx="1520" cy="112" r="9" fill="#FF3832"/></g>
+<g transform="translate(349 174) scale(.782)"><rect x="860" y="250" width="16" height="420" fill="#4a3a26"/><rect x="1540" y="250" width="16" height="420" fill="#4a3a26"/>
+<path d="M830 250h760l-40 90H870z" fill="#FF3832"/><path d="M870 340l30-90h80l-20 90zM1040 340l10-90h80l0 90zM1190 340l0-90h80l10 90zM1340 340l-10-90h80l30 90z" fill="#F2F1EE"/><path d="M870 340q40 30 80 0q40 30 80 0q40 30 80 0q40 30 80 0q40 30 80 0q40 30 80 0q40 30 80 0q40 30 80 0q40 30 80 0" fill="#FF3832"/>
+<rect x="820" y="560" width="780" height="40" fill="#5b4630"/><rect x="840" y="600" width="740" height="200" fill="#3a2d1f"/>
+<g><rect x="880" y="520" width="190" height="22" rx="11" fill="#4aa8ff"/><circle cx="905" cy="550" r="12" fill="#151514"/><circle cx="1045" cy="550" r="12" fill="#151514"/></g>
+<g transform="translate(1120 380) rotate(18)"><ellipse cx="0" cy="140" rx="55" ry="60" fill="#c8862f"/><circle cx="0" cy="140" r="16" fill="#3a2d1f"/><rect x="-9" y="0" width="18" height="110" fill="#6b4b23"/><rect x="-14" y="-24" width="28" height="30" rx="5" fill="#3a2d1f"/></g>
+<g transform="translate(1290 450)"><path d="M-40 0h80l-20 60h-40z" fill="#E9B949"/><rect x="-4" y="60" width="8" height="40" fill="#8d8b85"/><rect x="-30" y="100" width="60" height="10" rx="5" fill="#8d8b85"/></g>
+<g transform="translate(1420 470)"><rect width="110" height="80" rx="14" fill="#2f6b4f"/><rect x="20" y="-22" width="70" height="30" rx="14" fill="none" stroke="#2f6b4f" stroke-width="10"/></g>
+<g font-family="monospace" font-weight="700" font-size="20"><rect x="930" y="600" width="80" height="34" rx="4" fill="#F2F1EE"/><text x="970" y="624" text-anchor="middle" fill="#141414">45 €</text><rect x="1110" y="600" width="80" height="34" rx="4" fill="#F2F1EE"/><text x="1150" y="624" text-anchor="middle" fill="#141414">80 €</text><rect x="1250" y="600" width="80" height="34" rx="4" fill="#F2F1EE"/><text x="1290" y="624" text-anchor="middle" fill="#141414">15 €</text><rect x="1430" y="600" width="80" height="34" rx="4" fill="#F2F1EE"/><text x="1470" y="624" text-anchor="middle" fill="#141414">30 €</text></g></g></svg></div>
+<div class="scene-shade"></div>
+<div class="mhead"><div class="eyebrow">Rollenspiel 2 · Basar in der Schule</div><h2>Geht es auch billiger<b class="dot">?</b></h2></div>
+<div class="mgrid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);max-width:60vw">
+<div class="mpanel"><div class="lbl" style="color:var(--sky)">Käufer/in</div><ul class="phr" id="ngK"></ul><div class="lbl mt2">Verkäufer/in</div><ul class="phr" id="ngV"></ul></div>
+<div><div class="nego" id="nego"></div><p class="tiny mt1">Klick = Mindestpreis zeigen / verstecken (nur für den Verkäufer!)</p></div>
+</div>
+</section>
+
+<!-- 15 · TELÉFONO -->
+<section class="slide bg-light dlg-slide" data-min="56–58" data-note="Llamada de empresa, corta. Espacio muestra cada línea. Fórmulas fijas: presentarse con empresa + nombre al coger el teléfono y despedirse con «Auf Wiederhören!» (no Wiedersehen). Si hay tiempo, que la repitan cambiando el producto y la cantidad." data-help="telefon">
+<div class="split wide" style="align-items:start">
+<div><div class="eyebrow a">Am Telefon · Eine Bestellung</div><h2 class="a">Papierwerk Nordlicht, guten Tag<b class="dot">!</b></h2><div class="dlg mt2" id="tel"></div></div>
+<div class="a"><svg class="art" viewBox="0 0 360 300" aria-hidden="true" style="width:100%;max-height:30vh"><rect x="30" y="170" width="300" height="100" rx="18" fill="#1d1d1b" stroke="rgba(242,241,238,.16)"/><rect x="60" y="190" width="120" height="60" rx="8" fill="#0f0f0e"/><rect x="72" y="202" width="96" height="16" rx="3" fill="#3fcf8e" class="twinkle" style="--k:1"/><g fill="#5c5a54"><rect x="200" y="190" width="24" height="16" rx="4"/><rect x="232" y="190" width="24" height="16" rx="4"/><rect x="264" y="190" width="24" height="16" rx="4"/><rect x="200" y="212" width="24" height="16" rx="4"/><rect x="232" y="212" width="24" height="16" rx="4"/><rect x="264" y="212" width="24" height="16" rx="4"/><rect x="200" y="234" width="24" height="16" rx="4"/><rect x="232" y="234" width="24" height="16" rx="4"/><rect x="264" y="234" width="24" height="16" rx="4"/></g><path d="M50 160c0-40 40-70 130-70s130 30 130 70l-40 10c-10-30-40-42-90-42s-80 12-90 42z" fill="#E9B949"/><g fill="none" stroke="#E9B949" stroke-width="5" stroke-linecap="round" class="twinkle" style="--k:2"><path d="M280 60q20 20 0 40"/><path d="M300 44q34 36 0 72"/></g></svg>
+<div class="box2 mt2"><div class="lbl">Wichtig am Telefon</div><span class="chip">Firma + Name sagen</span><span class="chip">Einen Moment, bitte.</span><span class="chip">Können Sie das bitte wiederholen?</span><span class="chip g">Auf Wiederhören!</span></div></div>
+</div>
+</section>
+
+<!-- 16 · PITCH -->
+<section class="slide bg-coral dark" data-min="58–66" data-note="El momento estrella. Dos minutos de preparación por grupo con la estructura de la izquierda (pueden usar la plantilla de la diapositiva 11). Luego cada grupo presenta en 60 segundos: Espacio o «Start» pone en marcha el reloj, que no corta. El público toma notas para preguntar en la siguiente diapositiva. Para avanzar usa la flecha →." data-sp="ptToggle" data-help="pitch">
+<div class="split wide" style="align-items:center">
+<div><div class="eyebrow a">Pitch · 60 Sekunden</div><h2 class="a">Verkaufen Sie Ihre Idee<b class="dot">!</b></h2><ol class="pitch mt2 a" id="pitch"></ol></div>
+<div class="a" style="text-align:center"><svg class="art" viewBox="0 0 300 150" aria-hidden="true" style="width:min(100%,360px)"><path d="M150 0L60 150h180z" fill="#E9B949" opacity=".16"/><rect x="105" y="92" width="90" height="58" rx="6" fill="#26241f"/><rect x="118" y="80" width="64" height="16" rx="4" fill="#3a372f"/><circle cx="150" cy="118" r="10" fill="#E9B949"/></svg>
+<div class="big-t" id="ptT">01:00</div><div class="row mt2" style="justify-content:center"><button class="b g" onclick="ptToggle()" id="ptB">Start</button><button class="b w" onclick="ptReset()">Neu</button><button class="b w" onclick="ptAdd(15)">+15 s</button></div><p class="tiny mt1">Der Timer stoppt nichts – er zeigt nur die Zeit.</p></div>
+</div>
+</section>
+
+<!-- 17 · INVERSORES -->
+<section class="slide bg-navy dark" data-min="66–69" data-note="Ronda de inversores: cada alumno tiene 1.000 euros imaginarios para repartir en billetes de 100 entre las OTRAS empresas. Antes de invertir debe hacer una pregunta (R da una al azar). Apunta el nombre de cada empresa y suma con los botones. Se guarda solo en este navegador." data-r="invNext" data-help="invest">
+<div class="split wide" style="align-items:start">
+<div><div class="eyebrow a">Investoren-Runde</div><h2 class="a">Wer bekommt das Geld<b class="dot">?</b></h2>
+<div class="addf a"><input id="firmIn" placeholder="Name der Firma" maxlength="28" aria-label="Name der Firma"><button class="b g sm" onclick="firmAdd()">+ Firma</button><button class="b w sm" onclick="firmClear()">Leeren</button></div>
+<div class="board a" id="board"></div></div>
+<div class="a"><div class="qstage" style="min-height:24vh"><div class="qcount">Frage an die Firma (R)</div><div class="qbig" id="invQ" style="font-size:clamp(22px,2.9vw,44px)">…</div></div><button class="b g mt2" onclick="invNext()">Andere Frage (R)</button><div class="rule mt2">Jede/r hat <b>1.000 €</b>: 10 × 100 € für die anderen Firmen.</div></div>
+</div>
+</section>
+
+<!-- 18 · QUIZ RELÁMPAGO -->
+<section class="slide bg-mint dark" data-min="69–71" data-note="Seis preguntas relámpago para comprobar lo de hoy. Lee la pregunta, que respondan en voz alta y Espacio (o clic) enseña la respuesta." data-help="blitz">
+<div class="eyebrow a">Blitz-Quiz</div><h2 class="a">Was haben wir gelernt<b class="dot">?</b></h2>
+<div class="grid g3 mt3 a" id="blitz"></div>
+</section>
+
+<!-- 19 · TALLER DE ERRORES -->
+<section class="slide bg-gold dark" data-min="71–74" data-note="Frases típicas con error. Muestra una, que la corrijan en voz alta y solo después Espacio enseña la corrección (otra vez Espacio = siguiente). Si has oído errores en clase, coméntalos aquí sin decir quién los dijo." data-sp="fwSpace" data-help="fehler">
+<div class="eyebrow a">Fehlerwerkstatt</div><h2 class="a">Finden Sie den Fehler<b class="dot">!</b></h2>
+<div class="fw-card mt3 a"><div class="fw-n" id="fwN">1 / 7</div><div class="fw-s" id="fwS">…</div><div class="fw-sol" id="fwSol"></div></div>
+<div class="row mt2 a"><button class="b w" onclick="fwMove(-1)">←</button><button class="b g" onclick="fwShow()">Lösung</button><button class="b w" onclick="fwMove(1)">→</button></div>
+</section>
+
+<!-- 20 · CIERRE -->
+<section class="slide bg-navy dark hero" data-min="74–75" data-note="Cierre. Que cada uno diga una cosa que ya sabe hacer (marca las casillas: confeti al completar). Deberes: escribir un anuncio de cinco frases para el producto de su empresa. Mañana el examen A2 (Hören + Lesen) usa mucho de este vocabulario." data-help="default">
+<canvas id="px2" aria-hidden="true"></canvas><div class="hero-in"><div class="eyebrow a">Bis morgen!</div><h1 class="a">Gutes Geschäft<b class="dot">!</b></h1>
+<div class="grid g2 mt3 a" id="check" style="max-width:980px"></div>
+<div class="box2 mt2 a" style="max-width:980px"><div class="lbl">Hausaufgabe</div><p class="lead">Schreiben Sie eine Anzeige für Ihr Produkt: 5 Sätze – Name, Produkt, Preis, warum kaufen, Kontakt.</p></div></div>
+</section>
+
+</div>
+
+<div id="nav"><button class="nb" onclick="go(i-1)" aria-label="Zurück">←</button><button class="nb" onclick="go(i+1)" aria-label="Weiter">→</button></div>
+<div id="hint">Espacio paso · R azar · W Verkaufskoffer · H ayuda · N notas · F pantalla completa</div>
+<div id="num">1 / 20</div>
+<div id="notes"></div>
+<button id="helpBtn" onclick="helpOpen()" aria-controls="help">Hilfe · Klaus</button>
+<button id="toolsBtn" onclick="toolsToggle()" aria-controls="tools">Verkaufskoffer</button>
+<aside id="tools" aria-label="Verkaufskoffer"><button class="x" onclick="toolsToggle()" aria-label="Schließen">×</button><h3>Verkaufskoffer</h3><div id="toolsBody"></div></aside>
+<div id="help" role="status"><canvas id="klausCv" width="84" height="84" aria-hidden="true"></canvas><div class="hb"><b>Klaus · Tipp</b><p id="helpTx"></p><button class="b w sm" onclick="helpOpen()">Noch ein Tipp</button> <button class="b o sm" onclick="helpClose()">Schließen</button></div></div>
+<script>
+/* ===== DATOS (fuente única: los tests leen estas constantes) ===== */
+const WARM=["Was hast du zuletzt gekauft?","Wo kaufst du gern ein?","Kaufst du lieber online oder im Geschäft?","Wofür gibst du dein Geld aus?","Was ist für dich zu teuer?","Hast du schon einmal etwas verkauft?","Möchtest du später eine eigene Firma haben?","Was kann man in deiner Stadt gut kaufen?"];
+const FOLLOW=["Warum?","Wie viel hat das gekostet?","Wo genau?","Mit wem?","Und dann?","War das ein guter Preis?"];
+const WORDS=[["der","Kunde","el cliente"],["die","Kundin","la clienta"],["der","Verkäufer","el vendedor"],["die","Firma","la empresa"],["das","Produkt","el producto"],["der","Preis","el precio"],["das","Angebot","la oferta"],["der","Rabatt","el descuento"],["die","Rechnung","la factura / la cuenta"],["der","Kassenbon","el tique de caja"],["die","Kasse","la caja"],["die","Garantie","la garantía"]];
+const PRICES=[["4,99 €","vier Euro neunundneunzig"],["2,50 €","zwei Euro fünfzig"],["0,80 €","achtzig Cent"],["7,30 €","sieben Euro dreißig"],["12,80 €","zwölf Euro achtzig"],["19,95 €","neunzehn Euro fünfundneunzig"],["35,00 €","fünfunddreißig Euro"],["68,40 €","achtundsechzig Euro vierzig"],["99,99 €","neunundneunzig Euro neunundneunzig"],["150,00 €","hundertfünfzig Euro"],["1.250,00 €","tausendzweihundertfünfzig Euro"]];
+const SIE=[["Was möchtest du?","Was möchten Sie?"],["Kannst du mir helfen?","Können Sie mir helfen?"],["Hast du das in Größe M?","Haben Sie das in Größe M?"],["Zahlst du bar oder mit Karte?","Zahlen Sie bar oder mit Karte?"],["Brauchst du eine Tüte?","Brauchen Sie eine Tüte?"],["Hier ist dein Wechselgeld.","Hier ist Ihr Wechselgeld."]];
+const HOEFLICH=[{"tag":"Ich möchte …","s":["Ich will das T-Shirt.","Ich möchte das T-Shirt.","Ich hätte gern das T-Shirt in Blau.","Guten Tag! Ich hätte gern das T-Shirt in Blau. Haben Sie es auch in Größe S?"]},{"tag":"Könnten Sie …?","s":["Gib mir die Rechnung!","Geben Sie mir bitte die Rechnung.","Können Sie mir bitte die Rechnung geben?","Entschuldigung, könnten Sie mir bitte die Rechnung geben? Vielen Dank!"]},{"tag":"Fragen","s":["Wo ist die Kasse?","Wo ist bitte die Kasse?","Entschuldigung, wo ist bitte die Kasse?","Entschuldigung, können Sie mir sagen, wo die Kasse ist? Danke schön!"]}];
+const DIALOG=[["Begrüßen","V","Guten Tag! Kann ich Ihnen helfen?"],["Wunsch","K","Ja, gern. Ich suche einen Rucksack für die Schule."],["Fragen","V","Welche Farbe möchten Sie? Und wie viel möchten Sie ausgeben?"],["Wunsch","K","Am liebsten Schwarz. Nicht mehr als 50 Euro."],["Zeigen","V","Der hier kostet 44,90 Euro. Er ist leicht und wasserdicht."],["Fragen","K","Gibt es eine Garantie?"],["Angebot","V","Ja, zwei Jahre. Und heute bekommen Sie 10 Prozent Rabatt."],["Kaufen","K","Super, dann nehme ich ihn. Kann ich mit Karte bezahlen?"],["Bezahlen","V","Natürlich. Das macht 40,41 Euro. Möchten Sie den Kassenbon?"],["Tschüss","K","Ja, bitte. Vielen Dank und auf Wiedersehen!"]];
+const BANK_V=["Kann ich Ihnen helfen?","Was suchen Sie?","Welche Größe / Farbe?","Das kostet …","Möchten Sie es anprobieren?","Das macht zusammen …"];
+const BANK_K=["Ich suche …","Was kostet …?","Haben Sie das auch in …?","Das ist mir zu teuer.","Ich nehme es.","Kann ich mit Karte bezahlen?"];
+const GAPS=[["Was ___ die Äpfel?",["kostet","kosten","kostest"],1],["Ich ___ gern einen Kaffee.",["hätte","habe","hat"],0],["Kann ich mit Karte ___?",["bezahle","bezahlt","bezahlen"],2],["Haben Sie das auch in ___ M?",["Farbe","Größe","Preis"],1],["Das ist mir zu ___. Haben Sie etwas Billigeres?",["teuer","billig","schön"],0],["___ Sie mir bitte helfen?",["Kannst","Kann","Können"],2],["Heute gibt es 20 Prozent ___.",["Rabatt","Rechnung","Kasse"],0],["Die Hose ist zu klein. Ich möchte sie ___.",["verkaufen","umtauschen","bestellen"],1]];
+const PRODUCTS=[{"id":"flasche","n":"die Trinkflasche","p":"14,90 €","adj":["praktisch","nachhaltig","leicht"],"s":"Unsere Trinkflasche ist praktisch, weil das Wasser den ganzen Tag kalt bleibt."},{"id":"riegel","n":"der Müsliriegel","p":"1,80 €","adj":["lecker","gesund","frisch"],"s":"Unsere Müsliriegel sind gesund, weil wir nur Obst, Nüsse und Haferflocken nehmen."},{"id":"huelle","n":"die Handyhülle","p":"9,99 €","adj":["robust","modern","bunt"],"s":"Die Handyhülle ist robust, deshalb geht dein Handy nicht so schnell kaputt."},{"id":"tasche","n":"die Stofftasche","p":"6,00 €","adj":["stabil","umweltfreundlich","schön"],"s":"Die Stofftasche ist umweltfreundlich, weil man sie viele Jahre benutzen kann."}];
+const COMPARE=[["Preis","39,00 €","54,00 €"],["Gewicht","900 g","650 g"],["Garantie","1 Jahr","3 Jahre"],["Farben","4","1"],["Wasserdicht","nein","ja"]];
+const CMPQ=[["Welcher Rucksack ist billiger?","Das Modell Stadt ist billiger als das Modell Berg."],["Welcher ist leichter?","Das Modell Berg ist leichter als das Modell Stadt."],["Welcher hat mehr Farben?","Das Modell Stadt hat mehr Farben."],["Was ist für Sie besser? Warum?","Für mich ist … besser, weil …"]];
+const IDEAS=["Selbst gemachte Limonade","Bemalte Stofftaschen","Nachhilfe in Mathe","Autos waschen","Kräuter im Topf","Armbänder aus Perlen","Handyhüllen mit Namen","Kuchen beim Schulfest"];
+const TODO_V=["begrüßen","fragen, was der Kunde sucht","zwei Produkte zeigen","den Preis sagen","ein Angebot machen","kassieren und verabschieden"];
+const TODO_K=["sagen, was Sie suchen","nach Farbe oder Größe fragen","nach dem Preis fragen","vergleichen: billiger / besser","sich entscheiden","bezahlen"];
+const SHOP=[["Mütze","12,00"],["Schal","18,50"],["Sonnenbrille","24,00"],["Trinkflasche","14,90"],["Regenschirm","9,90"],["Notizbuch","4,50"]];
+const TWISTS={"laden":["Der Kunde hat nur 20 Euro dabei.","Das Produkt gibt es nicht mehr in dieser Farbe.","Das Kartengerät funktioniert gerade nicht.","Der Kunde möchte zwei Stück. Gibt es Rabatt?"],"rekla":["Der Kunde hat keinen Kassenbon.","Der Kauf war vor fünf Wochen.","Die gleiche Uhr ist ausverkauft."]};
+const REKLA_K=["Ich möchte das umtauschen.","Die Uhr funktioniert nicht.","Ich habe sie letzte Woche gekauft.","Kann ich mein Geld zurückbekommen?","Haben Sie eine andere Uhr?"];
+const REKLA_V=["Das tut mir leid.","Haben Sie den Kassenbon?","Möchten Sie eine andere Uhr?","Wir können sie reparieren.","Hier ist Ihr Geld zurück."];
+const NEGO=[["Skateboard","45","32"],["Gitarre","80","60"],["Lampe","15","9"],["Rucksack","30","22"],["Comics (10 Stück)","20","12"],["Spielkonsole","120","95"]];
+const NEGO_K=["Was kostet das?","Das ist zu teuer.","Geht es auch billiger?","Ich gebe Ihnen … Euro.","Und wenn ich zwei nehme?"];
+const NEGO_V=["Das ist ein guter Preis.","Okay, für Sie … Euro.","Mein letztes Angebot: … Euro.","Einverstanden!"];
+const TEL=[["A","Papierwerk Nordlicht, Sie sprechen mit Jana Seidel. Guten Tag!"],["B","Guten Tag, hier ist Luis García. Ich möchte 200 Visitenkarten bestellen."],["A","Gern. Wann brauchen Sie die Karten?"],["B","Bis Freitag. Was kostet das?"],["A","200 Karten kosten 35 Euro. Die Lieferung ist kostenlos."],["B","Perfekt. Können Sie mir das Angebot per E-Mail schicken?"],["A","Natürlich. Wie ist Ihre E-Mail-Adresse?"],["B","luis.garcia@beispiel.de. Vielen Dank. Auf Wiederhören!"]];
+const PITCH=[["Hallo!","Wir sind die Firma … ."],["Problem","Kennen Sie das? …"],["Produkt","Unser Produkt heißt … . Es ist …"],["Warum wir?","Es ist besser als …, weil …"],["Preis","Es kostet nur … Euro."],["Slogan","… – kaufen Sie jetzt!"]];
+const INVEST=["Was kostet ein Stück?","Wer sind Ihre Kunden?","Warum ist Ihr Produkt besser als andere?","Wo verkaufen Sie das Produkt?","Wie viele Stück machen Sie pro Woche?","Was kostet die Produktion?","Wie viel Geld brauchen Sie?","Was machen Sie mit dem Gewinn?"];
+const BLITZ=[["Wie sagt man «descuento»?","der Rabatt"],["Formell: «Kannst du mir helfen?»","Können Sie mir helfen?"],["Wie sagt man 17,49 €?","siebzehn Euro neunundvierzig"],["Komparativ von «gut»?","besser (als)"],["Was sagt man am Ende am Telefon?","Auf Wiederhören!"],["Sie möchten etwas zurückgeben. Was sagen Sie?","Ich möchte das umtauschen."]];
+const FEHLER=[["Was kostet die Äpfel?","Was kosten die Äpfel?"],["Können Sie mir hilfst?","Können Sie mir helfen?"],["Das ist mehr billig als das andere Modell.","Das ist billiger als das andere Modell."],["Ich möchte umtauschen die Hose.","Ich möchte die Hose umtauschen."],["Ich hätte gern ein Kaffee.","Ich hätte gern einen Kaffee."],["Gestern ich habe eine Mütze gekauft.","Gestern habe ich eine Mütze gekauft."],["Das kostet zwanzig Euros.","Das kostet zwanzig Euro."]];
+const CHECK=["Preise lesen und sagen","Kunden mit Sie ansprechen","höflich fragen: Ich hätte gern …","ein Verkaufsgespräch führen","Produkte vergleichen: billiger als …","reklamieren und verhandeln","mein Produkt in 60 Sekunden präsentieren","am Telefon etwas bestellen"];
+const TOOLS=[["Verkäufer","El vendedor",["Kann ich Ihnen helfen?","Was suchen Sie?","Welche Größe brauchen Sie?","Das kostet …","Heute gibt es … Prozent Rabatt.","Das macht zusammen …","Möchten Sie den Kassenbon?"]],["Kunde","El cliente",["Ich suche …","Ich hätte gern …","Was kostet …?","Haben Sie das auch in …?","Das ist mir zu teuer.","Ich nehme es.","Kann ich mit Karte bezahlen?"]],["Reklamieren & Handeln","Reclamar y regatear",["Ich möchte das umtauschen.","Das funktioniert nicht.","Geht es auch billiger?","Mein letztes Angebot: …","Einverstanden!"]],["Zeit gewinnen","Ganar tiempo",["Einen Moment, bitte.","Können Sie das bitte wiederholen?","Wie sagt man … auf Deutsch?"]]];
+const HINTS={"default":["Sprechen Sie mit Kunden immer mit Sie.","Keine Idee? Einen Moment, bitte … und dann ein kurzer Satz.","Öffnen Sie den Verkaufskoffer (W): da sind alle Sätze."],"warm":["Antworte mit einem ganzen Satz: Ich habe … gekauft.","Sag auch den Preis: Es hat … Euro gekostet.","Benutze weil: Ich kaufe online, weil …"],"words":["Immer mit Artikel lernen: der Preis, die Kasse, das Angebot.","Kunde → Kundin, Verkäufer → Verkäuferin.","der Kassenbon = das Papier von der Kasse."],"preis":["Erst Euro, dann Cent: vier Euro neunundneunzig.","Zahlen über 20: erst die Einer, dann die Zehner: neunundneunzig.","Nicht «Komma» sagen!"],"sie":["Sie + Verb wie bei wir: Sie haben, Sie können.","dein → Ihr: Ihr Wechselgeld.","Sie schreibt man groß."],"hoeflich":["Ich hätte gern … ist sehr höflich.","Könnten Sie …? klingt noch freundlicher als Können Sie …?","bitte und danke machen jeden Satz höflicher."],"dialog":["Der Verkäufer fragt, der Kunde sagt, was er möchte.","Rabatt: 10 % von 44,90 € sind 4,49 €.","Zum Schluss: Vielen Dank und auf Wiedersehen!"],"quiz":["Plural: die Äpfel → kosten.","Nach können steht der Infinitiv am Ende: bezahlen.","Sie → Können Sie …?"],"produkt":["Nach weil kommt das Verb ans Ende.","Nach deshalb kommt das Verb direkt danach: deshalb geht …","Benutze ein Adjektiv: praktisch, leicht, lecker …"],"vergleich":["Adjektiv + er + als: billiger als.","teuer → teurer, gut → besser.","Für mich ist … besser, weil …"],"firma":["Kurze Sätze reichen.","Der Slogan darf lustig sein!","Preis realistisch: Was würden Sie selbst bezahlen?"],"rolle":["Bleib höflich, auch bei Problemen.","Problem? Das tut mir leid. Ich habe eine Idee: …","Kunde: Sag, was du suchst, und frag nach dem Preis."],"rekla":["Kunde: Was ist das Problem? Wann haben Sie es gekauft?","Verkäufer: Das tut mir leid. Haben Sie den Kassenbon?","Lösung anbieten: umtauschen, reparieren oder Geld zurück."],"handeln":["Fang niedrig an: Ich gebe Ihnen … Euro.","Verkäufer: nie unter dem Mindestpreis!","Und wenn ich zwei nehme? funktioniert oft."],"telefon":["Am Anfang: Firma + Name.","Nicht verstanden? Können Sie das bitte wiederholen?","Am Ende: Auf Wiederhören!"],"pitch":["Lächeln und laut sprechen!","Ein Satz pro Schritt reicht.","Der Slogan zum Schluss bleibt im Kopf."],"invest":["Frag mit Sie: Was kostet …?","Hör gut zu und frag noch einmal: Warum?","Investiere nur in andere Firmen."],"blitz":["Erst sprechen, dann aufdecken.","Rabatt, Kassenbon, Angebot: immer mit Artikel.","Auf Wiederhören nur am Telefon."],"fehler":["Plural → kosten.","Verb im Infinitiv ans Ende.","Akkusativ: einen Kaffee."]};
+/* ===== NAVEGACIÓN ===== */
+const S=[...document.querySelectorAll('#deck > section.slide')];let i=0;
+function go(n){
+  if(n<0||n>=S.length)return;
+  S[n].style.setProperty('--cx',n>=i?'92%':'8%');
+  S[i].classList.remove('on');i=n;S[i].classList.add('on');S[i].scrollTop=0;
+  S[i].querySelectorAll('.a').forEach((e,k)=>{if(!e.style.getPropertyValue('--i'))e.style.setProperty('--i',k)});
+  document.getElementById('num').textContent=(i+1)+' / '+S.length;
+  document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';
+  document.getElementById('notes').innerHTML='<b>⏱ min '+(S[i].dataset.min||'')+'</b> &nbsp;·&nbsp; '+(S[i].dataset.note||'');
+  helpClose();pxSync();
+  try{localStorage.setItem('biz:slide',String(i))}catch(e){}
+}
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $=id=>document.getElementById(id);
+function rv(e){e.classList.toggle('open')}
+function nextIdx(len,cur){let k;do{k=Math.floor(Math.random()*len)}while(len>1&&k===cur);return k}
+function swapText(el,t){el.textContent=t;el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
+S.forEach(s=>{if(s.classList.contains('scene-slide')||s.classList.contains('hero'))return;const o=document.createElement('div');o.className='orbs';
+  const W=['€','Sie','Rabatt','%','bitte','€'];
+  for(let k=0;k<6;k++){const sp=document.createElement('span');sp.textContent=W[k%W.length];
+    sp.style.cssText=`left:${Math.random()*85}%;top:${Math.random()*88}%;font-size:${28+Math.random()*70}px;animation-duration:${14+Math.random()*12}s;animation-delay:-${Math.random()*10}s`;
+    o.appendChild(sp)}
+  s.prepend(o)});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b');if(!b)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height);
+  const s=document.createElement('span');s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(s);setTimeout(()=>s.remove(),650)});
+/* ===== CONFETI ===== */
+const cv=$('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+function boom(x=innerWidth/2,y=innerHeight/2,n=110){
+  const cols=['#E9B949','#FF3832','#F2F1EE','#3fcf8e','#4aa8ff'];
+  for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0})}
+  if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}
+function boomAt(el,n){const r=el.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2,n)}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=.26;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life++;
+    cx.save();cx.globalAlpha=Math.max(0,1-p.life/150);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+  parts=parts.filter(p=>p.life<150&&p.y<cv.height+60);
+  if(parts.length)requestAnimationFrame(loop);else{loopOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function ck(e){e.classList.toggle('on');const all=[...e.closest('ul,.grid').querySelectorAll('.ck')];
+  if(e.classList.contains('on')&&all.every(x=>x.classList.contains('on')))boom(innerWidth/2,innerHeight/2,180);
+  else if(e.classList.contains('on'))boomAt(e,25)}
+const ckHTML=t=>`<li><button class="ck" onclick="ck(this)"><span class="box">✓</span>${esc(t)}</button></li>`;
+/* ===== FONDO DE PÍXELES (portada y cierre) ===== */
+const PX=[...document.querySelectorAll('.hero canvas')].map(c=>({c,x:c.getContext('2d',{alpha:false})}));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');let pxRaf=0;
+function pxHash(a,b){let v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)}
+function pxDraw(p,ms){const c=p.c,ctx=p.x,w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+  const d=Math.min(devicePixelRatio||1,1.25);if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#0A0A0A';ctx.fillRect(0,0,w,h);
+  const t=ms*.0005,sx=w<700?7:10,sy=w<700?12:16;
+  for(let y=0;y<h;y+=sy)for(let x=0;x<w;x+=sx){const nx=x/w,ny=y/h,n=pxHash(x/sx|0,y/sy|0);
+    const ctr=.55+.12*Math.sin(nx*5-t*.7)+.035*Math.sin(nx*13+t),band=Math.exp(-Math.pow((ny-ctr)/.24,2)),fade=Math.exp(-Math.pow((nx-.62)/.5,4));
+    const cl=(Math.sin(nx*15+ny*8+t)*Math.sin(nx*8-ny*16-t*.75)+1)/2,wave=.72+.28*Math.sin(nx*20-ny*13-t*2+n*3);
+    const v=band*fade*(.22+.78*cl)*(.58+.42*n)*wave;if(v<.04)continue;
+    const r=n>.9&&v>.2,wh=n>.992&&v>.28,col=wh?[242,241,238]:r?[255,56,50]:[233,185,73],pw=Math.min(1,v*(r||wh?1.4:1.2));
+    ctx.fillStyle=`rgb(${col[0]*pw|0},${col[1]*pw|0},${col[2]*pw|0})`;ctx.fillRect(x+1,y+1,sx-2,sy-3)}}
+function pxLoop(ms){const p=PX.find(q=>q.c.closest('.slide').classList.contains('on'));if(!p){pxRaf=0;return}
+  pxDraw(p,ms);pxRaf=(RM.matches||document.hidden)?0:requestAnimationFrame(pxLoop)}
+function pxSync(){cancelAnimationFrame(pxRaf);pxRaf=requestAnimationFrame(pxLoop)}
+document.addEventListener('visibilitychange',pxSync);addEventListener('resize',pxSync);
+/* ===== 02 · CALENTAMIENTO ===== */
+let warmI=0;
+function warmShow(){swapText($('warmQ'),WARM[warmI]);$('warmN').textContent=(warmI+1)+' / '+WARM.length;$('follow').classList.remove('on')}
+function warmNext(){warmI=(warmI+1)%WARM.length;warmShow()}
+function warmFollow(){$('follow').classList.toggle('on')}
+$('follow').innerHTML=FOLLOW.map((f,k)=>`<span class="fchip" style="--k:${k}">${esc(f)}</span>`).join('');
+/* ===== 03 · VOCABULARIO ===== */
+$('words').innerHTML=WORDS.map(([a,w,es])=>`<button class="flip" onclick="this.classList.toggle('open')" aria-label="${esc(a+' '+w)}"><span class="in"><span class="f"><span class="w"><span class="${a}">${a}</span> ${esc(w)}</span></span><span class="bk"><span class="w">${esc(es)}</span><span class="t">${a} ${esc(w)}</span></span></span></button>`).join('');
+/* ===== 04 · PRECIOS ===== */
+let prI=0,prN=1;
+function prPaint(){swapText($('prP'),PRICES[prI][0]);$('prS').textContent=PRICES[prI][1];$('prS').classList.remove('on');$('prN').textContent='Preis '+prN}
+function prNext(){prI=nextIdx(PRICES.length,prI);prN++;prPaint()}
+function prSpace(){const s=$('prS');if(s.classList.contains('on')){prNext();return true}s.classList.add('on');return true}
+/* ===== 05 · DU / SIE ===== */
+$('sie').innerHTML=SIE.map(([du,sie])=>`<button class="rv" onclick="rv(this)"><span class="front"><span class="k">DU</span>${esc(du)}</span><span class="back">${esc(sie)}</span></button>`).join('');
+/* ===== 06 · ESCALERA ===== */
+let ladI=0,ladStep=1;
+function mark(prev,cur){const p=prev.replace(/[.,!?]/g,'').split(/\s+/);return cur.split(/\s+/).map(w=>p.includes(w.replace(/[.,!?]/g,''))?esc(w):'<mark>'+esc(w)+'</mark>').join(' ')}
+function ladRender(){const L=HOEFLICH[ladI];
+  $('ladder').innerHTML=L.s.map((s,k)=>`<div class="rung${k<ladStep?' show':''}"><span class="lv">LEVEL ${k+1}</span><span class="tx">${k?mark(L.s[k-1],s):esc(s)}</span></div>`).join('');
+  document.querySelectorAll('#ladTabs .b').forEach((b,k)=>b.classList.toggle('on',k===ladI));
+  $('meter').style.setProperty('--m',(8+(ladStep-1)*28)+'%')}
+function ladGo(k){ladI=k;ladStep=1;ladRender()}
+function ladSpace(){if(ladStep<HOEFLICH[ladI].s.length){ladStep++;ladRender();return true}
+  if(ladI<HOEFLICH.length-1){ladGo(ladI+1);return true}return false}
+HOEFLICH.forEach((l,k)=>{const b=document.createElement('button');b.className='b w sm';b.textContent=l.tag;b.onclick=()=>ladGo(k);$('ladTabs').appendChild(b)});
+/* ===== 07 · DIÁLOGO / 15 · TELÉFONO ===== */
+const lineHTML=(ph,who,tx)=>`<div class="ln ${who==='V'||who==='A'?'V':'K'} step" onclick="this.classList.add('show')"><span class="ph">${esc(ph)}</span><span class="who">${esc(who)}</span><span class="tx">${esc(tx)}</span></div>`;
+$('dlg').innerHTML=DIALOG.map(([ph,w,t])=>lineHTML(ph,w,t)).join('');
+$('tel').innerHTML=TEL.map(([w,t],k)=>lineHTML(k===0?'Firma':w==='A'?'Firma':'Kunde',w,t)).join('');
+$('bankV').innerHTML=BANK_V.map(t=>'<li>'+esc(t)+'</li>').join('');$('bankK').innerHTML=BANK_K.map(t=>'<li>'+esc(t)+'</li>').join('');
+/* ===== 08 · HUECOS ===== */
+let qOk=0;
+$('quiz').innerHTML=GAPS.map(([s,o],k)=>`<div class="q" data-k="${k}"><div class="txt">${esc(s).replace('___','<span class="gap">&nbsp;</span>')}</div><div class="opts">${o.map((x,j)=>`<button class="pick" onclick="pick(this,${k},${j})">${esc(x)}</button>`).join('')}</div></div>`).join('');
+function pick(b,k,j){const q=b.closest('.q');if(q.classList.contains('right'))return;
+  if(j===GAPS[k][2]){q.classList.remove('bad');q.classList.add('right');b.classList.add('hit');q.querySelector('.gap').textContent=GAPS[k][1][j];qOk++;
+    const sc=$('qScore');sc.textContent=qOk+' / '+GAPS.length;sc.classList.add('bump');setTimeout(()=>sc.classList.remove('bump'),300);
+    if(qOk===GAPS.length)boom();else boomAt(b,18)}
+  else{b.classList.add('miss');q.classList.remove('bad');void q.offsetWidth;q.classList.add('bad');setTimeout(()=>b.classList.remove('miss'),700)}}
+/* ===== 09 · PRODUCTOS ===== */
+const PROD_ART={
+  flasche:'<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><rect x="46" y="10" width="28" height="14" rx="4" fill="#C9C7C1"/><rect x="40" y="24" width="40" height="86" rx="14" fill="#4aa8ff"/><rect x="40" y="52" width="40" height="22" fill="#F2F1EE" opacity=".85"/><circle cx="60" cy="63" r="6" fill="#3fcf8e"/></svg>',
+  riegel:'<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="44" width="88" height="32" rx="8" fill="#c8862f" transform="rotate(-10 60 60)"/><g fill="#7a4e1d" transform="rotate(-10 60 60)"><circle cx="34" cy="54" r="4"/><circle cx="52" cy="66" r="3"/><circle cx="70" cy="52" r="4"/><circle cx="86" cy="64" r="3"/></g><g fill="#FF3832" transform="rotate(-10 60 60)"><circle cx="44" cy="58" r="3"/><circle cx="78" cy="60" r="3"/></g></svg>',
+  huelle:'<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="8" width="52" height="104" rx="12" fill="#FF3832"/><rect x="42" y="16" width="16" height="16" rx="5" fill="#151514"/><circle cx="50" cy="24" r="4" fill="#4aa8ff"/><path d="M40 70l40-20M40 86l40-20M40 102l40-20" stroke="#E9B949" stroke-width="5"/></svg>',
+  tasche:'<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M44 40c0-22 32-22 32 0" fill="none" stroke="#C9C7C1" stroke-width="6"/><rect x="26" y="40" width="68" height="70" rx="6" fill="#e8dcc2"/><circle cx="60" cy="74" r="14" fill="#3fcf8e"/><path d="M60 60v28M48 74h24" stroke="#2f6b4f" stroke-width="4"/></svg>'};
+$('prods').innerHTML=PRODUCTS.map(p=>`<button class="rv prod" onclick="rv(this)"><span class="front">${PROD_ART[p.id]}<span class="nm">${esc(p.n)}</span><span class="pr">${esc(p.p)}</span><span class="adj">${p.adj.map(a=>'<span>'+esc(a)+'</span>').join('')}</span></span><span class="back">${esc(p.s)}</span></button>`).join('');
+/* ===== 10 · COMPARAR ===== */
+const BP_A='<svg class="art" viewBox="0 0 80 80" aria-hidden="true"><rect x="18" y="16" width="44" height="58" rx="12" fill="#4aa8ff"/><rect x="26" y="40" width="28" height="18" rx="5" fill="#2b6fb8"/><path d="M30 16c0-12 20-12 20 0" fill="none" stroke="#C9C7C1" stroke-width="4"/></svg>';
+const BP_B='<svg class="art" viewBox="0 0 80 80" aria-hidden="true"><rect x="20" y="12" width="40" height="62" rx="10" fill="#3fcf8e"/><rect x="16" y="44" width="10" height="22" rx="4" fill="#2f6b4f"/><rect x="54" y="44" width="10" height="22" rx="4" fill="#2f6b4f"/><path d="M24 30h32" stroke="#151514" stroke-width="4"/><path d="M30 12c0-10 20-10 20 0" fill="none" stroke="#C9C7C1" stroke-width="4"/></svg>';
+$('cmp').innerHTML=`<thead><tr><th></th><th><span class="bp">${BP_A}Modell Stadt</span></th><th><span class="bp">${BP_B}Modell Berg</span></th></tr></thead><tbody>`+COMPARE.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+$('cmpQ').innerHTML=CMPQ.map(([q,a])=>`<button class="rv" onclick="rv(this)"><span class="front">${esc(q)}</span><span class="back">${esc(a)}</span></button>`).join('');
+/* ===== 11 · IDEAS ===== */
+let ideaI=-1;
+function ideaNext(){ideaI=nextIdx(IDEAS.length,ideaI);swapText($('ideaQ'),IDEAS[ideaI])}
+/* ===== 12–13 · JUEGOS DE ROL ===== */
+$('todoV').innerHTML=TODO_V.map(ckHTML).join('');$('todoK').innerHTML=TODO_K.map(ckHTML).join('');
+$('shelf').innerHTML=SHOP.map(([n,p])=>`<span>${esc(n)}</span><b>${esc(p)} €</b>`).join('');
+$('rkK').innerHTML=REKLA_K.map(t=>'<li>'+esc(t)+'</li>').join('');$('rkV').innerHTML=REKLA_V.map(t=>'<li>'+esc(t)+'</li>').join('');
+function twist(k,j){const el=$('x-'+k);el.innerHTML='<small>ÜBERRASCHUNG '+String.fromCharCode(65+j)+'</small>'+esc(TWISTS[k][j]);
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.dataset.j=j}
+function twistRand(k){const cur=Number($('x-'+k).dataset.j??-1);twist(k,nextIdx(TWISTS[k].length,cur))}
+Object.keys(TWISTS).forEach(k=>{window['twistRand_'+k]=()=>twistRand(k);
+  $('xb-'+k).innerHTML=TWISTS[k].map((_,j)=>`<button class="b w sm" onclick="twist('${k}',${j})">${String.fromCharCode(65+j)}</button>`).join('')+`<button class="b g sm" onclick="twistRand('${k}')">Zufall (R)</button>`});
+/* ===== 14 · NEGOCIAR ===== */
+$('nego').innerHTML=NEGO.map(([n,st,mn])=>`<button class="ni" onclick="this.classList.toggle('open')"><b>${esc(n)}</b><span class="st">${esc(st)} €</span><span class="mn">Mindestpreis: ${esc(mn)} €</span></button>`).join('');
+$('ngK').innerHTML=NEGO_K.map(t=>'<li>'+esc(t)+'</li>').join('');$('ngV').innerHTML=NEGO_V.map(t=>'<li>'+esc(t)+'</li>').join('');
+/* ===== 16 · PITCH ===== */
+$('pitch').innerHTML=PITCH.map(([h,t])=>`<li><b>${esc(h)}</b><span>${esc(t)}</span></li>`).join('');
+let ptTot=60,ptLeft=60,ptId=null;
+function ptPaint(){const e=$('ptT'),a=Math.abs(ptLeft);e.textContent=(ptLeft<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0');
+  e.classList.toggle('run',!!ptId);e.classList.toggle('low',ptLeft>0&&ptLeft<=10);e.classList.toggle('over',ptLeft<=0);$('ptB').textContent=ptId?'Pause':'Start'}
+function ptToggle(){if(ptId){clearInterval(ptId);ptId=null}else{ptId=setInterval(()=>{ptLeft--;if(ptLeft===0){beep();boom(innerWidth*.72,innerHeight*.45,60)}ptPaint()},1000)}ptPaint();return true}
+function ptReset(){clearInterval(ptId);ptId=null;ptLeft=ptTot;ptPaint()}
+function ptAdd(d){ptLeft+=d;ptPaint()}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();
+  o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.15;o.start();setTimeout(()=>{o.stop();c.close()},500)}catch(e){}}
+/* ===== 17 · INVERSORES (solo localStorage) ===== */
+const INK='biz:invest';let firms=[],invI=-1;
+function firmLoad(){try{firms=JSON.parse(localStorage.getItem(INK)||'[]');if(!Array.isArray(firms))firms=[]}catch(e){firms=[]}}
+function firmSave(){try{localStorage.setItem(INK,JSON.stringify(firms))}catch(e){}}
+function firmRender(){const max=Math.max(0,...firms.map(f=>f.e));
+  $('board').innerHTML=firms.length?firms.map((f,k)=>`<div class="firm${f.e>0&&f.e===max?' top':''}"><b>${esc(f.n)}</b><span class="eur">${f.e.toLocaleString('de-DE')} €</span><div class="row"><button class="b g sm" onclick="firmAdj(${k},100)" aria-label="${esc(f.n)} plus 100 Euro">+100</button><button class="b w sm" onclick="firmAdj(${k},-100)" aria-label="${esc(f.n)} minus 100 Euro">−100</button></div></div>`).join(''):'<p class="tiny">Noch keine Firma. Schreiben Sie oben den Namen.</p>'}
+function firmAdd(){const el=$('firmIn'),n=el.value.trim();if(!n)return;firms.push({n,e:0});el.value='';firmSave();firmRender()}
+function firmAdj(k,d){firms[k].e=Math.max(0,firms[k].e+d);firmSave();firmRender();if(d>0)boomAt($('board').children[k],14)}
+function firmClear(){if(!firms.length||confirm('¿Borrar todas las empresas y su dinero?')){firms=[];firmSave();firmRender()}}
+$('firmIn').addEventListener('keydown',e=>{if(e.key==='Enter')firmAdd()});
+function invNext(){invI=nextIdx(INVEST.length,invI);swapText($('invQ'),INVEST[invI])}
+/* ===== 18 · QUIZ ===== */
+$('blitz').innerHTML=BLITZ.map(([q,a])=>`<button class="rv" onclick="rv(this)"><span class="front">${esc(q)}</span><span class="back">${esc(a)}</span></button>`).join('');
+/* ===== 19 · ERRORES ===== */
+let fwI=0;
+function fwRender(){fwI=Math.min(Math.max(fwI,0),FEHLER.length-1);$('fwN').textContent=(fwI+1)+' / '+FEHLER.length;swapText($('fwS'),FEHLER[fwI][0]);const s=$('fwSol');s.classList.remove('on');s.textContent=''}
+function fwShow(){const s=$('fwSol');s.textContent='→ '+FEHLER[fwI][1];s.classList.add('on')}
+function fwMove(d){fwI+=d;fwRender()}
+function fwSpace(){if(!$('fwSol').classList.contains('on')){fwShow();return true}if(fwI<FEHLER.length-1){fwMove(1);return true}return false}
+/* ===== 20 · CIERRE ===== */
+$('check').innerHTML=CHECK.map(t=>`<button class="ck" onclick="ck(this)"><span class="box">✓</span>${esc(t)}</button>`).join('');
+/* ===== VERKAUFSKOFFER + AYUDA (Klaus) ===== */
+$('toolsBody').innerHTML=TOOLS.map(([de,es,xs])=>`<div class="grp"><b>${esc(de)} · ${esc(es)}</b>${xs.map(x=>'<span>'+esc(x)+'</span>').join('')}</div>`).join('');
+function toolsToggle(){$('tools').classList.toggle('on')}
+let klaus=null,hI=0;
+function helpOpen(){const h=$('help'),key=S[i].dataset.help||'default',L=HINTS[key]||HINTS.default;
+  if(h.classList.contains('on')&&h.dataset.k===key){hI=(hI+1)%L.length}else hI=0;
+  h.dataset.k=key;$('helpTx').textContent=L[hI];h.classList.add('on');
+  if(!klaus&&window.KlausWeb){try{klaus=KlausWeb.create($('klausCv'),{skin:'default',state:'thinking',fps:20})}catch(e){}}
+  if(klaus){klaus.setPaused(false);klaus.playState('motivating',2500)}}
+function helpClose(){$('help').classList.remove('on');if(klaus)klaus.setPaused(true)}
+(function(){const s=document.createElement('script');s.src='/klaus/klaus-renderer.js';s.async=true;s.onerror=()=>{const c=$('klausCv');if(c)c.remove()};document.head.appendChild(s)})();
+/* ===== TECLADO ===== */
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'){go(i+1);e.preventDefault()}
+  else if(k==='ArrowLeft'||k==='PageUp'){go(i-1);e.preventDefault()}
+  else if(k===' '){e.preventDefault();
+    const sp=S[i].dataset.sp;if(sp&&window[sp]&&window[sp]())return;
+    const nx=S[i].querySelector('.step:not(.show), .rv:not(.open), .flip:not(.open)');
+    if(nx)nx.classList.add(nx.classList.contains('step')?'show':'open');else go(i+1)}
+  else if(k==='r'||k==='R'){const r=S[i].dataset.r;if(r&&window[r])window[r]()}
+  else if(k==='w'||k==='W')toolsToggle();
+  else if(k==='h'||k==='H')helpOpen();
+  else if(k==='Escape'){$('tools').classList.remove('on');helpClose()}
+  else if(k==='n'||k==='N')$('notes').classList.toggle('on');
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+});
+/* ===== INIT ===== */
+warmShow();prPaint();ladRender();ptPaint();firmLoad();firmRender();fwRender();ideaNext();invNext();
+(function(){let s=0;try{s=Number(localStorage.getItem('biz:slide')||0)}catch(e){};go(0);if(s>0&&s<S.length&&location.hash!=='#start')go(s)})();
+</script>
+</body>
+</html>

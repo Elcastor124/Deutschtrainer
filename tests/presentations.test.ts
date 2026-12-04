@@ -8,8 +8,8 @@ describe('Biblioteca de presentaciones',()=>{
  it('publica HTML con saltos LF para mantener las huellas al desplegar en Linux',()=>{
   for(const e of entries) expect(readFileSync(resolve(root,'public'+e.file),'utf8'),e.id).not.toContain('\r\n');
  });
- it('incluye doce versiones actuales (diez importadas + «Mein Alltag» + «Deutsch ohne Grenzen») y cinco PDF, sin backups',()=>{
-  expect(entries).toHaveLength(12);expect(entries.filter(e=>e.pdf)).toHaveLength(5);
+ it('incluye trece versiones actuales (diez importadas + «Mein Alltag» + «Deutsch ohne Grenzen» + «Business-Deutsch») y cinco PDF, sin backups',()=>{
+  expect(entries).toHaveLength(13);expect(entries.filter(e=>e.pdf)).toHaveLength(5);
   expect(new Set(entries.map(e=>e.id)).size).toBe(entries.length);
   expect(entries.some(e=>/backup|original|90min/i.test(e.file))).toBe(false);
  });

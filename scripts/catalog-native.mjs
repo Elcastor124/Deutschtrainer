@@ -14,6 +14,11 @@ const NATIVE = [{
   description: 'Sprechtraining (75 Minuten): Kommunikationstraining für den Unterricht. Schnelle Fragen, Bildbeschreibung, Rollenspiele mit Überraschungen, freies Sprechen (4–3–2) und Fehlerwerkstatt.',
   topics: ['Sprechen', 'Alltag', 'Wortschatz', 'Satzbau', 'Kommunikation', 'Modalverben', 'Perfekt'], level: 'A1–A2', source: 'deutsch-ohne-grenzen.html (escrita en el repositorio)',
   category: 'Sprechen', kind: 'Unterricht / Kommunikationstraining', duration: '75 Minuten',
+}, {
+  id: 'business-deutsch', unit: 2, title: 'Business-Deutsch · Kaufen und verkaufen',
+  description: 'Unterricht (75 Minuten): Wortschatz der Firma, Preise sagen, du oder Sie, höflich fragen, Verkaufsgespräch, Produkte vergleichen, Rollenspiele (Laden, Reklamation, Basar, Telefon), Pitch in 60 Sekunden und Investorenrunde.',
+  topics: ['Business', 'Einkaufen', 'Zahlen', 'Höflichkeit', 'Komparativ', 'Kommunikation'], level: 'A1–A2', source: 'business-deutsch.html (escrita en el repositorio)',
+  category: 'Business', kind: 'Unterricht / Business-Deutsch', duration: '75 Minuten',
 }];
 const file = join(dir, 'catalogo.json');
 const crlf = readFileSync(file, 'utf8').includes('\r\n');

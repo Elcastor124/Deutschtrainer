@@ -18,13 +18,13 @@ describe('Ruta del curso', () => {
   });
 
   it('cubre todas las presentaciones del catálogo y solo enlaza PDFs que existen', () => {
-    const used = COURSE.flatMap((u) => [u.presentation, u.review?.id, u.speaking?.id]).filter(Boolean);
+    const used = COURSE.flatMap((u) => [u.presentation, u.review?.id, u.speaking?.id, u.business?.id]).filter(Boolean);
     expect(new Set(used)).toEqual(new Set(catalog.map((c) => c.id)));
     for (const u of COURSE) if (u.presentation) expect(!!catalog.find((c) => c.id === u.presentation)?.pdf, u.id).toBe(!!u.pdf);
   });
 
   it('el catálogo generado lleva el número de unidad del curso', () => {
-    for (const c of catalog) expect(c.unit, c.id).toBe(COURSE.find((u) => u.presentation === c.id || u.review?.id === c.id || u.speaking?.id === c.id)!.n);
+    for (const c of catalog) expect(c.unit, c.id).toBe(COURSE.find((u) => u.presentation === c.id || u.review?.id === c.id || u.speaking?.id === c.id || u.business?.id === c.id)!.n);
   });
 
   it('cada Lektion tiene el flujo Ver → Practicar → Repaso (sin juegos: viven en /juegos) con enlaces a sus temas', () => {
@@ -85,6 +85,6 @@ describe('Progreso del curso', () => {
 
   it('ordena presentaciones según el curso (remaster justo tras Krankenhaus)', () => {
     const ids = catalog.map((c) => c.id).sort((a, b) => courseOrder(a) - courseOrder(b));
-    expect(ids).toEqual(['mission-01', 'bruecke-a1', 'bank', 'nebensaetze-perfekt', 'zusammenfassung-thema-1', 'krankenhaus', 'krankenhaus-remaster', 'unterwegs', 'akkusativ', 'sprache-in-bewegung', 'mein-alltag', 'deutsch-ohne-grenzen']);
+    expect(ids).toEqual(['mission-01', 'bruecke-a1', 'bank', 'business-deutsch', 'nebensaetze-perfekt', 'zusammenfassung-thema-1', 'krankenhaus', 'krankenhaus-remaster', 'unterwegs', 'akkusativ', 'sprache-in-bewegung', 'mein-alltag', 'deutsch-ohne-grenzen']);
   });
 });

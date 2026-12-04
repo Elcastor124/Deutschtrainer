@@ -20,6 +20,10 @@
 .ex-parts li { font-family: var(--dt-mono); font-size: .7rem; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--dt-hair-2); color: var(--dt-paper-2); }
 .ex-meta { margin: 4px 0 0; color: var(--dt-paper-3); font-size: .85rem; }
 .ex-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+.ex-steps { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.ex-steps > li { padding-top: 10px; border-top: 1px solid var(--dt-hair-2); }
+.ex-steps .ex-actions { margin-top: 4px; }
+.ex-step-label { margin: 0; font-family: var(--dt-mono); font-size: .72rem; letter-spacing: .06em; color: var(--dt-paper-2); }
 
 /* Simulacro */
 .rs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; align-items: start; }

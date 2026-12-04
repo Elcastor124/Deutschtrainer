@@ -1,4 +1,6 @@
-// Hörverstehen 001 — authoritative class rooms (teacher + students on their own devices) and solo practice.
+// Hörverstehen (001, 002, …) — authoritative class rooms (teacher + students on their own devices) and solo practice.
+//  - One handler per exam: 001 keeps /api/horen/ + DATA_DIR/horen.json + server/horen/audio/ (unchanged);
+//    later exams get their own prefix, data file and audio folder (see HOREN_CONTENTS), so rooms and audio ids never mix.
 //  - The SERVER owns the timeline: start/pause/resume/next/prev/finish come from the teacher; every client derives
 //    the current step from (step, stepElapsedMs, serverNow), so both students hear the same audio at the same moment.
 //  - Answer keys, transcripts and evidence never leave the server until the exam is finished (room) or the student
@@ -10,10 +12,17 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import type { Guard } from './security.ts';
 import { roomsToExpire } from './room-ttl.ts';
-import { buildTimeline, scoreOf, type HorenAction, type HorenAudioInfo, type HorenReviewItem, type HorenStep, type HorenView } from '../shared/horen.ts';
+import { buildTimeline, scoreOf, type HorenAction, type HorenAudioInfo, type HorenExam, type HorenReviewItem, type HorenSecret, type HorenStep, type HorenView } from '../shared/horen.ts';
 import { HOREN_EXAM, HOREN_SECRET } from './horen/content-001.ts';
+import { HOREN_EXAM as HOREN_EXAM_002, HOREN_SECRET as HOREN_SECRET_002 } from './horen/content-002.ts';
 
 const AUDIO_DIR = join(import.meta.dirname, 'horen', 'audio');
+/** Everything that differs between two Hörverstehen exams. */
+export interface HorenContent { exam: HorenExam; secret: HorenSecret; audioDir: string; prefix: string; file: string }
+export const HOREN_CONTENTS: Record<'001' | '002', HorenContent> = {
+  '001': { exam: HOREN_EXAM, secret: HOREN_SECRET, audioDir: AUDIO_DIR, prefix: '/api/horen/', file: 'horen.json' },
+  '002': { exam: HOREN_EXAM_002, secret: HOREN_SECRET_002, audioDir: join(import.meta.dirname, 'horen', 'audio-002'), prefix: '/api/horen-002/', file: 'horen-002.json' },
+};
 interface Player { id: string; name: string; token: string; lastSeen: number; answers: Record<string, string> }
 interface Room {
   code: string; teacherToken: string; owner?: string; lastActive: number; players: Player[];
@@ -40,15 +49,20 @@ export function loadAudioManifest(dir = AUDIO_DIR): HorenAudioInfo[] {
   } catch { return []; }
 }
 
-const questions = HOREN_EXAM.parts.flatMap((p) => p.questions);
-const AUDIO_IDS = new Set([...HOREN_EXAM.parts.map((p) => p.audioId), ...HOREN_EXAM.parts.map((p) => `i${p.n}`)]);
+const questionsOf = (exam: HorenExam) => exam.parts.flatMap((p) => p.questions);
 
-export function reviewOf(answers: Record<string, string>): HorenReviewItem[] {
-  return questions.map((q) => ({ id: q.id, number: q.number, own: answers[q.id] ?? null, key: HOREN_SECRET.answers[q.id], ok: answers[q.id] === HOREN_SECRET.answers[q.id], evidence: HOREN_SECRET.evidence[q.id] }));
+/** Post-exam review (key + evidence). Defaults to Hörverstehen 001. */
+export function reviewOf(answers: Record<string, string>, content: Pick<HorenContent, 'exam' | 'secret'> = HOREN_CONTENTS['001']): HorenReviewItem[] {
+  const { exam, secret } = content;
+  return questionsOf(exam).map((q) => ({ id: q.id, number: q.number, own: answers[q.id] ?? null, key: secret.answers[q.id], ok: answers[q.id] === secret.answers[q.id], evidence: secret.evidence[q.id] }));
 }
 
-export function createHorenHandler({ dataDir = process.env.DATA_DIR || resolve(import.meta.dirname, '../data'), now = Date.now, guard, audioDir = AUDIO_DIR, ttlMs = 24 * 3_600_000 }: { dataDir?: string; now?: () => number; guard?: Guard; audioDir?: string; ttlMs?: number } = {}) {
-  const file = join(dataDir, 'horen.json');
+export function createHorenHandler({ dataDir = process.env.DATA_DIR || resolve(import.meta.dirname, '../data'), now = Date.now, guard, content = HOREN_CONTENTS['001'], audioDir = content.audioDir, ttlMs = 24 * 3_600_000 }: { dataDir?: string; now?: () => number; guard?: Guard; content?: HorenContent; audioDir?: string; ttlMs?: number } = {}) {
+  const { exam: HOREN_EXAM, secret: HOREN_SECRET, prefix } = content;
+  const questions = questionsOf(HOREN_EXAM);
+  const AUDIO_IDS = new Set([...HOREN_EXAM.parts.map((p) => p.audioId), ...HOREN_EXAM.parts.map((p) => `i${p.n}`)]);
+  const reviewFor = (answers: Record<string, string>) => reviewOf(answers, content);
+  const file = join(dataDir, content.file);
   const rooms: Record<string, Room> = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).rooms ?? {}) : {};
   const save = () => { mkdirSync(dataDir, { recursive: true }); const tmp = `${file}.${randomUUID()}.tmp`; writeFileSync(tmp, JSON.stringify({ version: 1, rooms }), { mode: 0o600 }); renameSync(tmp, file); };
   const audio = () => loadAudioManifest(audioDir);
@@ -118,7 +132,7 @@ export function createHorenHandler({ dataDir = process.env.DATA_DIR || resolve(i
         ...(who.role === 'teacher' ? { answers: p.answers, score: scoreOf(exam, p.answers, HOREN_SECRET.answers) } : {}),
       })),
       ...(who.player ? { ownAnswers: who.player.answers } : {}),
-      ...(done && who.player ? { ownScore: scoreOf(exam, who.player.answers, HOREN_SECRET.answers), review: reviewOf(who.player.answers) } : {}),
+      ...(done && who.player ? { ownScore: scoreOf(exam, who.player.answers, HOREN_SECRET.answers), review: reviewFor(who.player.answers) } : {}),
       // Teacher sees transcripts only on the private panel AFTER the exam (projected screens must not leak them).
       ...(done ? { transcripts: HOREN_SECRET.scripts } : {}),
       ...(done && who.role === 'teacher' ? { key: HOREN_SECRET.answers, evidence: HOREN_SECRET.evidence } : {}),
@@ -132,7 +146,7 @@ export function createHorenHandler({ dataDir = process.env.DATA_DIR || resolve(i
   }
 
   async function dispatch(req: IncomingMessage, res: ServerResponse, url: URL) {
-    const route = url.pathname.slice('/api/horen/'.length);
+    const route = url.pathname.slice(prefix.length);
     const methods: Record<string, string> = { exam: 'GET', audio: 'GET', 'practice/check': 'POST', create: 'POST', join: 'POST', state: 'GET', action: 'POST' };
     if (!Object.hasOwn(methods, route)) fail(404, 'Ruta desconocida.');
     if (req.method !== methods[route]) { res.setHeader('Allow', methods[route]); fail(405, 'Método no permitido.'); }
@@ -145,7 +159,7 @@ export function createHorenHandler({ dataDir = process.env.DATA_DIR || resolve(i
       const answers: Record<string, string> = {};
       for (const q of questions) { const v = raw[q.id]; if (typeof v === 'string' && q.options.some((o) => o.id === v)) answers[q.id] = v; }
       if (input.finish !== true) fail(400, 'La corrección solo se hace al terminar.');
-      return json(res, 200, { score: scoreOf(HOREN_EXAM, answers, HOREN_SECRET.answers), review: reviewOf(answers), transcripts: HOREN_SECRET.scripts });
+      return json(res, 200, { score: scoreOf(HOREN_EXAM, answers, HOREN_SECRET.answers), review: reviewFor(answers), transcripts: HOREN_SECRET.scripts });
     }
     if (route === 'create') {
       const adm = guard?.admitCreate('road', guard.ip(req), Object.keys(rooms).length, req.headers['x-teacher-key'], guard.teacherFromRequest(req)); if (adm && !adm.ok) fail(adm.status, adm.error);
@@ -177,7 +191,7 @@ export function createHorenHandler({ dataDir = process.env.DATA_DIR || resolve(i
   }
   const handler = function horenHandler(req: IncomingMessage, res: ServerResponse): boolean {
     const url = new URL(req.url || '/', 'http://horen.local');
-    if (!url.pathname.startsWith('/api/horen/')) return false;
+    if (!url.pathname.startsWith(prefix)) return false;
     const ip = guard?.ip(req);
     const lookup = /\/(join|state|action)$/.test(url.pathname);
     if (guard && ip && lookup && guard.roomLookupBlocked(ip)) { json(res, 429, { error: 'Demasiados intentos con códigos de sala. Espera unos minutos.' }); return true; }

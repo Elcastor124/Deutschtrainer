@@ -213,3 +213,22 @@ Expectativas que cambian a propósito (hay una presentación más; no se relajó
 - `tests/course.test.ts` · «cubre todas las presentaciones» y «número de unidad»: el curso enlaza las presentaciones mediante `presentation`, `review` y ahora también `speaking`. La regla sigue siendo la misma: toda entrada del catálogo tiene que estar enlazada desde una Lektion.
 - Biblioteca de materiales: el catálogo admite `category` (opcional, validada en `parseCatalog`). `LIBRARY_TOPICS` suma la balda **Sprechen** (`/biblioteca#sprechen`), que filtra por categoría; Tema 1 se mantiene igual.
 - Pruebas nuevas: `tests/deutsch-ohne-grenzen.test.ts` (contenido e integración) y `tests/deutsch-ohne-grenzen-browser.mjs` (navegador real).
+
+## Prüfung A2 · Arbeit, Geld und Einkaufen (Hören 002 + Lesen 002, 1 h 45)
+
+Examen nuevo en dos partes: primero `/examenes/horen-002` (Hörverstehen, 30 preguntas, 60 min) y después `/examenes/lesen-002` (Leseverstehen, 25 preguntas, 45 min). Usa los mismos motores que Hören 001 y Lesen 001: cada examen tiene su propio prefijo de API (`/api/horen-002/`, `/api/lesen-002/`), su propio fichero de datos (`horen-002.json`, `lesen-002.json`) y, en el caso de Hören, su propia carpeta de audio (`server/horen/audio-002`, que hay que versionar). Las claves, transcripciones y evidencias solo están en el servidor.
+- Contenido: `server/horen/content-002.ts` y `server/lesen/content-002.ts`, generados del documento (`spec-002.md`, sha256 sobre LF comprobado).
+- Cliente: `Horen.tsx` y `Lesen.tsx` reciben `exam="001" | "002"` (configuración por contexto). Al terminar Hören 002, la nota enlaza con Lesen 002. Los nombres de cada Teil salen de `cfg.teile`, así que ya no se pasan a minúsculas (también corrige el 001).
+- /examenes: el bloque 4 pasa a ser este examen, con los dos pasos (Teil 1 y Teil 2), y cada uno tiene sus botones de práctica y de sala. El bloque 5 (B1) sigue en «Próximamente».
+- Progreso: el resultado de Lesen 002 entra como actividad `game: 'lesen'`, igual que el 001.
+- Pruebas nuevas: `tests/horen-002.test.ts` y `tests/lesen-002.test.ts`.
+
+## «Business-Deutsch · Kaufen und verkaufen» (negocios y venta, A1–A2, 75 min)
+
+Presentación nativa (`public/presentaciones/business-deutsch.html`, 20 diapositivas, minutaje continuo de 0 a 75 min) con el mismo motor que `deutsch-ohne-grenzen.html`. Incluye vocabulario de la empresa, precios, du/Sie, cortesía, diálogo de venta, productos y comparativo, roleplays (tienda, reclamación, mercadillo, teléfono), pitch de 60 s y una ronda de inversores. Las escenas son SVG del propio HTML: no hay imágenes externas, IA, red ni audio. Para no adelantar respuestas del examen, no comparte con los exámenes 002 ninguna frase de 5 palabras ni nombres propios (comprobado). Sí comparte vocabulario básico de compras (Kassenbon, Rabatt, Lampe…), que es justo lo que la clase quiere repasar. Se registra con `node scripts/catalog-native.mjs` (categoría Business, unidad 2) y se enlaza como sesión complementaria en «Ver» de la Lektion 2 (Auf der Bank), con el campo `business` de `CourseUnit`. No cambia la numeración, los pasos ni la progresión.
+
+Expectativas que cambian a propósito (hay una presentación más; no se relajó ninguna prueba):
+- `tests/presentations.test.ts` y `tests/teacher-os.test.ts`: de doce a trece presentaciones. Los cinco PDF no cambian.
+- `tests/course.test.ts`: el curso enlaza presentaciones también mediante `business`. En `courseOrder`, `business-deutsch` va justo después de `bank`.
+- Biblioteca: `LIBRARY_TOPICS` añade la balda **Negocios** (`/biblioteca#negocios`), que filtra por la categoría Business.
+- Prueba nueva: `tests/business-deutsch.test.ts`. Comprueba los precios en letra, los artículos, las soluciones de los huecos y la Fehlerwerkstatt.

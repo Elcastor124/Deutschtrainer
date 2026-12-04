@@ -7,15 +7,17 @@ import { followLearningLink } from '../components/LearningNav.tsx';
 import '../library.css';
 
 /** Temas de la biblioteca. Cada tema agrupa las Lektionen de la ruta; para añadir Tema 2, añade otra entrada.
- *  Las categorías de material (p. ej. Sprechen) reúnen las presentaciones del catálogo con esa `category`. */
+ *  Las categorías de material (p. ej. Sprechen, Business) reúnen las presentaciones del catálogo con esa `category`. */
 export const LIBRARY_TOPICS: readonly { id: string; label: string; de: string; level: string; units?: readonly number[]; category?: string }[] = [
   { id: 'tema-1', label: 'Tema 1', de: 'Verstehen und anwenden', level: 'A1–A2', units: COURSE.filter((u) => !u.exam).map((u) => u.n) },
   { id: 'sprechen', label: 'Sprechen', de: 'Einfach sprechen!', level: 'A1–A2', category: 'Sprechen' },
+  { id: 'negocios', label: 'Negocios', de: 'Kaufen und verkaufen', level: 'A1–A2', category: 'Business' },
 ];
 
 const unitTitle = (n?: number) => COURSE.find((u) => u.n === n)?.title.split(' · ')[0] ?? '';
 const isReview = (id: string) => COURSE.some((u) => u.review?.id === id);
 const isSpeaking = (id: string) => COURSE.some((u) => u.speaking?.id === id);
+const isBusiness = (id: string) => COURSE.some((u) => u.business?.id === id);
 /** Lomo estable por libro: color de cubierta, ancho y alto salen del id (no cambian entre visitas). */
 const COVERS = ['#7d1612', '#1b1b1b', '#2c2c2c', '#a51e18', '#141414', '#3b2f12', '#5a0f0c', '#e6e0d2'];
 function spine(id: string, review: boolean) {
@@ -120,7 +122,7 @@ function Shelf({ books }: { books: Presentation[] }) {
       <div className="bs-plank" aria-hidden="true" />
       {p && (
         <div className="bs-card" id="bs-card" role="tooltip" style={{ left: at + 330 < rowW ? at + 44 : Math.max(0, at - 344) } as CSSProperties}>
-          <p className="bs-card-k">Lektion {p.unit} · {unitTitle(p.unit)}{isReview(p.id) ? ' · repaso' : isSpeaking(p.id) ? ' · Sprechen' : ''}</p>
+          <p className="bs-card-k">Lektion {p.unit} · {unitTitle(p.unit)}{isReview(p.id) ? ' · repaso' : isSpeaking(p.id) ? ' · Sprechen' : isBusiness(p.id) ? ' · Business' : ''}</p>
           <h3>{p.title}</h3>
           <p>{p.description}</p>
           <p className="bs-card-meta">{p.level && <i>{p.level}</i>}{p.topics.map((x) => <i key={x}>{x}</i>)}</p>

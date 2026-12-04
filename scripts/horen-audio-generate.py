@@ -1,7 +1,8 @@
-"""One-time German synthesis for Hörverstehen 001 (five exam tracks + five spoken instructions).
+"""One-time German synthesis for a Hörverstehen exam (five exam tracks + five spoken instructions).
 
 Run from the repo:
-  uv run --isolated --with edge-tts==7.3.1 python scripts/horen-audio-generate.py [--force]
+  uv run --isolated --with edge-tts==7.3.1 python scripts/horen-audio-generate.py [002] [--force]
+  (no exam id = 001, whose audio lives in server/horen/audio/; exam NNN goes to server/horen/audio-NNN/)
 
 Requires Node >=22.18, ffmpeg and ffprobe. Only the synthetic exam scripts are sent to Microsoft's
 Edge TTS endpoint (no student data). Every speaker turn is synthesised with its own voice at the
@@ -17,7 +18,8 @@ from pathlib import Path
 import edge_tts
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'server' / 'horen' / 'audio'
+EXAM = next((a for a in sys.argv[1:] if a.isdigit()), '001')
+OUT = ROOT / 'server' / 'horen' / ('audio' if EXAM == '001' else f'audio-{EXAM}')
 TURN_GAP = 0.45      # between turns of one conversation
 SEGMENT_GAP = 2.2    # between the six conversations / six people (no spoken titles)
 LEAD = 0.6           # silence before the first word
@@ -83,7 +85,7 @@ def plan_for(segments):
 
 
 async def main():
-    raw = subprocess.check_output(['node', '--disable-warning=ExperimentalWarning', '--input-type=module', '-e', "import { HOREN_SECRET, HOREN_SPEC_SHA256 } from './server/horen/content-001.ts'; console.log(JSON.stringify({ s: HOREN_SECRET, h: HOREN_SPEC_SHA256 }));"], cwd=ROOT)
+    raw = subprocess.check_output(['node', '--disable-warning=ExperimentalWarning', '--input-type=module', '-e', f"import {{ HOREN_SECRET, HOREN_SPEC_SHA256 }} from './server/horen/content-{EXAM}.ts'; console.log(JSON.stringify({{ s: HOREN_SECRET, h: HOREN_SPEC_SHA256 }}));"], cwd=ROOT)
     data = json.loads(raw); secret = data['s']
     OUT.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT / 'manifest.json'
@@ -104,7 +106,7 @@ async def main():
             voices = sorted({s[2] for s in plan if s[0] == 'say'})
             assets.append(dict(id=id, file=f'{id}.mp3', voices=voices, rate=RATE, sourceSha256=source_hash, sha256=digest(b), bytes=len(b), duration=round(duration, 3), codec=codec, decoded=True))
             print(json.dumps(assets[-1]), flush=True)
-    manifest = dict(examId='horen-001', specSha256=data['h'], provider='Microsoft Edge TTS (one-time generation)', generator='scripts/horen-audio-generate.py', edgeTtsVersion=importlib.metadata.version('edge-tts'), generatedAt=datetime.now(timezone.utc).isoformat(), assets=assets)
+    manifest = dict(examId=f'horen-{EXAM}', specSha256=data['h'], provider='Microsoft Edge TTS (one-time generation)', generator='scripts/horen-audio-generate.py', edgeTtsVersion=importlib.metadata.version('edge-tts'), generatedAt=datetime.now(timezone.utc).isoformat(), assets=assets)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(f'Validated {len(assets)} MP3 files; {sum(a["bytes"] for a in assets)} bytes; exam audio {sum(a["duration"] for a in assets if a["id"].startswith("a")):.1f} s', flush=True)
 

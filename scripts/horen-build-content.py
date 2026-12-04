@@ -1,6 +1,7 @@
-"""Builds server/horen/content-001.ts from the teacher's spec (server/horen/spec-001.md).
+"""Builds server/horen/content-<id>.ts from the teacher's spec (server/horen/spec-<id>.md).
 
-python scripts/horen-build-content.py
+python scripts/horen-build-content.py          # Hörverstehen 001
+python scripts/horen-build-content.py 002      # Hörverstehen 002
 
 The spec is the single source of truth: questions, options, transcripts and the answer key are
 parsed verbatim, never retyped. Evidence sentences (shown only after the exam) must appear
@@ -11,8 +12,6 @@ import hashlib, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = ROOT / 'server' / 'horen' / 'spec-001.md'
-OUT = ROOT / 'server' / 'horen' / 'content-001.ts'
 
 # Speaker → Edge TTS voice. Voices are distinct within every dialogue; the boy/girl roles get
 # the lighter voices. Monologues keep one consistent voice per person.
@@ -73,6 +72,75 @@ SPOKEN_INSTRUCTIONS = {
     4: 'Du hörst sechs Jugendliche. Sie sprechen über ihre Freizeit. Welches Hobby passt zu welcher Person? Zwei Möglichkeiten bleiben übrig. Lies jetzt die Aufgaben.',
     5: 'Du hörst einen längeren Bericht von Nora. Sie erzählt von einem Samstag, an dem nicht alles nach Plan gelaufen ist. Lies die Fragen zuerst.',
 }
+
+
+# ---- Hörverstehen 002 · Arbeit, Geld und Einkaufen (A2) ----
+VOICES_002 = {
+    'Kundin': ('de-DE-KatjaNeural', '+0Hz'), 'Verkäufer': ('de-DE-ConradNeural', '+0Hz'),
+    'Frau Berger': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'), 'Leon': ('de-DE-KillianNeural', '+0Hz'),
+    'Frau': ('de-DE-KatjaNeural', '+0Hz'), 'Verkäuferin': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'),
+    'Paul': ('de-DE-KillianNeural', '+0Hz'), 'Junge': ('de-DE-KillianNeural', '+0Hz'),
+    'Sofia': ('de-DE-AmalaNeural', '+0Hz'), 'Herr Klein': ('de-DE-FlorianMultilingualNeural', '+0Hz'),
+    'Mitarbeiterin': ('de-DE-AmalaNeural', '+0Hz'), 'Sara': ('de-DE-AmalaNeural', '+0Hz'),
+    'Max': ('de-DE-KillianNeural', '+0Hz'), 'Herr Wolf': ('de-DE-ConradNeural', '+0Hz'),
+    'Nele': ('de-DE-AmalaNeural', '+0Hz'), 'Yusuf': ('de-DE-KillianNeural', '+0Hz'),
+    'Clara': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'), 'Ben': ('de-DE-FlorianMultilingualNeural', '+0Hz'),
+    'Amira': ('de-DE-KatjaNeural', '+0Hz'), 'Felix': ('de-DE-ConradNeural', '+0Hz'),
+    'Lina': ('de-DE-AmalaNeural', '+0Hz'),
+}
+EVIDENCE_002 = {
+    1: ['Das war der alte Preis. Heute kostet er nur neununddreißig Euro neunzig.'],
+    2: ['Am Montag habe ich leider bis ein Uhr Schule.', 'Lieber um vierzehn Uhr. Um vier habe ich Fußballtraining.'],
+    3: ['Ich hätte gern ein Kilo Tomaten.', 'Äpfel habe ich noch zu Hause. Aber die Erdbeeren sehen toll aus. Eine Schale, bitte.'],
+    4: ['Doch, die Farbe ist schön. Aber links höre ich nichts. Sie sind kaputt.'],
+    5: ['Nein, tut mir leid. Das geht hier nicht.', 'Aber ich habe noch Bargeld. Hier sind fünf Euro.'],
+    6: ['Die sind in der Sportabteilung, im zweiten Stock.'],
+    7: ['Ich habe zwei Wochen bei Sport Huber gearbeitet, das ist das große Sportgeschäft in der Bahnhofstraße.'],
+    8: ['Ich musste jeden Tag um halb neun da sein.'],
+    9: ['Nein, an der Kasse durfte ich erst in der zweiten Woche arbeiten.', 'Am ersten Tag habe ich Schuhe ausgepackt und in die Regale gestellt.'],
+    10: ['Sie wollte im Herbst einen Marathon laufen und brauchte neue Laufschuhe.', 'Ich habe ihr drei Modelle gezeigt.'],
+    11: ['Nein, ein Schülerpraktikum ist nicht bezahlt.'],
+    12: ['Aber die Chefin hat gefragt, ob ich in den Sommerferien als Aushilfe arbeiten möchte. Ich habe sofort ja gesagt.'],
+    13: ['Unser Stand ist dieses Jahr nicht am Freitag geöffnet, wie letztes Jahr, sondern am Samstag.'],
+    14: ['Neu sind dieses Jahr unsere Kalender mit Fotos von unserer Stadt.'],
+    15: ['Die Kerzen kosten fünf Euro, ein Kalender kostet acht Euro.'],
+    16: ['Wir treffen uns aber schon um zehn Uhr am Stand, weil wir zuerst alles aufbauen müssen.'],
+    17: ['Bitte zieht euch warm an, denn wir stehen den ganzen Tag draußen.', 'Die Kasse und das Wechselgeld bringe ich mit.'],
+    18: ['Die Hälfte vom Gewinn bekommt das Tierheim in unserer Stadt.'],
+    19: ['Jeden Samstag arbeite ich im Café „Mokka“ am Marktplatz.', 'Ich bringe den Gästen Kaffee und Kuchen und räume die Tische ab.'],
+    20: ['Dann bringe ich die Wochenzeitung und die Werbeprospekte vom Supermarkt in die Briefkästen in meiner Straße.'],
+    21: ['Ich spiele mit den Kindern, lese ihnen eine Geschichte vor und bringe sie um acht Uhr ins Bett.'],
+    22: ['Jetzt mache ich Fotos von meinen Sachen und stelle sie auf eine Verkaufsseite im Internet.'],
+    23: ['Wir machen zusammen seine Mathehausaufgaben und üben für die nächste Klassenarbeit.'],
+    24: ['Ich hole die Waren aus dem Lager und stelle sie in die Regale.'],
+    25: ['Ich wollte unbedingt hingehen, aber eine Karte kostet fünfundsechzig Euro.'],
+    26: ['Zum Glück hat mir mein großer Bruder Tobias geholfen.'],
+    27: ['Da hatte ich ein Problem: Ich hatte kein Wechselgeld!'],
+    28: ['Am Ende haben wir uns auf fünfzehn Euro geeinigt.'],
+    29: ['Dort habe ich alle Bücher hineingestellt.'],
+    30: ['Es waren genau zweiundsiebzig Euro!'],
+}
+SPOKEN_INSTRUCTIONS_002 = {
+    1: 'Du hörst sechs kurze Gespräche. Es geht um Einkaufen und Arbeit. Wähle die richtige Antwort. Lies jetzt die Aufgaben.',
+    2: 'Du hörst ein Gespräch zwischen Sara und Max. Max erzählt von seinem Praktikum. Sind die Aussagen richtig oder falsch? Lies jetzt die Aufgaben.',
+    3: 'Du hörst Herrn Wolf. Er gibt Informationen über den Verkaufsstand der Schülerfirma auf dem Weihnachtsmarkt. Wähle die richtige Antwort. Lies jetzt die Aufgaben.',
+    4: 'Du hörst sechs Jugendliche. Sie sprechen über ihre Nebenjobs. Welcher Job passt zu welcher Person? Zwei Möglichkeiten bleiben übrig. Lies jetzt die Aufgaben.',
+    5: 'Du hörst einen längeren Bericht von Lina. Sie erzählt von ihrem ersten Flohmarkt. Lies die Fragen zuerst.',
+}
+
+EXAMS = {
+    '001': dict(voices=VOICES, evidence=EVIDENCE, spoken=SPOKEN_INSTRUCTIONS, meta={
+        'id': 'horen-001', 'version': '1.0.0', 'title': 'Hörverstehen 001', 'subtitle': 'Prüfungssimulation · A1+/A2',
+        'disclaimer': 'Übung im Stil des DSD I, an A1–A2 angepasst. Kein offizieller DSD-Test, keine Zertifizierung.'}),
+    '002': dict(voices=VOICES_002, evidence=EVIDENCE_002, spoken=SPOKEN_INSTRUCTIONS_002, meta={
+        'id': 'horen-002', 'version': '1.0.0', 'title': 'Hörverstehen 002', 'subtitle': 'Prüfungssimulation · A2 · Arbeit, Geld und Einkaufen',
+        'disclaimer': 'Übung im Stil der Prüfungen A2, von Deutschtrainer geschrieben. Kein offizieller Test, keine Zertifizierung.'}),
+}
+EXAM = sys.argv[1] if len(sys.argv) > 1 else '001'
+if EXAM not in EXAMS: sys.exit(f'unknown exam {EXAM!r}; expected one of {sorted(EXAMS)}')
+SPEC = ROOT / 'server' / 'horen' / f'spec-{EXAM}.md'
+OUT = ROOT / 'server' / 'horen' / f'content-{EXAM}.ts'
+VOICES, EVIDENCE, SPOKEN_INSTRUCTIONS = EXAMS[EXAM]['voices'], EXAMS[EXAM]['evidence'], EXAMS[EXAM]['spoken']
 
 
 def fail(msg):
@@ -167,13 +235,12 @@ def main():
     if sum(b['minutes'] for b in budget) != 60: fail('timing must total 60 minutes')
 
     exam = {
-        'id': 'horen-001', 'version': '1.0.0', 'title': 'Hörverstehen 001', 'subtitle': 'Prüfungssimulation · A1+/A2',
-        'disclaimer': 'Übung im Stil des DSD I, an A1–A2 angepasst. Kein offizieller DSD-Test, keine Zertifizierung.',
+        **EXAMS[EXAM]['meta'],
         'general': general, 'reviewMinutes': 3, 'maxPoints': len(answers), 'parts': parts,
     }
     secret = {'answers': answers, 'evidence': evidence, 'scripts': scripts, 'spokenInstructions': {f'i{n}': t for n, t in SPOKEN_INSTRUCTIONS.items()}}
     digest = hashlib.sha256(raw).hexdigest()
-    ts = ('// GENERATED by scripts/horen-build-content.py from server/horen/spec-001.md — do not edit by hand.\n'
+    ts = (f'// GENERATED by scripts/horen-build-content.py from server/horen/spec-{EXAM}.md — do not edit by hand.\n'
           '// SERVER ONLY: answer keys and transcripts. Never import from src/ (browser bundle).\n'
           "import type { HorenExam, HorenSecret } from '../../shared/horen.ts';\n"
           f"export const HOREN_SPEC_SHA256 = '{digest}';\n"

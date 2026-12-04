@@ -1,4 +1,6 @@
-// Leseverstehen 001 — práctica individual + salas de clase. Mismo patrón que server/horen.ts:
+// Leseverstehen (001, 002, …) — práctica individual + salas de clase. Mismo patrón que server/horen.ts:
+//  - Un handler por examen: 001 sigue en /api/lesen/ + DATA_DIR/lesen.json (sin cambios); los siguientes tienen su prefijo
+//    y su fichero (LESEN_CONTENTS), así salas, intentos y resultados de un examen nunca se mezclan con los de otro.
 //  - La clave y las explicaciones (LESEN_SECRET) nunca salen del servidor antes de terminar.
 //  - Práctica: el cliente guarda sus respuestas; al terminar manda todo a /practice/check con un `attempt` (id aleatorio).
 //    Con cuenta, el resultado se guarda UNA vez por intento (refrescar o reenviar devuelve el mismo resultado sin duplicar).
@@ -10,8 +12,16 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import type { Guard } from './security.ts';
 import { roomsToExpire } from './room-ttl.ts';
-import { scoreOf, type LesenAction, type LesenResult, type LesenReviewItem, type LesenView } from '../shared/lesen.ts';
+import { scoreOf, type LesenAction, type LesenExam, type LesenResult, type LesenReviewItem, type LesenSecret, type LesenView } from '../shared/lesen.ts';
 import { LESEN_EXAM, LESEN_SECRET } from './lesen/content-001.ts';
+import { LESEN_EXAM as LESEN_EXAM_002, LESEN_SECRET as LESEN_SECRET_002 } from './lesen/content-002.ts';
+
+/** Lo que cambia de un Leseverstehen a otro. */
+export interface LesenContent { exam: LesenExam; secret: LesenSecret; prefix: string; file: string }
+export const LESEN_CONTENTS: Record<'001' | '002', LesenContent> = {
+  '001': { exam: LESEN_EXAM, secret: LESEN_SECRET, prefix: '/api/lesen/', file: 'lesen.json' },
+  '002': { exam: LESEN_EXAM_002, secret: LESEN_SECRET_002, prefix: '/api/lesen-002/', file: 'lesen-002.json' },
+};
 
 interface Player { id: string; name: string; token: string; lastSeen: number; answers: Record<string, string>; account?: string; recorded?: boolean }
 interface Room { code: string; teacherToken: string; owner?: string; lastActive: number; players: Player[]; status: 'lobby' | 'running' | 'finished'; startedAt: number | null; finishedAt: number | null }
@@ -30,11 +40,13 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
   return value as Record<string, unknown>;
 }
 
-const QUESTIONS = LESEN_EXAM.parts.flatMap((p, part) => p.questions.map((q) => ({ ...q, part })));
+const questionsOf = (exam: LesenExam) => exam.parts.flatMap((p, part) => p.questions.map((q) => ({ ...q, part })));
 const MAX_SAVED = 20;
+const C001 = LESEN_CONTENTS['001'];
 
 /** Solo respuestas válidas (opción existente). Teil 3: un anuncio A–H solo una vez; si se repite, cuenta la primera. */
-export function cleanAnswers(raw: unknown): Record<string, string> {
+export function cleanAnswers(raw: unknown, content: Pick<LesenContent, 'exam'> = C001): Record<string, string> {
+  const QUESTIONS = questionsOf(content.exam);
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
   const out: Record<string, string> = {}; const used = new Set<string>();
   for (const q of QUESTIONS) {
@@ -45,8 +57,9 @@ export function cleanAnswers(raw: unknown): Record<string, string> {
   }
   return out;
 }
-export function reviewOf(answers: Record<string, string>): LesenReviewItem[] {
-  return QUESTIONS.map((q) => ({ id: q.id, number: q.number, part: q.part, own: answers[q.id] ?? null, key: LESEN_SECRET.answers[q.id], ok: answers[q.id] === LESEN_SECRET.answers[q.id], explain: LESEN_SECRET.explain[q.id], tags: LESEN_SECRET.tags[q.id] }));
+export function reviewOf(answers: Record<string, string>, content: Pick<LesenContent, 'exam' | 'secret'> = C001): LesenReviewItem[] {
+  const { secret } = content;
+  return questionsOf(content.exam).map((q) => ({ id: q.id, number: q.number, part: q.part, own: answers[q.id] ?? null, key: secret.answers[q.id], ok: answers[q.id] === secret.answers[q.id], explain: secret.explain[q.id], tags: secret.tags[q.id] }));
 }
 /** «Temas que conviene repasar»: categorías con fallos, ordenadas por nº de fallos. */
 export function repasarOf(review: LesenReviewItem[]) {
@@ -54,23 +67,30 @@ export function repasarOf(review: LesenReviewItem[]) {
   for (const r of review) for (const t of r.tags) { const x = m.get(t) ?? { wrong: 0, of: 0 }; x.of++; if (!r.ok) x.wrong++; m.set(t, x); }
   return [...m].filter(([, x]) => x.wrong > 0).map(([tag, x]) => ({ tag, ...x })).sort((a, b) => b.wrong / b.of - a.wrong / a.of || b.wrong - a.wrong);
 }
-export function resultOf(answers: Record<string, string>, saved: boolean, at: number): LesenResult {
-  const review = reviewOf(answers);
-  return { score: scoreOf(LESEN_EXAM, answers, LESEN_SECRET.answers), review, repasar: repasarOf(review), saved, at };
+export function resultOf(answers: Record<string, string>, saved: boolean, at: number, content: Pick<LesenContent, 'exam' | 'secret'> = C001): LesenResult {
+  const review = reviewOf(answers, content);
+  return { score: scoreOf(content.exam, answers, content.secret.answers), review, repasar: repasarOf(review), saved, at };
 }
 
 export interface LesenDeps {
   dataDir?: string; now?: () => number; guard?: Guard; ttlMs?: number;
+  /** Examen que sirve este handler (por defecto Leseverstehen 001). */
+  content?: LesenContent;
   /** Cuenta de alumno de la petición (cookie). null = invitado: se corrige igual, pero no se guarda. */
   accountOf?: (req: IncomingMessage) => string | null;
   /** Se llama UNA vez por intento guardado (progreso del alumno / Teacher OS). */
   onResult?: (account: string, r: { total: number; correct: number; room?: string }) => void;
 }
 
-export function createLesenHandler({ dataDir = process.env.DATA_DIR || resolve(import.meta.dirname, '../data'), now = Date.now, guard, ttlMs = 24 * 3_600_000, accountOf = () => null, onResult }: LesenDeps = {}) {
-  const file = join(dataDir, 'lesen.json');
+export function createLesenHandler({ dataDir = process.env.DATA_DIR || resolve(import.meta.dirname, '../data'), now = Date.now, guard, ttlMs = 24 * 3_600_000, accountOf = () => null, onResult, content = C001 }: LesenDeps = {}) {
+  const { exam: LESEN_EXAM, secret: LESEN_SECRET, prefix } = content;
+  const QUESTIONS = questionsOf(LESEN_EXAM);
+  const clean = (raw: unknown) => cleanAnswers(raw, content);
+  const resultFor = (answers: Record<string, string>, saved: boolean, at: number) => resultOf(answers, saved, at, content);
+  const tag = `[lesen${content === C001 ? '' : ' ' + LESEN_EXAM.id}]`;
+  const file = join(dataDir, content.file);
   let data: Data = { version: 1, rooms: {}, results: {} };
-  if (existsSync(file)) { try { const raw = JSON.parse(readFileSync(file, 'utf8')); data = { version: 1, rooms: raw.rooms ?? {}, results: raw.results ?? {} }; } catch (e) { console.error('[lesen] no se pudo leer lesen.json; se empieza vacío:', (e as Error).message); } }
+  if (existsSync(file)) { try { const raw = JSON.parse(readFileSync(file, 'utf8')); data = { version: 1, rooms: raw.rooms ?? {}, results: raw.results ?? {} }; } catch (e) { console.error(tag, `no se pudo leer ${content.file}; se empieza vacío:`, (e as Error).message); } }
   const save = () => { mkdirSync(dataDir, { recursive: true }); const tmp = `${file}.${randomUUID()}.tmp`; writeFileSync(tmp, JSON.stringify(data), { mode: 0o600 }); renameSync(tmp, file); };
 
   /** Guarda el intento si es nuevo. Devuelve el guardado (nuevo o el existente con ese id). */
@@ -81,7 +101,7 @@ export function createLesenHandler({ dataDir = process.env.DATA_DIR || resolve(i
     const s: Saved = { attempt, at: now(), answers, points: sc.points, byPart: sc.byPart.map((b) => b.points), mode, ...(room ? { room } : {}) };
     list.push(s); if (list.length > MAX_SAVED) list.splice(0, list.length - MAX_SAVED);
     save();
-    try { onResult?.(account, { total: LESEN_EXAM.maxPoints, correct: sc.points, ...(room ? { room } : {}) }); } catch (e) { console.error('[lesen] onResult', e); }
+    try { onResult?.(account, { total: LESEN_EXAM.maxPoints, correct: sc.points, ...(room ? { room } : {}) }); } catch (e) { console.error(tag, 'onResult', e); }
     return s;
   }
 
@@ -127,13 +147,13 @@ export function createLesenHandler({ dataDir = process.env.DATA_DIR || resolve(i
         ...(who.role === 'teacher' ? { answers: p.answers, ...(done ? { score: scoreOf(LESEN_EXAM, p.answers, LESEN_SECRET.answers) } : {}) } : {}),
       })),
       ...(who.player ? { ownAnswers: who.player.answers } : {}),
-      ...(done && who.player ? { result: resultOf(who.player.answers, !!who.player.account, room.finishedAt ?? now()) } : {}),
+      ...(done && who.player ? { result: resultFor(who.player.answers, !!who.player.account, room.finishedAt ?? now()) } : {}),
       ...(done && who.role === 'teacher' ? { key: LESEN_SECRET.answers, explain: LESEN_SECRET.explain } : {}),
     };
   }
 
   async function dispatch(req: IncomingMessage, res: ServerResponse, url: URL) {
-    const route = url.pathname.slice('/api/lesen/'.length);
+    const route = url.pathname.slice(prefix.length);
     const methods: Record<string, string> = { exam: 'GET', 'practice/check': 'POST', mine: 'GET', create: 'POST', join: 'POST', state: 'GET', action: 'POST' };
     if (!Object.hasOwn(methods, route)) fail(404, 'Ruta desconocida.');
     if (req.method !== methods[route]) { res.setHeader('Allow', methods[route]); fail(405, 'Método no permitido.'); }
@@ -144,10 +164,10 @@ export function createLesenHandler({ dataDir = process.env.DATA_DIR || resolve(i
       if (input.finish !== true) fail(400, 'La corrección solo se hace al terminar.');
       const attempt = typeof input.attempt === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(input.attempt) ? input.attempt : fail(400, 'Intento no válido.');
       const account = accountOf(req);
-      if (!account) { const a = cleanAnswers(input.answers); return json(res, 200, resultOf(a, false, now())); }
-      const saved = record(account, attempt as string, cleanAnswers(input.answers), 'practice');
+      if (!account) { const a = clean(input.answers); return json(res, 200, resultFor(a, false, now())); }
+      const saved = record(account, attempt as string, clean(input.answers), 'practice');
       // Si el intento ya existía, se corrige lo GUARDADO (no lo reenviado): reenviar no cambia la nota ni suma otra vez.
-      return json(res, 200, resultOf(saved.answers, true, saved.at));
+      return json(res, 200, resultFor(saved.answers, true, saved.at));
     }
     if (route === 'mine') {
       const account = accountOf(req); if (!account) fail(401, 'Inicia sesión para ver tus resultados.');
@@ -184,13 +204,13 @@ export function createLesenHandler({ dataDir = process.env.DATA_DIR || resolve(i
   }
   const handler = function lesenHandler(req: IncomingMessage, res: ServerResponse): boolean {
     const url = new URL(req.url || '/', 'http://lesen.local');
-    if (!url.pathname.startsWith('/api/lesen/')) return false;
+    if (!url.pathname.startsWith(prefix)) return false;
     const ip = guard?.ip(req);
     const lookup = /\/(join|state|action)$/.test(url.pathname);
     if (guard && ip && lookup && guard.roomLookupBlocked(ip)) { json(res, 429, { error: 'Demasiados intentos con códigos de sala. Espera unos minutos.' }); return true; }
     void dispatch(req, res, url).catch((e: unknown) => {
       if (guard && ip && e instanceof ApiError && e.status === 404 && lookup) guard.roomMiss(ip);
-      if (!(e instanceof ApiError)) console.error('[lesen]', e);
+      if (!(e instanceof ApiError)) console.error(tag, e);
       json(res, e instanceof ApiError ? e.status : 500, { error: e instanceof ApiError ? e.message : 'No se pudo procesar la petición.' });
     });
     return true;

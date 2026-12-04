@@ -36,6 +36,8 @@ export interface CourseUnit {
   review?: { id: string; label: string };
   /** Sesión complementaria de expresión oral (no cambia la numeración ni la progresión de la ruta). */
   speaking?: { id: string; label: string };
+  /** Sesión complementaria de negocios y venta (igual que `speaking`: va en «Ver» y no cambia la ruta). */
+  business?: { id: string; label: string };
   games: ('jenga' | 'jugar' | 'boxeo')[];
   /** Lecciones de «Clase con Klaus» (server/ai/lesson-bank-*) que explican la gramática de esta Lektion. */
   klaus?: string[];
@@ -78,7 +80,8 @@ const SEEDS: UnitSeed[] = [
   { id: 'bank', title: 'Auf der Bank', de: 'Ich möchte ein Konto eröffnen.', level: 'A2',
     summary: 'Vocabulario del banco, trato formal con «Sie» y diálogos para situaciones reales.',
     goals: ['Usar Sie y las fórmulas de cortesía', 'Pedir algo con möchte / können', 'Entender un diálogo en el banco', 'Recordar el vocabulario con su artículo'],
-    topics: ['vocab', 'alltag', 'modal'], presentation: 'bank', pdf: true, games: ['jenga', 'jugar'], klaus: ['modal-01'] },
+    topics: ['vocab', 'alltag', 'modal'], presentation: 'bank', pdf: true, games: ['jenga', 'jugar'], klaus: ['modal-01'],
+    business: { id: 'business-deutsch', label: 'Business-Deutsch · Kaufen und verkaufen (75 min)' } },
   { id: 'nebensaetze-perfekt', title: 'Warum? · Nebensätze y Perfekt', de: '…, weil ich Deutsch gelernt habe.', level: 'A1–A2',
     summary: 'weil, obwohl, dass y deshalb; contar el pasado con haben/sein + Partizip II y el verbo al final.',
     goals: ['Unir frases con weil, obwohl y dass (verbo al final)', 'Usar deshalb con inversión', 'Formar el Perfekt con haben o sein', 'Escribir el Partizip II de verbos frecuentes'],
@@ -126,7 +129,7 @@ function buildSteps(u: UnitSeed): CourseStep[] {
     // Junto a la presentación: la teoría (para leerla con calma) y la clase de Klaus de ese tema, a un clic.
     const study: StepLink[] = u.klaus?.length ? [{ label: 'Ver la teoría', href: theoryHref(u.id) }, { label: 'Clase con Klaus', href: klausLessonHref(u.klaus[0]) }] : [];
     const reviewInVer: StepLink[] = u.noReviewStep && u.review ? [{ label: u.review.label, href: presentationHref(u.review.id), external: true }] : [];
-    const speaking: StepLink[] = u.speaking ? [{ label: u.speaking.label, href: presentationHref(u.speaking.id), external: true }] : [];
+    const speaking: StepLink[] = [u.speaking, u.business].filter((x) => x !== undefined).map((x) => ({ label: x.label, href: presentationHref(x.id), external: true }));
     steps.push(mk('ver', u.presentationNote ?? 'Abre la presentación de clase y recorre los ejemplos.', { label: 'Abrir presentación', href: presentationHref(pres), external: true },
       [...study, ...(u.pdf ? [{ label: 'PDF con soluciones', href: pdfHref(pres), external: true }] : []), ...reviewInVer, ...speaking]));
     steps.push(mk('practicar', 'Preguntas sin tiempo de los temas de esta Lektion.', { label: 'Practicar ahora', href: `/practica${q}` }));
@@ -187,6 +190,6 @@ export function unitStatus(unit: CourseUnit, done: ReadonlySet<string>): UnitSta
 
 /** Orden del curso para listar presentaciones (las que no estén en el curso van al final). */
 export function courseOrder(presentationId: string): number {
-  const i = COURSE.findIndex((u) => u.presentation === presentationId || u.review?.id === presentationId || u.speaking?.id === presentationId);
-  return i === -1 ? COURSE.length + 1 : i + (COURSE[i].review?.id === presentationId ? 0.5 : COURSE[i].speaking?.id === presentationId ? 0.75 : 0);
+  const i = COURSE.findIndex((u) => u.presentation === presentationId || u.review?.id === presentationId || u.speaking?.id === presentationId || u.business?.id === presentationId);
+  return i === -1 ? COURSE.length + 1 : i + (COURSE[i].review?.id === presentationId ? 0.5 : COURSE[i].speaking?.id === presentationId || COURSE[i].business?.id === presentationId ? 0.75 : 0);
 }
