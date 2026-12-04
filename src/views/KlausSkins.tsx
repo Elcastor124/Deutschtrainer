@@ -1,21 +1,63 @@
-// /klaus — Colección de skins de Klaus: lootbox del ganador semanal y elección de la skin propia.
-import { useEffect, useState, type CSSProperties } from 'react';
-import { KLAUS_SKINS, RARITY_LABEL, klausSkin, type KlausSkinDef } from '../../shared/klaus-skins.ts';
+// /klaus — Colección de skins de Klaus: apertura de lootbox a pantalla completa, escaparate y colección por rareza.
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { KLAUS_SKINS, RARITY_LABEL, RARITY_WEIGHT, klausSkin, type KlausRarity, type KlausSkinDef } from '../../shared/klaus-skins.ts';
 import { KlausFigure } from '../klaus/KlausFigure.tsx';
+import type { KlausReaction } from '../klaus/events.ts';
 import { equipSkin, loadCollection, openLootbox, type KlausCollection } from '../klaus/skin-client.ts';
 import { sfx } from '../fx/sound.ts';
-import { navigate, studentSession } from '../util.ts';
+import { navigate, prefersReducedMotion, studentSession } from '../util.ts';
 import '../klaus-skins.css';
 
 const ORDER = { mythic: 0, legendary: 1, epic: 2, rare: 3, common: 4 } as const;
+const WEIGHT_TOTAL = Object.values(RARITY_WEIGHT).reduce((a, b) => a + b, 0);
+/** Apertura: la caja se carga (tiembla cada vez más), revienta con un destello del color de la rareza y sale el Klaus. */
+type Phase = 'idle' | 'charge' | 'burst' | 'reveal';
+type Filter = 'all' | 'mine' | 'todo';
+const FILTERS: [Filter, string][] = [['all', 'Todas'], ['mine', 'Mías'], ['todo', 'Por conseguir']];
+const POSES: [KlausReaction, string][] = [['idle', 'Tranquilo'], ['waving', 'Saluda'], ['thinking', 'Piensa'], ['correct', 'Celebra'], ['streak5', 'En racha']];
+const SPARKS = Array.from({ length: 30 }, (_, i) => ({ a: (i * 360) / 30 + ((i * 47) % 11) - 5, d: 34 + ((i * 53) % 30), t: (i * 37) % 260, s: 5 + ((i * 29) % 7) }));
+const motionOff = () => prefersReducedMotion() || document.documentElement.dataset.dtEffects === 'off';
+const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+const chestTier = (r: KlausRarity) => (r === 'mythic' ? 'black' : r === 'legendary' ? 'gold' : r === 'epic' ? 'silver' : 'bronze');
+
+function Crate() {
+  return (
+    <svg className="ks-crate" viewBox="0 0 96 96" aria-hidden="true">
+      <ellipse className="ks-crate-shadow" cx="48" cy="88" rx="30" ry="4" />
+      <g className="ks-crate-body">
+        <rect x="14" y="42" width="68" height="42" rx="5" />
+        <path className="ks-crate-band" d="M42 42h12v42H42z" />
+        <path className="ks-crate-face" d="M27 70l4-9 4 9M61 70l4-9 4 9" />
+      </g>
+      <rect className="ks-crate-seam" x="16" y="38" width="64" height="6" rx="3" />
+      <g className="ks-crate-lid">
+        <rect x="9" y="26" width="78" height="17" rx="4" />
+        <path className="ks-crate-band" d="M42 26h12v17H42z" />
+        <path className="ks-crate-bow" d="M48 26c-9-15-24-12-21-3 1.5 4.5 12 4.500 21 3zm0 0c9-15 24-12 21-3-1.5 4.5-12 4.500-21 3z" />
+      </g>
+    </svg>
+  );
+}
 
 export function KlausSkins() {
   const [c, setC] = useState<KlausCollection | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [phase, setPhase] = useState<'idle' | 'shake' | 'reveal'>('idle');
+  const [phase, setPhase] = useState<Phase>('idle');
   const [won, setWon] = useState<KlausSkinDef | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [pose, setPose] = useState<KlausReaction>('idle');
+  const [hot, setHot] = useState<string | null>(null);
+  const run = useRef(0);
+  const primary = useRef<HTMLButtonElement>(null);
   useEffect(() => { void loadCollection().then(setC); }, []);
+  useEffect(() => { if (phase === 'reveal') primary.current?.focus(); }, [phase]);
+  useEffect(() => {
+    if (phase === 'idle') return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && phase === 'reveal') setPhase('idle'); };
+    addEventListener('keydown', key); document.documentElement.classList.add('ks-loot-open');
+    return () => { removeEventListener('keydown', key); document.documentElement.classList.remove('ks-loot-open'); };
+  }, [phase]);
 
   if (!studentSession()) {
     return <div className="ks-page"><h1>Tus Klaus</h1>
@@ -25,22 +67,29 @@ export function KlausSkins() {
   if (!c) return <div className="ks-page"><p role="status">Cargando tu colección…</p></div>;
 
   const open = async () => {
-    setErr(null); setPhase('shake'); sfx.chestTap(0);
-    setTimeout(() => sfx.chestTap(1), 350); setTimeout(() => sfx.chestTap(2), 700);
+    const id = ++run.current; const quick = motionOff();
+    setErr(null); setWon(null); setPhase('charge');
+    if (!quick) [0, 430, 790, 1080, 1300, 1470].forEach((ms, i) => setTimeout(() => { if (run.current === id) sfx.chestTap(Math.min(i, 3)); }, ms));
     try {
-      const r = await openLootbox();
-      await new Promise((ok) => setTimeout(ok, 1100));
-      setC(r); setWon(r.skin ? klausSkin(r.skin) : null); setPhase('reveal');
-      const t = r.skin ? klausSkin(r.skin).rarity : 'common';
-      sfx.chestOpen(t === 'mythic' ? 'black' : t === 'legendary' ? 'gold' : t === 'epic' ? 'silver' : 'bronze'); if (t === 'legendary' || t === 'mythic') setTimeout(() => sfx.fanfare(), 500);
-    } catch (e) { setErr((e as Error).message); setPhase('idle'); }
+      const [r] = await Promise.all([openLootbox(), wait(quick ? 0 : 1650)]);
+      if (run.current !== id) return;
+      const skin = r.skin ? klausSkin(r.skin) : null;
+      setC(r); setWon(skin); setPhase('burst');
+      sfx.whoosh(); sfx.chestOpen(chestTier(skin?.rarity ?? 'common'));
+      await wait(quick ? 0 : 620);
+      if (run.current !== id) return;
+      setPhase('reveal');
+      if (skin && (skin.rarity === 'legendary' || skin.rarity === 'mythic')) sfx.fanfare(); else sfx.item();
+    } catch (e) { if (run.current === id) { setErr((e as Error).message); setPhase('idle'); } }
   };
   const equip = async (id: string) => { try { setC(await equipSkin(id)); setFocusId(id); sfx.item(); } catch (e) { setErr((e as Error).message); } };
   const owned = new Set(c.owned);
   const eq = klausSkin(c.equipped);
   const sel = focusId && owned.has(focusId) ? klausSkin(focusId) : eq;
-  const tiers = (Object.keys(ORDER) as (keyof typeof ORDER)[]).map((r) => ({ r, skins: KLAUS_SKINS.filter((s) => s.rarity === r) }));
+  const show = (s: KlausSkinDef) => filter === 'all' || (filter === 'mine') === owned.has(s.id);
+  const tiers = (Object.keys(ORDER) as (keyof typeof ORDER)[]).map((r) => ({ r, all: KLAUS_SKINS.filter((s) => s.rarity === r) })).map((t) => ({ ...t, skins: t.all.filter(show) }));
   const pct = Math.round((c.owned.length / KLAUS_SKINS.length) * 100);
+  const pick = (id: string) => { setFocusId(id); setPose('idle'); sfx.click(); };
 
   return (
     <div className="ks-page">
@@ -48,15 +97,19 @@ export function KlausSkins() {
         <div className="ks-intro">
           <p className="m-label"><i>Sammlung</i>Tus Klaus</p>
           <h1>Colección<b className="dt-punkt">.</b></h1>
-          <p className="ks-sub">Quien queda <b>1.º en el ranking semanal</b> gana una lootbox con un Klaus nuevo. El que elijas te acompaña en la práctica y en el resto de la web.</p>
+          <p className="ks-sub">Cada lootbox trae un Klaus que aún no tienes. Se ganan quedando <b>1.º en el ranking semanal</b> y en los eventos. El que equipes te acompaña en toda la web.</p>
           <div className="ks-meter" role="img" aria-label={`Tienes ${c.owned.length} de ${KLAUS_SKINS.length}`}>
             <span className="ks-meter-n"><b>{c.owned.length}</b>/{KLAUS_SKINS.length}</span>
             <span className="ks-meter-bar"><i style={{ width: `${Math.max(pct, 2)}%` }} /></span>
           </div>
         </div>
-        {/* Escaparate: la skin elegida, grande y animada (una sola figura viva en la página). */}
+        {/* Escaparate: la skin elegida, grande y animada, con sus gestos para probarla. */}
         <section className={`ks-stage r-${sel.rarity}`} aria-label={`Klaus ${sel.label}`}>
-          <div className="ks-stage-fig"><KlausFigure key={sel.id} reaction={phase === 'reveal' ? 'correct' : 'idle'} look={sel} /></div>
+          <span className="ks-stage-rays" aria-hidden="true" />
+          <div className="ks-stage-fig"><KlausFigure key={sel.id} reaction={pose} look={sel} /></div>
+          <div className="ks-poses" role="group" aria-label="Probar un gesto">
+            {POSES.map(([p, label]) => <button key={p} type="button" className="ks-chip" aria-pressed={pose === p} onClick={() => { setPose(p); sfx.click(); }}>{label}</button>)}
+          </div>
           <div className="ks-stage-cap">
             <span className="ks-tier">{RARITY_LABEL[sel.rarity]}</span>
             <b>{sel.label}</b>
@@ -65,36 +118,33 @@ export function KlausSkins() {
               : <button className="btn primary sm" onClick={() => void equip(sel.id)}>Equipar</button>}
           </div>
         </section>
-        <div className={`ks-box ks-${phase}`}>
-          {phase === 'reveal' && won ? (
-            <div className={`ks-reveal r-${won.rarity}`}>
-              <div className="ks-fig"><KlausFigure reaction="correct" look={won} /></div>
-              <b>{won.label}</b><span>{RARITY_LABEL[won.rarity]}</span>
-              <div className="row"><button className="btn primary" onClick={() => void equip(won.id)}>Equipar</button><button className="btn ghost" onClick={() => setPhase('idle')}>Cerrar</button></div>
-            </div>
-          ) : (
-            <>
-              <svg className="ks-crate" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="30" rx="4" /><rect x="5" y="17" width="54" height="11" rx="3" /><path d="M32 17v39" /><path d="M32 17c-6-10-16-8-14-2 1 3 8 3 14 2zm0 0c6-10 16-8 14-2-1 3-8 3-14 2z" /></svg>
-              <b>{c.boxes} lootbox{c.boxes === 1 ? '' : 'es'}</b>
-              <button className="btn primary" disabled={c.boxes < 1 || phase !== 'idle'} onClick={() => void open()}>{phase === 'shake' ? 'Abriendo…' : 'Abrir lootbox'}</button>
-              {c.boxes < 1 && <small>Gana el ranking semanal para conseguir una.</small>}
-            </>
-          )}
+        <div className={`ks-box${c.boxes > 0 ? ' has' : ''}`}>
+          <span className="ks-box-crate"><Crate />{c.boxes > 0 && <span className="ks-box-n" aria-hidden="true">{c.boxes}</span>}</span>
+          <b>{c.boxes} lootbox{c.boxes === 1 ? '' : 'es'}</b>
+          <button className="btn primary" disabled={c.boxes < 1 || phase !== 'idle'} onClick={() => void open()}>Abrir lootbox</button>
+          {c.boxes < 1 && <small>Gana el ranking semanal o un evento para conseguir una.</small>}
         </div>
       </header>
       {err && <p className="err-msg" role="alert">{err}</p>}
-      {tiers.map(({ r, skins }) => {
-        const have = skins.filter((s) => owned.has(s.id)).length;
+
+      <div className="ks-filters" role="group" aria-label="Filtrar la colección">
+        {FILTERS.map(([f, label]) => <button key={f} type="button" className="ks-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>{label}<small>{f === 'all' ? KLAUS_SKINS.length : f === 'mine' ? c.owned.length : KLAUS_SKINS.length - c.owned.length}</small></button>)}
+      </div>
+      {tiers.map(({ r, all, skins }) => {
+        if (!skins.length) return null;
+        const have = all.filter((s) => owned.has(s.id)).length;
         return (
           <section key={r} className={`ks-tier-sec r-${r}`} aria-labelledby={`ks-t-${r}`}>
-            <h2 id={`ks-t-${r}`} className="ks-tier-h"><span>{RARITY_LABEL[r]}</span><small>{have}/{skins.length}</small></h2>
+            <h2 id={`ks-t-${r}`} className="ks-tier-h"><span>{RARITY_LABEL[r]}</span><em>{Math.round((RARITY_WEIGHT[r] / WEIGHT_TOTAL) * 100)} % por caja</em><small>{have}/{all.length}</small></h2>
             <ul className="ks-grid">
-              {skins.map((s) => {
+              {skins.map((s, i) => {
                 const has = owned.has(s.id); const on = c.equipped === s.id; const isSel = sel.id === s.id;
-                return <li key={s.id} className={`ks-card r-${s.rarity}${has ? '' : ' locked'}${on ? ' on' : ''}${isSel ? ' sel' : ''}`}>
+                return <li key={s.id} className={`ks-card r-${s.rarity}${has ? '' : ' locked'}${on ? ' on' : ''}${isSel ? ' sel' : ''}`} style={{ '--i': Math.min(i, 14) } as CSSProperties}>
                   {has
-                    ? <button type="button" className="ks-pick" aria-pressed={isSel} aria-label={`Ver ${s.label}${on ? ' (equipado)' : ''}`} onClick={() => setFocusId(s.id)}>
-                      <span className="ks-fig"><KlausFigure look={s} still /></span>
+                    ? <button type="button" className="ks-pick" aria-pressed={isSel} aria-label={`Ver ${s.label}${on ? ' (equipado)' : ''}`} onClick={() => pick(s.id)}
+                      onPointerEnter={() => setHot(s.id)} onPointerLeave={() => setHot((h) => (h === s.id ? null : h))} onFocus={() => setHot(s.id)} onBlur={() => setHot((h) => (h === s.id ? null : h))}>
+                      {/* Lienzo fijo; solo cobra vida la ficha bajo el cursor o el foco. */}
+                      <span className="ks-fig"><KlausFigure look={s} still={hot !== s.id} /></span>
                       <b>{s.label}</b>{on && <span className="ks-dot" aria-hidden="true" />}
                     </button>
                     : <div className="ks-pick" aria-label={s.exclusive ? 'Skin exclusiva del Adventskalender, sin desbloquear' : `${RARITY_LABEL[s.rarity]} sin desbloquear`} data-ks-exclusive={s.exclusive ? '' : undefined}>
@@ -107,6 +157,35 @@ export function KlausSkins() {
           </section>
         );
       })}
+
+      {phase !== 'idle' && (
+        <div className={`ks-loot ks-loot-${phase} r-${won?.rarity ?? 'none'}`} role="dialog" aria-modal="true" aria-label="Abrir lootbox" data-ks-loot={phase}>
+          <span className="ks-loot-rays" aria-hidden="true" />
+          <span className="ks-loot-ring" aria-hidden="true" />
+          <span className="ks-loot-flash" aria-hidden="true" />
+          <span className="ks-loot-sparks" aria-hidden="true">{SPARKS.map((s, i) => <i key={i} style={{ '--a': `${s.a}deg`, '--d': `${s.d}vmin`, '--t': `${s.t}ms`, '--s': `${s.s}px` } as CSSProperties} />)}</span>
+          {phase !== 'reveal' && <div className="ks-loot-crate"><Crate /></div>}
+          {phase === 'charge' && <p className="ks-loot-hint" role="status">Abriendo…</p>}
+          {phase === 'reveal' && (won ? (
+            <div className="ks-loot-prize">
+              <span className="ks-loot-tier">{RARITY_LABEL[won.rarity]}</span>
+              <div className="ks-loot-fig"><KlausFigure reaction="correct" look={won} /></div>
+              <b className="ks-loot-name">{won.label}</b>
+              <div className="row ks-loot-actions">
+                <button ref={primary} className="btn primary" onClick={() => { void equip(won.id); setPhase('idle'); }}>Equipar</button>
+                {c.boxes > 0 && <button className="btn" onClick={() => void open()}>Abrir otra ({c.boxes})</button>}
+                <button className="btn ghost" onClick={() => { setFocusId(won.id); setPhase('idle'); }}>Guardar</button>
+              </div>
+            </div>
+          ) : (
+            <div className="ks-loot-prize">
+              <b className="ks-loot-name">Ya las tienes todas</b>
+              <p className="ks-sub">No queda ningún Klaus por salir de las cajas.</p>
+              <div className="row ks-loot-actions"><button ref={primary} className="btn primary" onClick={() => setPhase('idle')}>Cerrar</button></div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
