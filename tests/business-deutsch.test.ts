@@ -19,6 +19,11 @@ const constant = <T>(name: string): T => {
 const raw = JSON.parse(readFileSync(resolve(root, 'public/presentaciones/catalogo.json'), 'utf8')) as Record<string, unknown>[];
 
 describe('Business-Deutsch · contenido', () => {
+  it('cada diapositiva abre y cierra sus <div> (si no, las siguientes quedan fuera del #deck y no se pueden alcanzar)', () => {
+    const blocks = [...html.matchAll(/<section class="slide[\s\S]*?<\/section>/g)].map((m) => m[0]);
+    expect(blocks).toHaveLength(20);
+    blocks.forEach((b, k) => expect((b.match(/<div\b/g) ?? []).length, `diapositiva ${k + 1}`).toBe((b.match(/<\/div>/g) ?? []).length));
+  });
   it('20 diapositivas con minutaje continuo de 0 a 75 y notas del profesor', () => {
     const sections = [...html.matchAll(/<section class="slide[^"]*"[^>]*data-min="([^"]+)" data-note="([^"]+)"/g)];
     expect(sections).toHaveLength(20);
@@ -119,7 +124,7 @@ describe('Business-Deutsch · integración', () => {
   });
 
   it('curso: sesión complementaria en «Ver» de la Lektion 2 (Auf der Bank), sin nueva Lektion ni pasos nuevos', () => {
-    expect(COURSE).toHaveLength(9);
+    expect(COURSE.some((x) => x.id === 'business-deutsch' || x.presentation === 'business-deutsch')).toBe(false);
     const u = COURSE.find((x) => x.id === 'bank')!;
     expect(u.n).toBe(2);
     expect(u.presentation).toBe('bank');

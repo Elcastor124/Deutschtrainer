@@ -211,6 +211,21 @@
     "category": "Business",
     "kind": "Unterricht / Business-Deutsch",
     "duration": "75 Minuten",
-    "sha256": "e34196a3890a3ebf41c24c9b9328a3c18c16443af977c63d4b02f7985c67eacb"
+    "sha256": "15e80f33b1fbc030b9f412c4a56b248d789b697dad0cece0bf4f96529dea95b6"
+  },
+  {
+    "id": "auf-die-plaetze",
+    "unit": 9,
+    "title": "Auf die Plätze! · Imperativ, Komparativ y Superlativ",
+    "description": "Lektion 9 (75 minutos) en un estadio de atletismo: cierra A1 con el imperativo (du, ihr, Sie, bitte y verbos separables) y abre A2 con el comparativo (-er als, so … wie) y el superlativo (am …-sten), con las tablas de las clases de Klaus.",
+    "file": "/presentaciones/auf-die-plaetze.html",
+    "topics": [
+      "Imperativ",
+      "Komparativ",
+      "Superlativ"
+    ],
+    "level": "A1 → A2",
+    "source": "auf-die-plaetze.html (escrita en el repositorio)",
+    "sha256": "930d0f5536987ea525f64bffdce4e285516bb2f059355cecfea4222c20a176ff"
   }
 ]

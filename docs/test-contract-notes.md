@@ -223,12 +223,34 @@ Examen nuevo en dos partes: primero `/examenes/horen-002` (Hörverstehen, 30 pre
 - Progreso: el resultado de Lesen 002 entra como actividad `game: 'lesen'`, igual que el 001.
 - Pruebas nuevas: `tests/horen-002.test.ts` y `tests/lesen-002.test.ts`.
 
-## «Business-Deutsch · Kaufen und verkaufen» (negocios y venta, A1–A2, 75 min)
+## «Business-Deutsch · Verkaufen wie ein Profi» (venta, A1–A2, 75 min)
 
-Presentación nativa (`public/presentaciones/business-deutsch.html`, 20 diapositivas, minutaje continuo de 0 a 75 min) con el mismo motor que `deutsch-ohne-grenzen.html`. Incluye vocabulario de la empresa, precios, du/Sie, cortesía, diálogo de venta, productos y comparativo, roleplays (tienda, reclamación, mercadillo, teléfono), pitch de 60 s y una ronda de inversores. Las escenas son SVG del propio HTML: no hay imágenes externas, IA, red ni audio. Para no adelantar respuestas del examen, no comparte con los exámenes 002 ninguna frase de 5 palabras ni nombres propios (comprobado). Sí comparte vocabulario básico de compras (Kassenbon, Rabatt, Lampe…), que es justo lo que la clase quiere repasar. Se registra con `node scripts/catalog-native.mjs` (categoría Business, unidad 2) y se enlaza como sesión complementaria en «Ver» de la Lektion 2 (Auf der Bank), con el campo `business` de `CourseUnit`. No cambia la numeración, los pasos ni la progresión.
+Presentación nativa (`public/presentaciones/business-deutsch.html`, 20 diapositivas, minutaje continuo de 0 a 75 min) con el mismo motor que `deutsch-ohne-grenzen.html`. La primera versión («Kaufen und verkaufen») se rehízo desde el lado del vendedor. Los primeros 51 minutos cubren:
+- vocabulario de venta con artículo;
+- la escalera Merkmal → Vorteil (deshalb) → Nutzen → Imperativ con Sie;
+- un breve de Komparativ y Superlativ;
+- objeciones, roleplays, un pitch y una ronda de inversores.
+
+Los últimos 24 minutos repasan el Tema 1: Akkusativ, Dativ, Perfekt, weil y Modalverben. La gramática de venta aparece como «Grammatik kurz» y remite a la Lektion 9 («Auf die Plätze!»), donde se ve a fondo. Para no repetir temario, no hay du/Sie, precios ni Reklamation (eso ya está en Bank y en Deutsch ohne Grenzen). Las escenas son SVG del propio HTML: no hay imágenes externas, IA, red ni audio. Se registra con `node scripts/catalog-native.mjs` (categoría Business, unidad 2) y se enlaza como sesión complementaria en «Ver» de la Lektion 2 (Auf der Bank), con el campo `business` de `CourseUnit`. No cambia la numeración, los pasos ni la progresión.
 
 Expectativas que cambian a propósito (hay una presentación más; no se relajó ninguna prueba):
 - `tests/presentations.test.ts` y `tests/teacher-os.test.ts`: de doce a trece presentaciones. Los cinco PDF no cambian.
 - `tests/course.test.ts`: el curso enlaza presentaciones también mediante `business`. En `courseOrder`, `business-deutsch` va justo después de `bank`.
 - Biblioteca: `LIBRARY_TOPICS` añade la balda **Negocios** (`/biblioteca#negocios`), que filtra por la categoría Business.
 - Prueba nueva: `tests/business-deutsch.test.ts`. Comprueba los precios en letra, los artículos, las soluciones de los huecos y la Fehlerwerkstatt.
+- Corrección: la diapositiva 14 («Unsere Schülerfirma») tenía un `</div>` de más que cerraba el `#deck` antes de tiempo. El motor solo veía 14 diapositivas (contador «/ 14»), así que las 15–20 no se podían alcanzar: inversores, pitch y los 24 minutos de repaso. Ahora una prueba exige que cada diapositiva abra y cierre sus `<div>`, en Business y en «Auf die Plätze!».
+
+## «Auf die Plätze!» (Lektion 9: Imperativ → Komparativ und Superlativ, 75 min)
+
+Presentación nativa (`public/presentaciones/auf-die-plaetze.html`, 20 diapositivas, minutaje continuo de 0 a 75 min) con el motor de las otras nativas: Espacio, R, W, H, N y F, con la ayuda de Klaus por diapositiva. Es una jornada de atletismo en un estadio de noche, con dos partes:
+- Cierra A1 con el imperativo de la clase de Klaus `imp-01`.
+- Abre A2 con el comparativo y el superlativo de `adj-01`.
+
+Con esta Lektion, todas las clases de Klaus quedan enlazadas en el curso. Las tablas son las de Klaus: `IMP_TABLE` = `imp-g1` y las formas de `ADJ_TABLE` = `adj-g1`. Las frases del podio, de «so … wie» y del Videobeweis citan los resultados de `DISC`, y la prueba comprueba que no se contradicen. No comparte con los exámenes (Hören/Lesen 001 y 002, Road to B1) ninguna frase de 5 palabras ni apellidos: «Frau Berger», que sale en Hören 002, se cambió a Frau Hartmann. Los nombres de pila (Mia, Jonas, Ben…) son comunes y ya salen en otras clases y exámenes. Aquí solo aparecen en frases de atletismo, sin relación con ninguna pregunta. No usa red, IA, imágenes ni audio. Lo que se guarda (diapositiva, récords y marcador) va con el prefijo `adp:`.
+
+Expectativas que cambian a propósito (hay una Lektion más; no se relajó ninguna prueba):
+- `tests/course.test.ts`: orden `…, mein-alltag, auf-die-plaetze, road-to-b1`; la nueva es la 9 y el simulacro pasa a la 10. Las Lektionen 1–8 conservan su número (el plan Free guarda por número de unidad).
+- `tests/course.test.ts` · `courseOrder`: el catálogo ordenado termina en `…, deutsch-ohne-grenzen, auf-die-plaetze`.
+- `tests/presentations.test.ts` y `tests/teacher-os.test.ts`: de trece a catorce presentaciones. Los cinco PDF no cambian.
+- `tests/business-deutsch.test.ts` y `tests/deutsch-ohne-grenzen.test.ts`: ya no comprueban que el curso tenga 9 Lektionen. Comprueban lo que querían decir: que esas sesiones complementarias no crean una Lektion propia.
+- Prueba nueva: `tests/auf-die-plaetze.test.ts`.

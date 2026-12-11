@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auf die Plätze! · Imperativ, Komparativ und Superlativ</title>
+<link rel="stylesheet" href="/design-tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Auf die Plätze · Lektion 9 — motor de las presentaciones nativas (business-deutsch), estética propia: estadio de atletismo de noche.
+   Código de color fijo en toda la clase: du = coral, ihr = violeta, Sie = azul · Positiv = bronce, Komparativ = plata, Superlativ = oro. */
+:root{--night:#0B1020;--night-2:#121A33;--night-3:#18223F;--night-4:#202B4E;--tartan:#C2452D;--tartan-deep:#8E2C1C;--tartan-hi:#E0603F;
+  --chalk:#F4F2EC;--chalk-2:rgba(244,242,236,.74);--hair:rgba(244,242,236,.14);--gold:#E9B949;--silver:#CFCFCB;--bronze:#B9763F;
+  --du:#FF7A5C;--ihr:#B79CFF;--sie:#8CC4E8;--ok:#5FD38D;--bad:#FF4D3D;
+  --f:'Space Grotesk','Space Grotesk Variable',system-ui,sans-serif;--led:'Doto','Doto Variable','JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--f);background:var(--night);color:var(--chalk);-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit;color:inherit}
+/* ===== DIAPOSITIVAS Y TRANSICIÓN (barrido lateral, como un corredor que entra en la recta) ===== */
+#deck{position:absolute;inset:0}
+section.slide{position:absolute;inset:0;padding:7vh 6vw 10vh 6.4vw;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;overflow-x:hidden;z-index:1;pointer-events:none;visibility:hidden;
+  background:radial-gradient(55vw 42vh at 10% -6%,rgba(255,244,214,.09),transparent 70%),radial-gradient(55vw 42vh at 90% -6%,rgba(214,232,255,.08),transparent 70%),linear-gradient(180deg,var(--night-2),var(--night) 64%);
+  clip-path:inset(0 0 0 100%);transition:clip-path .65s var(--ease),visibility 0s linear .65s}
+section.slide[data-from=l]:not(.on){clip-path:inset(0 100% 0 0)}
+section.slide.on{z-index:2;pointer-events:auto;visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .65s var(--ease),visibility 0s}
+section.slide::-webkit-scrollbar{width:6px}section.slide::-webkit-scrollbar-thumb{background:rgba(244,242,236,.25);border-radius:9px}
+section.slide>*{position:relative;z-index:1}
+section.slide>.bgx{position:absolute;z-index:0}
+/* curva de la pista (esquina inferior derecha) */
+section.slide:not(.stadium)::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:repeating-radial-gradient(42vw 52vh at calc(100% - 12vw) calc(100% + 12vh),transparent 0 5.6%,rgba(244,242,236,.11) 5.6% 5.9%),rgba(194,69,45,.11);
+  -webkit-mask:radial-gradient(42vw 52vh at calc(100% - 12vw) calc(100% + 12vh),transparent 64%,#000 64.5% 93%,transparent 93.5%);mask:radial-gradient(42vw 52vh at calc(100% - 12vw) calc(100% + 12vh),transparent 64%,#000 64.5% 93%,transparent 93.5%)}
+/* calle de la parte de la clase: 1 Imperativ (pista) · 2 Komparativ (plata) · 3 Superlativ (oro) · 4 Training (césped) */
+section.slide[data-part]::before{content:'';position:absolute;z-index:0;left:0;top:0;bottom:0;width:15px;background:linear-gradient(90deg,var(--lc) 0 8px,transparent 8px 11px,rgba(244,242,236,.5) 11px 13px,transparent 13px)}
+[data-part="1"]{--lc:var(--tartan);--lt:var(--chalk)}[data-part="2"]{--lc:var(--silver);--lt:#1A1A18}[data-part="3"]{--lc:var(--gold);--lt:#2A1D00}[data-part="4"]{--lc:#4FBF8A;--lt:#06210F}
+.slide.on .a{animation:run .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms + 200ms)}
+@keyframes run{from{opacity:0;transform:translateX(-28px)}}
+/* ===== TIPOGRAFÍA ===== */
+h1{font-size:clamp(54px,9.6vw,156px);line-height:.84;letter-spacing:-.055em;font-weight:700}
+h2{font-size:clamp(32px,4.5vw,68px);line-height:.95;letter-spacing:-.04em;font-weight:700;text-wrap:balance}
+h3{font-size:clamp(19px,2vw,30px);font-weight:700;letter-spacing:-.02em}
+.lead{font-size:clamp(17px,1.9vw,28px);line-height:1.38;font-weight:500;color:var(--chalk-2);max-width:48ch;margin-top:1.4vh}
+.mini{font-size:clamp(12px,1.1vw,16px);color:var(--chalk-2);font-weight:600;margin-bottom:.8vh}
+.tiny{font-size:clamp(12px,1.1vw,16px);color:var(--chalk-2);font-weight:500}
+.lane{display:inline-flex;align-items:center;gap:.8vw;font-size:clamp(14px,1.35vw,20px);font-weight:600;color:var(--chalk-2);margin-bottom:1.8vh}
+.lane b{font-family:var(--led);font-weight:900;font-size:1.35em;line-height:1;width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:6px;background:var(--lc,var(--tartan));color:var(--lt,var(--chalk));box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:2vw;flex-wrap:wrap}
+.row{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;align-items:start}
+.split.wide{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.split.c{align-items:center}
+.split.cmdg{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.mt1{margin-top:1.2vh}.mt2{margin-top:2.2vh}.mt3{margin-top:3.4vh}
+mark{background:linear-gradient(transparent 60%,rgba(233,185,73,.42) 60%);color:inherit;padding:0 .06em}
+.wb{--wc:var(--chalk);display:inline-block;font-size:.72em;font-weight:700;line-height:1.3;padding:.05em .5em;border-radius:6px;color:var(--wc);border:1px solid var(--wc);background:color-mix(in srgb,var(--wc) 16%,transparent);vertical-align:.12em}
+.wb.du{--wc:var(--du)}.wb.ihr{--wc:var(--ihr)}.wb.sie{--wc:var(--sie)}
+.rv.bib .wb{color:#fff;border-color:transparent;background:var(--wc)}.rv.bib .wb.du{--wc:#C8452B}.rv.bib .wb.ihr{--wc:#6B4FD1}.rv.bib .wb.sie{--wc:#2F6E96}
+.flip .wb{font-size:clamp(13px,1.1vw,17px);margin-top:.6vh}
+.rule{border-left:5px solid var(--gold);background:rgba(233,185,73,.1);border-radius:0 12px 12px 0;padding:1.1vh 1.1vw;font-size:clamp(14px,1.45vw,22px);font-weight:500;line-height:1.45}
+.rule b{color:var(--gold);font-weight:700}
+.say{font-size:clamp(20px,2.5vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-top:1vh}
+.step{opacity:.07;filter:blur(4px);transform:translateY(8px);transition:opacity .45s,filter .45s,transform .45s}
+.step.show{opacity:1;filter:none;transform:none}
+/* ===== MARCADOR LED ===== */
+.led{position:relative;background:#06080F;border-radius:14px;padding:2vh 1.6vw;font-family:var(--led);font-weight:700;color:var(--gold);letter-spacing:.03em;
+  text-shadow:0 0 4px rgba(233,185,73,.85),0 0 18px rgba(233,185,73,.35);box-shadow:inset 0 0 0 2px #1B2440,inset 0 0 0 8px #0A0E1A,inset 0 0 40px rgba(0,0,0,.8),0 24px 60px -24px #000}
+.led::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px)}
+.led.bolts::before{content:'';position:absolute;inset:7px;border-radius:9px;pointer-events:none;
+  background:radial-gradient(circle at 6px 6px,#2A3352 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) 6px,#2A3352 2.5px,transparent 3px),radial-gradient(circle at 6px calc(100% - 6px),#2A3352 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),#2A3352 2.5px,transparent 3px)}
+.score{font-family:var(--led);font-weight:900;font-size:clamp(20px,2.3vw,34px);color:var(--gold);background:#06080F;border-radius:10px;padding:.5vh 1.1vw;text-shadow:0 0 4px rgba(233,185,73,.85);box-shadow:inset 0 0 0 2px #1B2440;transition:transform .3s var(--spring)}
+.score.bump{transform:scale(1.18)}
+.in{animation:qIn .5s var(--ease)}
+@keyframes qIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}}
+.flash{animation:ledIn .55s steps(5)}
+@keyframes ledIn{0%{opacity:0}30%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+/* ===== BOTONES (teclas con profundidad) ===== */
+.b{border:0;cursor:pointer;font-weight:700;border-radius:10px;padding:1.1vh 1.5vw;font-size:clamp(13px,1.25vw,18px);background:var(--chalk);color:#12131A;box-shadow:0 4px 0 #9C9A93;transition:transform .12s,box-shadow .12s,background .2s}
+.b:hover{transform:translateY(-2px);box-shadow:0 6px 0 #9C9A93}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #9C9A93}
+.b.g,.b.on{background:var(--gold);color:#2A1D00;box-shadow:0 4px 0 #A87C1E}
+.b.w{background:var(--night-3);color:var(--chalk);box-shadow:0 4px 0 #070B17,inset 0 0 0 1px var(--hair)}
+.b.w.on{background:var(--gold);color:#2A1D00;box-shadow:0 4px 0 #A87C1E}
+.b.t{background:var(--tartan);color:var(--chalk);box-shadow:0 4px 0 var(--tartan-deep)}
+.b.bl{background:var(--sie);color:#0A2233;box-shadow:0 4px 0 #3F7EA6}
+.b.sm{padding:.75vh 1vw;font-size:clamp(12px,1.05vw,16px)}
+.b:focus-visible,.rv:focus-visible,.flip:focus-visible,.pick:focus-visible,.ck:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* ===== TARJETAS QUE SE DESCUBREN ===== */
+.rv{background:var(--night-3);border:1px solid var(--hair);border-radius:14px;padding:1.4vh 1.1vw;cursor:pointer;color:var(--chalk);text-align:left;transition:border-color .25s,transform .25s var(--ease)}
+.rv:hover{border-color:var(--gold);transform:translateX(4px)}
+.rv .front{display:block;font-size:clamp(15px,1.55vw,23px);font-weight:600;line-height:1.3}
+.rv .back{display:block;max-height:0;opacity:0;overflow:hidden;font-weight:700;color:var(--gold);font-size:clamp(15px,1.6vw,24px);line-height:1.3;transition:max-height .4s,opacity .35s,margin .4s}
+.rv.open{border-color:var(--gold)}
+.rv.open .back{max-height:24vh;opacity:1;margin-top:.7vh}
+/* ===== PORTADA, META Y CIERRE: el estadio ===== */
+section.slide.stadium{padding:0;justify-content:flex-start;background:#070B17;overflow:hidden}
+section.slide>.sky{inset:0;background:radial-gradient(70vw 50vh at 50% 112%,rgba(30,107,74,.32),transparent 70%),linear-gradient(180deg,#060A16 0%,#0E1631 58%,#16224A 100%)}
+section.slide>.flood{top:-10vh;width:50vw;height:96vh;pointer-events:none;background:conic-gradient(from 168deg at 50% 0%,transparent 0deg,rgba(255,247,224,.13) 12deg,transparent 24deg);transform-origin:50% 0}
+section.slide>.flood.l{left:-8vw;transform:rotate(-16deg)}section.slide>.flood.r{right:-8vw;transform:rotate(16deg)}
+.slide.on>.flood.l{animation:sweepL 11s ease-in-out infinite alternate}.slide.on>.flood.r{animation:sweepR 13s ease-in-out infinite alternate}
+@keyframes sweepL{to{transform:rotate(-6deg)}}@keyframes sweepR{to{transform:rotate(6deg)}}
+section.slide>.lamps{top:2.2vh;display:grid;grid-template-columns:repeat(3,11px);gap:6px;padding:6px;background:#1B2238;border-radius:4px;box-shadow:0 0 0 1px #2A3352}
+section.slide>.lamps.l{left:calc(17vw - 26px)}section.slide>.lamps.r{right:calc(17vw - 26px)}
+.lamps i{width:11px;height:11px;border-radius:50%;background:#FFF8E6;box-shadow:0 0 12px 3px rgba(255,248,225,.55)}
+section.slide>.track{left:-30vw;right:-30vw;bottom:-2vh;height:74vh;transform:perspective(70vh) rotateX(58deg);transform-origin:50% 100%;
+  background:repeating-linear-gradient(90deg,transparent 0 12%,rgba(244,242,236,.88) 12% 12.5%),radial-gradient(rgba(0,0,0,.22) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(180deg,var(--tartan-deep),var(--tartan) 55%,var(--tartan-hi));
+  -webkit-mask:linear-gradient(180deg,transparent,#000 35%);mask:linear-gradient(180deg,transparent,#000 35%)}
+.track::after{content:'';position:absolute;left:0;right:0;bottom:34%;height:2.4%;background:rgba(244,242,236,.92)}
+.track.finish::after{height:9%;bottom:30%;background:repeating-conic-gradient(#12131A 0 25%,var(--chalk) 0 50%) 0 0/3.2vh 3.2vh}
+.track .nums{position:absolute;left:0;right:0;bottom:10%;display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-family:var(--led);font-weight:900;font-size:13vh;line-height:1;color:rgba(244,242,236,.9)}
+section.slide>.hero-in{padding:12vh 6vw 0;max-width:min(1150px,74vw)}
+.count{display:flex;flex-direction:column;line-height:.86;letter-spacing:-.055em;font-weight:700}
+.count span{display:block;opacity:0;transform:translateX(-4vw)}
+.count .c1{font-size:clamp(34px,4.8vw,78px);color:var(--chalk-2)}
+.count .c2{font-size:clamp(46px,6.8vw,110px)}
+.count .c3{font-size:clamp(96px,15vw,240px);transform-origin:left bottom;text-shadow:-.05em 0 0 rgba(194,69,45,.6),-.1em 0 0 rgba(194,69,45,.28)}
+.slide.on .count .c1{animation:beat .45s var(--ease) .3s forwards}
+.slide.on .count .c2{animation:beat .45s var(--ease) .95s forwards}
+.slide.on .count .c3{animation:launch .75s var(--spring) 1.6s forwards}
+@keyframes beat{to{opacity:1;transform:none}}
+@keyframes launch{0%{opacity:0;transform:translateX(-12vw) skewX(-20deg)}60%{opacity:1;transform:translateX(.8vw) skewX(-11deg)}100%{opacity:1;transform:skewX(-8deg)}}
+.hero-lead{font-size:clamp(17px,1.85vw,27px);font-weight:500;line-height:1.38;max-width:40ch;margin-top:3vh;color:var(--chalk);text-shadow:0 2px 18px rgba(0,0,0,.7)}
+section.slide>.hero-board{position:absolute;top:10vh;right:5vw;z-index:2;display:grid;gap:.5vh;padding:2.2vh 1.8vw;font-size:clamp(17px,2vw,30px);font-weight:900;line-height:1.1;text-align:right}
+.hero-board span:first-child{font-size:1.45em}
+/* meta A1 */
+section.slide>.ziel-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3.6vw;align-items:center;padding:12vh 6vw 0}
+.zh{font-size:clamp(44px,6.4vw,104px);line-height:.9;letter-spacing:-.05em;font-weight:700;transform:skewX(-6deg);transform-origin:left}
+.a1list{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8vh .6vw;margin-top:3vh;max-width:60vw}
+.a1list li{display:flex;align-items:center;gap:.55vw;padding:.9vh .8vw;border-radius:10px;background:rgba(11,16,32,.8);border:1px solid var(--hair);font-weight:600;font-size:clamp(13px,1.25vw,19px);opacity:0;transform:translateY(10px)}
+.a1list li::before{content:'✓';display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--ok);color:#06210F;font-weight:700;font-size:.85em;flex:none}
+.a1list li.now{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,185,73,.25)}
+.slide.on .a1list li{animation:chip .45s var(--ease) forwards;animation-delay:calc(1.25s + var(--k)*160ms)}
+@keyframes chip{to{opacity:1;transform:none}}
+.next{margin-top:2.6vh;font-size:clamp(17px,1.9vw,28px);font-weight:600;color:var(--gold)}
+section.slide>.tape{position:absolute;left:0;right:0;top:46%;height:3vh;z-index:3;pointer-events:none}
+.tape i{position:absolute;top:0;height:100%;width:51%;background:var(--chalk);overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.tape i::after{content:'ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL ZIEL';position:absolute;inset:0;display:flex;align-items:center;white-space:nowrap;font-weight:700;letter-spacing:.6em;font-size:1.6vh;color:var(--tartan);padding-left:1vw}
+.tape .tl{left:0;transform-origin:0 50%}.tape .tr{right:0;transform-origin:100% 50%}
+.slide.on>.tape .tl{animation:tapeL 1s var(--ease) .55s forwards}.slide.on>.tape .tr{animation:tapeR 1s var(--ease) .55s forwards}
+@keyframes tapeL{to{transform:translate(-14vw,9vh) rotate(-12deg);opacity:0}}@keyframes tapeR{to{transform:translate(14vw,9vh) rotate(12deg);opacity:0}}
+.slide.on .ziel-in .medal{animation:medalIn .8s var(--spring) .3s backwards}
+@keyframes medalIn{from{transform:scale(.4) rotate(-30deg);opacity:0}}
+/* cierre */
+section.slide>.ende-in{padding:9vh 6vw 0;max-width:min(1100px,66vw)}
+.ende-in h2{font-size:clamp(40px,5.4vw,86px)}
+.checks{display:grid;gap:.9vh;margin-top:2.4vh}
+.bye{margin-top:2.4vh;font-size:clamp(17px,1.9vw,28px);font-weight:600;color:var(--gold)}
+section.slide>.trio{position:absolute;right:6vw;top:24vh;display:flex;gap:1.4vw;align-items:flex-end;z-index:2}
+.trio figure{display:grid;justify-items:center;gap:1vh}
+.trio figcaption{font-weight:700;font-size:clamp(15px,1.6vw,24px)}
+/* ===== MEDALLAS ===== */
+.medal{--m1:#FBE7A6;--m2:#E9B949;--m3:#A87C1E;--ms:64px;position:relative;width:var(--ms);height:var(--ms);border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0 6%,transparent 26%),radial-gradient(circle,var(--m2) 0 58%,var(--m3) 59% 63%,var(--m1) 64% 70%,var(--m3) 71% 100%);
+  box-shadow:0 10px 24px -8px rgba(0,0,0,.7),inset 0 -6px 10px rgba(0,0,0,.25)}
+.medal span{font-family:var(--led);font-weight:900;font-size:calc(var(--ms)*.34);color:var(--m3);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.medal.silver{--m1:#FFFFFF;--m2:#CFCFCB;--m3:#7E7D78}
+.medal.bronze{--m1:#F2C49A;--m2:#B9763F;--m3:#6E4220}
+.medal::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%) 200% 0/250% 100% no-repeat}
+.slide.on .medal::after{animation:shine 1.6s ease .9s}
+@keyframes shine{from{background-position:200% 0}to{background-position:-100% 0}}
+.medal.big{--ms:clamp(150px,17vw,260px)}
+.medal.mid{--ms:clamp(70px,7vw,110px)}
+.medal.big::before,.medal.mid::before{content:'';position:absolute;z-index:-1;bottom:70%;left:50%;width:38%;height:115%;transform:translateX(-50%);background:linear-gradient(90deg,var(--tartan) 0 34%,var(--chalk) 34% 66%,var(--tartan) 66%);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+/* ===== 02 · KLAUS SAGT ===== */
+.cmd{min-height:30vh;display:flex;flex-direction:column;justify-content:center;gap:1.4vh;padding:4vh 2.4vw}
+.cmd small{font-size:clamp(17px,1.9vw,28px);font-weight:700;opacity:.9;min-height:1.2em}
+.cmd b{font-size:clamp(30px,4vw,62px);font-weight:900;line-height:1.08;text-wrap:balance}
+.es{font-size:clamp(20px,2.3vw,34px);font-weight:600;color:var(--chalk-2);opacity:0;transition:opacity .3s;min-height:1.3em}
+.es.on{opacity:1}
+/* ===== 03 · EL TRUCO DE du ===== */
+.morph{display:grid;border-top:2px solid rgba(244,242,236,.55)}
+.mrow{display:grid;grid-template-columns:2.4em minmax(5.6em,.8fr) minmax(0,1.15fr) 2.2em minmax(0,.9fr) minmax(0,1.35fr);align-items:center;gap:1vw;padding:.5vh 1vw .5vh .4vw;font-size:clamp(15px,1.7vw,26px);
+  border-bottom:2px solid rgba(244,242,236,.55);background:linear-gradient(90deg,rgba(194,69,45,.36),rgba(194,69,45,.08) 72%,transparent);opacity:.13;transition:opacity .4s}
+.mrow.on{opacity:1}
+.mrow .ln{font-family:var(--led);font-weight:900;font-size:1.2em;text-align:center}
+.mrow .inf{color:var(--chalk-2);font-weight:500}
+.mrow .pres{font-weight:600;white-space:nowrap}
+.mrow .pres s{text-decoration:line-through 3px transparent;transition:color .35s .45s,text-decoration-color .35s .45s}
+.mrow.on .pres s{color:var(--bad);text-decoration-color:var(--bad)}
+.mrow .pres u{text-decoration:underline wavy var(--bad) 2px;text-underline-offset:6px}
+.mrow .arr{height:3px;background:var(--chalk);position:relative;transform:scaleX(0);transform-origin:left;transition:transform .3s .8s}
+.mrow .arr::after{content:'';position:absolute;right:-3px;top:-6px;border:7.5px solid transparent;border-left:10px solid var(--chalk);border-right:0}
+.mrow.on .arr{transform:none}
+.mrow .imp{font-weight:700;font-size:1.18em;opacity:0;transform:translateX(-14px) skewX(-8deg);transition:opacity .3s 1s,transform .5s var(--spring) 1s}
+.mrow.on .imp{opacity:1;transform:skewX(-8deg)}
+.mrow .tag{font-size:.6em;font-weight:600;color:var(--chalk-2);line-height:1.25}
+.mrow .tag.keep{color:var(--ok)}.mrow .tag.drop{color:#FFB199}.mrow .tag.irr{color:var(--gold)}
+.es-note{font-size:clamp(13px,1.2vw,18px);color:var(--chalk-2);margin-top:.6vh}
+/* ===== TABLAS DE GRAMÁTICA ===== */
+.gt{border-collapse:separate;border-spacing:0 .8vh;width:100%;font-size:clamp(16px,1.85vw,29px)}
+.gt thead th{font-weight:600;color:var(--chalk-2);font-size:.6em;text-align:left;padding:0 1vw .2vh}
+.gt tbody th{text-align:left;padding:1.05vh 1vw;font-weight:700;border-radius:10px 0 0 10px;background:var(--night-3);border-left:8px solid var(--rc,var(--hair));color:var(--rc,var(--chalk));white-space:nowrap}
+.gt td{padding:1.05vh 1vw;background:var(--night-3);font-weight:700}
+.gt td:last-child{border-radius:0 10px 10px 0}
+.gt tr.du{--rc:var(--du)}.gt tr.ihr{--rc:var(--ihr)}.gt tr.sie{--rc:var(--sie)}
+.gt tbody td{opacity:0;transform:translateY(8px);transition:opacity .3s calc(var(--j)*90ms),transform .45s var(--spring) calc(var(--j)*90ms)}
+.gt tbody tr.show td{opacity:1;transform:none}
+.gt.deg{font-size:clamp(15px,1.6vw,25px);border-spacing:0 .55vh}
+.gt.deg tbody th{font-size:.62em;font-weight:600;color:var(--chalk-2)}
+.gt.deg tr.uml{--rc:var(--silver)}.gt.deg tr.irr{--rc:var(--tartan)}
+.gt.deg tbody th{color:var(--chalk-2)}
+.gt.deg td:nth-of-type(2){color:var(--silver)}.gt.deg td:nth-of-type(3){color:var(--gold)}
+.gt.deg thead th i{display:inline-block;width:.9em;height:.9em;border-radius:50%;margin-right:.4em;vertical-align:-.1em}
+.gt.deg tbody tr{opacity:.35;transition:opacity .3s}.gt.deg tbody tr.show{opacity:1}
+.tnote{min-height:2.7em;margin-top:.6vh;font-size:clamp(14px,1.4vw,21px);font-weight:600;color:var(--gold);line-height:1.35}
+.wcol{display:grid;gap:1vh}
+.wcard{--wc:var(--chalk);display:grid;grid-template-columns:auto 1fr;gap:.1vh 1vw;align-items:baseline;padding:1.1vh 1.1vw;border-radius:12px;background:var(--night-3);border:1px solid var(--hair);transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.wcard b{grid-row:span 2;font-size:clamp(22px,2.5vw,38px);color:var(--wc);min-width:2.1em}
+.wcard span{font-size:clamp(12px,1.1vw,16px);color:var(--chalk-2)}
+.wcard em{font-style:normal;font-weight:700;font-size:clamp(14px,1.45vw,22px)}
+.wcard.du{--wc:var(--du)}.wcard.ihr{--wc:var(--ihr)}.wcard.sie{--wc:var(--sie)}
+.wcard.hot{border-color:var(--wc);box-shadow:0 0 0 3px color-mix(in srgb,var(--wc) 30%,transparent);transform:translateX(-6px)}
+/* ===== EJERCICIOS DE HUECOS ===== */
+.quiz{display:grid;gap:1.1vh 1.2vw}
+.quiz.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.q{background:var(--night-3);border-radius:12px;padding:1.15vh 1.1vw;border-left:5px solid var(--lc,var(--tartan));transition:background .25s,border-color .25s}
+.q .txt{font-size:clamp(15px,1.55vw,23px);font-weight:600;line-height:1.3}
+.gap{display:inline-block;min-width:3.4em;border-bottom:3px dashed var(--chalk-2);text-align:center;font-weight:700;transition:color .3s}
+.opts{display:flex;gap:.5vw;margin-top:.75vh;flex-wrap:wrap}
+.pick{border:1px solid var(--hair);background:var(--night-2);border-radius:8px;padding:.45vh .9vw;font-weight:700;font-size:clamp(13px,1.2vw,18px);cursor:pointer;transition:border-color .15s,transform .15s}
+.pick:hover{border-color:var(--gold);transform:translateY(-2px)}
+.q.right{background:color-mix(in srgb,var(--ok) 13%,var(--night-3));border-left-color:var(--ok)}
+.q.right .gap{border-color:transparent;color:var(--ok)}
+.q.bad{animation:shake .45s}
+.pick.hit{background:var(--ok);color:#06210F;border-color:var(--ok)}
+.pick.miss{background:var(--bad);color:#fff;border-color:var(--bad)}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.quiz.aw .q{display:flex;justify-content:space-between;align-items:center;gap:1vw;padding:.9vh 1vw}
+.quiz.aw .opts{margin-top:0;flex-wrap:nowrap}
+/* ===== 06 · SEPARABLES ===== */
+.sep{font-size:clamp(44px,6vw,96px);font-weight:700;letter-spacing:-.04em;line-height:1}
+.pf{display:inline-block;background:var(--gold);color:#2A1D00;border-radius:8px;padding:0 .16em;line-height:1.15}
+.ex{font-size:clamp(18px,2.1vw,32px);font-weight:600;margin-top:1.6vh;line-height:1.4}
+.ex .pf{font-size:.95em}
+.flips{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.flip{perspective:900px;cursor:pointer;min-height:12.5vh;background:none;border:0;padding:0}
+.flip .in{position:relative;display:block;width:100%;height:100%;min-height:inherit;transform-style:preserve-3d;transition:transform .7s var(--spring)}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;padding:1vh .8vw;text-align:center}
+.flip .f{background:var(--night-3);border:1px solid var(--hair)}
+.flip:hover .f{border-color:var(--gold)}
+.flip .bk{transform:rotateY(180deg);background:var(--tartan);color:var(--chalk)}
+.flip .w{font-size:clamp(16px,1.75vw,27px);font-weight:700}
+.flip .bk .w{font-size:clamp(18px,2vw,31px)}
+.flip .bk .pf{background:var(--chalk);color:var(--tartan-deep)}
+/* ===== 07 · COACH ===== */
+.coach{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:2.2vw;align-items:start}
+.rounds{list-style:none;display:grid;gap:1vh}
+.rounds li{display:grid;grid-template-columns:3.6em 1fr;gap:1vw;align-items:center;background:var(--night-3);border-radius:12px;padding:1.2vh 1vw;font-size:clamp(14px,1.45vw,22px);font-weight:600;line-height:1.3}
+.rounds .wb{font-size:clamp(15px,1.5vw,22px);text-align:center}
+.bank{display:flex;flex-wrap:wrap;gap:.5vw}
+.bank span{padding:.45vh .75vw;border-radius:8px;background:var(--night-3);border:1px solid var(--hair);font-weight:600;font-size:clamp(13px,1.25vw,19px)}
+.twist{display:none;margin-top:1.4vh;border-radius:12px;padding:1.3vh 1vw;background:var(--tartan);color:var(--chalk);font-size:clamp(15px,1.6vw,24px);font-weight:700;line-height:1.3}
+.twist.on{display:block;animation:pop .5s var(--spring)}
+.twist small{display:block;font-size:.6em;opacity:.85;font-weight:600;margin-bottom:.4vh}
+@keyframes pop{0%{opacity:0;transform:scale(.88) rotate(-2deg)}}
+.watchbox{display:grid;justify-items:center;gap:2vh;padding-top:24px}
+.watch{--p:1;position:relative;width:clamp(150px,16vw,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(closest-side,var(--night-2) 80%,transparent 81%),conic-gradient(var(--gold) calc(var(--p)*1turn),rgba(244,242,236,.1) 0);box-shadow:0 0 0 6px var(--night-3),0 0 0 8px var(--hair)}
+.watch::before{content:'';position:absolute;top:-22px;left:50%;width:26px;height:15px;transform:translateX(-50%);border-radius:5px 5px 2px 2px;background:var(--silver);box-shadow:0 6px 0 -2px #8F8E89}
+.watch b{font-family:var(--led);font-weight:900;font-size:clamp(34px,4vw,62px)}
+.watch.low b{color:var(--gold)}.watch.over b{color:var(--bad)}
+/* ===== 08 · DORSALES ===== */
+.bibs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw 1.2vw;align-items:start}
+.rv.bib{position:relative;background:var(--chalk);color:#12131A;border:0;border-radius:8px;padding:0 0 1.5vh;overflow:hidden;box-shadow:0 18px 30px -18px #000}
+.rv.bib:hover{transform:translateY(-4px) rotate(-.7deg)}
+.rv.bib::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 11px 11px,#8F8E89 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 11px) 11px,#8F8E89 3px,transparent 3.6px),radial-gradient(circle at 11px calc(100% - 11px),#8F8E89 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 11px) calc(100% - 11px),#8F8E89 3px,transparent 3.6px)}
+.bib .top{display:block;background:var(--tartan);color:var(--chalk);font-weight:600;font-size:clamp(11px,.95vw,14px);padding:.55vh 1vw .55vh 26px}
+.bib .no{display:block;font-family:var(--led);font-weight:900;font-size:clamp(34px,3.8vw,60px);line-height:1;padding:.8vh 1vw .2vh}
+.rv.bib .front{padding:0 1vw;font-size:clamp(14px,1.45vw,22px)}
+.rv.bib .back{padding:0 1vw;color:var(--tartan-deep);font-size:clamp(16px,1.65vw,25px)}
+.rv.bib.open{outline:3px solid var(--gold)}
+/* ===== 10 · CARRERA ===== */
+.race{display:grid;border-top:2px solid rgba(244,242,236,.6)}
+.lanebar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 6.2em;align-items:center;gap:1vw;height:clamp(54px,8.6vh,80px);border-bottom:2px solid rgba(244,242,236,.6);background:linear-gradient(90deg,rgba(194,69,45,.55),rgba(194,69,45,.3));padding-left:1vw}
+.lanebar .nm{font-weight:700;font-size:clamp(16px,1.8vw,27px)}
+.lanetrack{position:relative;height:100%}
+.lanetrack .fin{position:absolute;right:0;top:0;bottom:0;width:14px;background:repeating-conic-gradient(#12131A 0 25%,var(--chalk) 0 50%) 0 0/14px 14px}
+.runner{position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--chalk);font-size:clamp(14px,1.6vw,22px);line-height:0}
+.runner svg{width:2.6em;height:2.6em}
+.runner.run svg{animation:bob .3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(-5deg)}}
+.lanebar .tm{opacity:0;transition:opacity .3s;font-size:clamp(15px,1.6vw,25px);padding:.7vh .5vw;text-align:center;margin-right:.6vw}
+.race.done .tm{opacity:1}
+/* ===== 11 · FOTO-FINISH ===== */
+.photo{position:relative;height:clamp(104px,18vh,170px);border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(244,242,236,.045) 0 1px,transparent 1px 7px),linear-gradient(180deg,#1A2240,#0D1428);display:grid;grid-template-rows:1fr 1fr}
+.ph-lane{display:flex;align-items:center;justify-content:flex-end;gap:1vw;padding-right:calc(34% - 2.2em);border-bottom:2px solid rgba(244,242,236,.3);background:linear-gradient(90deg,transparent 30%,rgba(194,69,45,.28))}
+.ph-lane b{font-family:var(--led);font-weight:900;color:var(--chalk-2);font-size:clamp(15px,1.5vw,22px)}
+.ph-lane .runner{position:static;transform:none;font-size:clamp(12px,1.3vw,18px)}
+.ph-line{position:absolute;top:0;bottom:0;right:34%;width:3px;background:var(--bad);box-shadow:0 0 12px var(--bad)}
+.ph-time{position:absolute;right:1vw;top:50%;transform:translateY(-50%);padding:.8vh .8vw;font-size:clamp(15px,1.6vw,24px);text-align:center;line-height:1.3}
+.hd2{display:flex;justify-content:space-between;align-items:center;margin-bottom:1vh}
+.hd2 b{font-size:clamp(18px,1.9vw,28px)}
+/* ===== 12 · EXTRA DEPORTIVO ===== */
+.extra{background:var(--night-3);border-radius:14px;padding:1.6vh 1.2vw;border-top:4px solid var(--gold)}
+.extra ul{list-style:none;display:grid;gap:.7vh}
+.extra li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2vh .8vw;font-size:clamp(15px,1.55vw,23px);font-weight:700}
+.extra li small{grid-column:1/-1;font-size:.66em;font-weight:500;color:var(--chalk-2)}
+/* ===== 13 · PODIO ===== */
+.tabs{display:flex;gap:.5vw;flex-wrap:wrap}
+.podwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.6vw;align-items:end}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:.5vw;border-bottom:3px solid var(--chalk)}
+.pstep{display:flex;flex-direction:column;align-items:center;gap:.5vh}
+.pstep .medal{--ms:clamp(40px,4vw,64px)}
+.pn{font-size:clamp(17px,1.9vw,29px);font-weight:700}
+.pv{font-family:var(--led);font-weight:700;color:var(--gold);font-size:clamp(15px,1.6vw,24px)}
+.block{width:100%;display:grid;place-items:start center;padding-top:1vh;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--night-4),var(--night-3));border-top:4px solid var(--pc);transform-origin:bottom}
+.block span{font-family:var(--led);font-weight:900;font-size:clamp(32px,4.2vw,66px);line-height:1;color:var(--pc)}
+.p1{--pc:var(--gold)}.p1 .block{height:21vh}.p2{--pc:var(--silver)}.p2 .block{height:14vh}.p3{--pc:var(--bronze)}.p3 .block{height:9vh}
+.podium.rise .block{animation:grow .7s var(--spring) backwards}.podium.rise .p1 .block{animation-delay:.12s}.podium.rise .p3 .block{animation-delay:.24s}
+.podium.rise .pstep>:not(.block){animation:qIn .5s var(--ease) .5s backwards}
+@keyframes grow{from{transform:scaleY(0)}}
+.results{padding:1.5vh 1.3vw;font-size:clamp(15px,1.5vw,23px)}
+.results .rh{font-size:.8em;opacity:.8;margin-bottom:.6vh}
+.results .rr{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:1vw;padding:.2vh 0}
+.qa{display:grid;gap:.8vh}
+/* ===== 15 · RÉCORDS ===== */
+.qcard{background:var(--night-3);border-radius:14px;padding:2.2vh 1.6vw;border-left:6px solid var(--lc)}
+.qcard small{font-family:var(--led);font-weight:700;color:var(--gold);font-size:clamp(14px,1.3vw,19px)}
+.qcard b{display:block;font-size:clamp(26px,3.3vw,50px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:.8vh 0}
+.qcard span{display:block;font-size:clamp(14px,1.45vw,22px);color:var(--chalk-2);line-height:1.4}
+.qcard span b{display:inline;font-size:1em;color:var(--chalk);margin:0;letter-spacing:0}
+.frames{list-style:none;display:grid;gap:.7vh}
+.frames li{font-size:clamp(17px,1.9vw,28px);font-weight:600}
+.frames i{display:inline-block;width:3.6em;border-bottom:3px dashed var(--gold);margin-right:.3em}
+.recb{padding:1.6vh 1.3vw;font-size:clamp(14px,1.3vw,19px)}
+.recb .rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(6.5em,.7fr);gap:.8vw;align-items:center;padding:.4vh 0;border-bottom:1px dashed rgba(233,185,73,.2)}
+.recb .lb{font-family:var(--f);font-weight:600;letter-spacing:0;text-shadow:none;color:var(--chalk-2)}
+.recb .rw.cur .lb{color:var(--gold)}
+.recb input{font-family:var(--led);font-weight:700;font-size:1.15em;color:var(--gold);background:rgba(233,185,73,.06);border:1px solid rgba(233,185,73,.25);border-radius:6px;padding:.3vh .5vw;min-width:0;width:100%}
+.recb input::placeholder{color:rgba(233,185,73,.35)}
+/* ===== 16 · TRAGAPERRAS ===== */
+.slot{display:flex;align-items:center;gap:1.4vw;flex-wrap:wrap}
+.reel{--h:clamp(70px,12vh,116px);position:relative;height:var(--h);width:clamp(120px,12vw,190px);overflow:hidden;border-radius:14px;background:#06080F;box-shadow:inset 0 0 0 2px #1B2440,0 24px 50px -24px #000}
+.reel.wide{width:clamp(300px,42vw,640px)}
+.reel::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,8,15,.9),transparent 30%,transparent 70%,rgba(6,8,15,.9))}
+.strip .it{height:var(--h);display:flex;align-items:center;justify-content:center;font-size:clamp(20px,2.6vw,40px);font-weight:700;white-space:nowrap;padding:0 1vw}
+.strip .it b{color:var(--gold);margin-left:.35em}
+.strip .wb{font-size:1em;padding:.05em .45em}
+.plus{font-size:clamp(28px,3.6vw,56px);font-weight:700;color:var(--chalk-2)}
+.tip{font-size:clamp(30px,4.4vw,70px);font-weight:700;letter-spacing:-.03em;line-height:1.05;min-height:1.6em;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s var(--spring)}
+.tip.on{opacity:1;transform:none}
+.tip span{display:inline-block;transform:skewX(-7deg)}
+.tip small{display:block;font-size:.34em;color:var(--chalk-2);font-weight:500;letter-spacing:0;margin-top:.5vh}
+/* ===== 17 · VIDEOBEWEIS ===== */
+.varcard{position:relative;background:#070A14;border-radius:16px;padding:4.4vh 3vw;min-height:30vh;overflow:hidden;box-shadow:inset 0 0 0 2px #1B2440;
+  background-image:linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),linear-gradient(var(--chalk),var(--chalk)),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);
+  background-size:34px 3px,3px 34px,34px 3px,3px 34px,34px 3px,3px 34px,34px 3px,3px 34px,auto;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat;
+  background-position:16px 16px,16px 16px,calc(100% - 16px) 16px,calc(100% - 16px) 16px,16px calc(100% - 16px),16px calc(100% - 16px),calc(100% - 16px) calc(100% - 16px),calc(100% - 16px) calc(100% - 16px),0 0}
+.fw-n{font-family:var(--led);font-weight:700;color:var(--gold);font-size:clamp(14px,1.3vw,19px)}
+.fw-s{font-size:clamp(26px,3.7vw,56px);font-weight:700;margin-top:1.4vh;letter-spacing:-.02em;line-height:1.15}
+.fw-sol{margin-top:2.4vh;font-size:clamp(20px,2.6vw,40px);font-weight:700;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;min-height:1.3em;line-height:1.25}
+.fw-sol.on{opacity:1;transform:none}
+.fw-sol.no{color:var(--ok)}.fw-sol.no b{color:var(--bad)}.fw-sol.ok b{color:var(--ok)}
+.fw-sol small{display:block;font-size:.56em;color:var(--chalk-2);font-weight:500;margin-top:.7vh}
+.varbadge{font-size:clamp(22px,2.4vw,36px);padding:.6vh 1.1vw;color:#FF6B57;text-shadow:0 0 4px rgba(255,107,87,.9),0 0 18px rgba(255,107,87,.4)}
+/* ===== 18 · RELEVO ===== */
+.scorebar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:1.6vw;padding:1.8vh 2vw;font-size:clamp(18px,2vw,30px)}
+.scorebar b{font-size:clamp(54px,7.4vw,116px);line-height:1;font-weight:900;min-width:1.5em;text-align:center}
+.scorebar .tr,.scorebar #stR{color:#FF6B57;text-shadow:0 0 4px rgba(255,107,87,.9),0 0 18px rgba(255,107,87,.4)}
+.scorebar .tb,.scorebar #stB{color:var(--sie);text-shadow:0 0 4px rgba(140,196,232,.9),0 0 18px rgba(140,196,232,.4)}
+.scorebar .tr{text-align:right}
+.scorebar i{font-style:normal;font-size:clamp(40px,5vw,80px)}
+.stq{background:var(--night-3);border-radius:14px;padding:2.2vh 2vw;border-left:6px solid var(--gold)}
+.stq small{font-family:var(--led);font-weight:700;color:var(--gold);font-size:clamp(14px,1.3vw,19px)}
+#stQ{font-size:clamp(23px,3vw,46px);font-weight:700;margin-top:.6vh;line-height:1.15}
+.stA{font-size:clamp(21px,2.6vw,40px);font-weight:700;color:var(--ok);opacity:0;margin-top:1vh;min-height:1.2em;transition:opacity .3s}
+.stA.on{opacity:1}
+/* ===== 19 · TABLILLA DEL ENTRENADOR ===== */
+.clipb{position:relative;background:linear-gradient(160deg,#8A6844,#6B4E30);border-radius:18px;padding:3.6vh 1.2vw 1.2vw;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 rgba(255,255,255,.15)}
+.clip{position:absolute;top:-1.4vh;left:50%;transform:translateX(-50%);width:24%;height:5.4vh;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,#ECECE8,#9A9993);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.35)}
+.sheet{background:var(--chalk);color:#12131A;border-radius:4px;padding:2.2vh 1.8vw;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.6vw;background-image:linear-gradient(rgba(18,19,26,.07) 1px,transparent 1px);background-size:100% 3.3vh}
+.sheet h3{border-bottom:3px solid var(--hc);padding-bottom:.4vh;margin-bottom:1vh;font-size:clamp(17px,1.8vw,27px)}
+.sheet .imp{--hc:var(--tartan);--hd:var(--tartan-deep)}.sheet .adj{--hc:var(--gold);--hd:#8A6410}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.55vh 1vw;font-size:clamp(13px,1.3vw,19px);line-height:1.3}
+.sheet dt{font-weight:700;color:var(--hd)}.sheet dd{font-weight:500}
+.links{display:flex;gap:1vw;flex-wrap:wrap}
+.links a{display:inline-block;padding:1vh 1.2vw;border-radius:10px;background:var(--night-3);color:var(--chalk);text-decoration:none;font-weight:600;font-size:clamp(13px,1.2vw,18px);border:1px solid var(--hair)}
+.links a:hover{border-color:var(--gold);color:var(--gold)}
+/* ===== CASILLAS ===== */
+.ck{display:flex;align-items:center;gap:.9vw;font-size:clamp(14px,1.45vw,22px);font-weight:600;padding:.9vh 1vw;border-radius:12px;background:rgba(11,16,32,.82);border:1px solid var(--hair);cursor:pointer;text-align:left;width:100%;transition:border-color .3s,background .3s}
+.ck .box{width:clamp(20px,1.8vw,28px);height:clamp(20px,1.8vw,28px);border-radius:7px;border:2px solid rgba(244,242,236,.5);display:grid;place-items:center;flex:none;color:transparent;font-size:clamp(12px,1.1vw,17px);font-weight:700}
+.ck.on{background:color-mix(in srgb,var(--ok) 16%,var(--night));border-color:var(--ok)}
+.ck.on .box{background:var(--ok);border-color:var(--ok);color:#06210F;animation:tick .45s var(--spring)}
+@keyframes tick{0%{transform:scale(.3) rotate(-30deg)}}
+/* ===== HUD ===== */
+#prog{position:fixed;top:0;left:0;right:0;height:8px;z-index:40;background:rgba(194,69,45,.3)}
+#prog::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(244,242,236,.35);z-index:1}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--tartan);transition:width .6s var(--ease)}
+#fill::after{content:'';position:absolute;right:-6px;top:50%;width:12px;height:12px;border-radius:50%;background:var(--chalk);transform:translateY(-50%);box-shadow:0 0 10px 2px rgba(244,242,236,.6)}
+#a1flag{position:absolute;top:0;width:14px;height:14px;background:repeating-conic-gradient(#12131A 0 25%,var(--chalk) 0 50%) 0 0/7px 7px;transform:translateX(-50%);z-index:2}
+#a1flag::after{content:'A1';position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:var(--led);font-weight:900;font-size:12px;color:var(--chalk-2)}
+#nav{position:fixed;bottom:2vh;left:2.4vw;display:flex;gap:.6vw;z-index:40}
+.nb{width:clamp(36px,3.2vw,48px);height:clamp(36px,3.2vw,48px);border-radius:10px;border:0;cursor:pointer;background:rgba(24,34,63,.85);box-shadow:inset 0 0 0 1px var(--hair);font-size:clamp(14px,1.4vw,20px);font-weight:700;transition:background .2s}
+.nb:hover{background:var(--night-4)}
+#num{position:fixed;bottom:2.4vh;right:2.4vw;z-index:40;pointer-events:none;font-family:var(--led);font-weight:900;font-size:clamp(14px,1.35vw,20px);color:var(--gold);background:rgba(6,8,15,.85);padding:.5vh .8vw;border-radius:8px;text-shadow:0 0 4px rgba(233,185,73,.8)}
+#notes{position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(9,13,26,.97);color:#FDE68A;padding:1.6vh 9vw calc(1.6vh + 62px);font-size:clamp(13px,1.3vw,18px);font-weight:500;line-height:1.45;transform:translateY(105%);transition:transform .35s}
+#notes.on{transform:none}
+body:has(#notes.on) #hint{opacity:0}#notes b{color:#fff}
+#hint{position:fixed;bottom:2.9vh;left:50%;transform:translateX(-50%);font-size:clamp(10px,.85vw,12px);font-weight:600;opacity:.4;z-index:40;pointer-events:none;white-space:nowrap;color:var(--chalk-2)}
+body.on-stadium #hint{opacity:.85;background:rgba(7,11,23,.72);padding:.35em .9em;border-radius:99px}
+#cf{position:fixed;inset:0;z-index:60;pointer-events:none}
+#toolsBtn,#helpBtn{position:fixed;bottom:2vh;z-index:41;border:1px solid var(--hair);background:rgba(11,16,32,.9);color:var(--chalk);font-weight:700;border-radius:10px;padding:.9vh 1.1vw;font-size:clamp(12px,1.05vw,15px);cursor:pointer}
+#toolsBtn{right:10.4vw}#helpBtn{right:calc(10.4vw + clamp(140px,12vw,190px))}
+#toolsBtn:hover,#helpBtn:hover{border-color:var(--gold)}
+#tools{position:fixed;top:0;right:0;bottom:0;width:min(420px,92vw);z-index:45;background:rgba(9,13,26,.98);border-left:4px solid var(--tartan);padding:3vh 1.6vw 4vh;overflow-y:auto;transform:translateX(105%);transition:transform .45s var(--ease)}
+#tools.on{transform:none}
+#tools h3{margin-bottom:1.6vh}
+#tools .grp{margin-bottom:1.8vh}
+#tools .grp b{display:block;color:var(--gold);font-size:14px;margin-bottom:.6vh}
+#tools .grp b small{color:var(--chalk-2);font-weight:500}
+#tools .grp span{display:inline-block;margin:.2vh .2vw;padding:.45vh .65vw;border-radius:8px;background:var(--night-3);font-weight:600;font-size:clamp(13px,1.15vw,17px)}
+#tools .x{position:absolute;top:2vh;right:1.4vw;background:none;border:none;font-size:24px;cursor:pointer}
+#help{position:fixed;right:10.4vw;bottom:8vh;z-index:44;width:min(430px,88vw);background:rgba(9,13,26,.97);border:1px solid var(--hair);border-radius:18px;padding:1.8vh 1.2vw;display:none;gap:1vw;align-items:flex-start}
+#help.on{display:flex;animation:qIn .4s}
+#help canvas{width:84px;height:84px;flex:none}
+#help .hb b{display:block;color:var(--gold);font-size:14px;margin-bottom:.4vh}
+#help .hb p{font-size:clamp(14px,1.3vw,18px);font-weight:600;line-height:1.38}
+#help .hb button{margin-top:.9vh}
+@media(max-height:780px){
+  section.slide{padding:5vh 5vw 9vh 5.6vw}
+  h2{font-size:clamp(28px,4vw,58px)}
+  .lane{margin-bottom:1.2vh}
+  .mt3{margin-top:2.4vh}.mt2{margin-top:1.6vh}
+  .q{padding:.8vh 1vw}.opts{margin-top:.5vh}
+  .rv{padding:1.1vh 1vw}
+  .gt{border-spacing:0 .6vh}.gt tbody th,.gt td{padding:.8vh .9vw}
+  .flip{min-height:11vh}
+  .cmd{min-height:26vh}
+}
+@media(max-width:900px){
+  section.slide{padding:6vh 5vw 13vh 6vw}
+  .split,.split.wide,.split.cmdg,.coach,.podwrap,.sheet{grid-template-columns:minmax(0,1fr)}
+  .quiz.g2{grid-template-columns:minmax(0,1fr)}
+  .bibs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .a1list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+  .mrow{grid-template-columns:2em minmax(0,1fr) 1.6em minmax(0,1fr);font-size:15px}.mrow .inf,.mrow .tag{display:none}
+  section.slide>.ziel-in{grid-template-columns:minmax(0,1fr);padding-top:8vh}
+  section.slide>.hero-board,section.slide>.trio{display:none}
+  section.slide>.ende-in{max-width:none}
+  #toolsBtn{right:4vw;bottom:8vh}#helpBtn{right:4vw;bottom:13vh}#hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .slide.on>.flood{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="prog"><div id="fill"></div><b id="a1flag" aria-hidden="true"></b></div>
+<canvas id="cf"></canvas>
+<div id="deck">
+
+<!-- 01 · PORTADA -->
+<section class="slide stadium" data-min="0–2" data-help="default" data-note="Bienvenida. Hoy cerramos A1 con el imperativo (la última lección A1 de Klaus) y empezamos A2 con el comparativo y el superlativo. Explica la frase de la portada: Auf die Plätze, fertig, los! es el ¡Preparados, listos, ya! de una carrera. Toda la clase la dice en voz alta.">
+  <div class="bgx sky"></div><div class="bgx flood l"></div><div class="bgx flood r"></div>
+  <div class="bgx lamps l" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bgx lamps r" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="bgx track" aria-hidden="true"><div class="nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div></div>
+  <div class="hero-in">
+    <h1 class="count" aria-label="Auf die Plätze, fertig, los!"><span class="c1">Auf die Plätze,</span><span class="c2">fertig,</span><span class="c3">los!</span></h1>
+    <p class="hero-lead a" style="--i:12">Heute laufen wir ins Ziel von A1 (Imperativ) und starten in A2 (Komparativ und Superlativ).</p>
+  </div>
+  <div class="led bolts hero-board a" style="--i:3"><span>LEKTION 9</span><span>ZIEL A1</span><span>START A2</span><span>75 MIN</span></div>
+</section>
+
+<!-- 02 · CALENTAMIENTO -->
+<section class="slide" data-part="1" data-min="2–5" data-help="warm" data-sp="cmdSpace" data-r="cmdNext" data-note="Calentamiento: juego Klaus sagt. Espacio o R cambian la orden (para seguir, flecha →). Solo se obedece si empieza por Klaus sagt; quien se mueva sin eso, se sienta. Todas las órdenes son para ihr (toda la clase). Al final pregunta: ¿dónde está el verbo? Al principio: es el imperativo, el tema de hoy.">
+  <p class="lane a"><b>1</b>Aufwärmen</p>
+  <h2 class="a">Klaus sagt …</h2>
+  <p class="lead a">Nur wenn ihr «Klaus sagt» hört, macht ihr mit!</p>
+  <div class="split c cmdg mt3">
+    <div class="led bolts cmd a" aria-live="polite"><small id="cmdPre"></small><b id="cmdTx"></b></div>
+    <div class="a">
+      <p class="es" id="cmdEs"></p>
+      <div class="row mt2"><button class="b g" onclick="cmdNext()">Neues Kommando (R)</button><button class="b w" onclick="cmdEsToggle()">Auf Spanisch</button></div>
+      <p class="tiny mt2">Alle Kommandos sind für <span class="wb ihr">ihr</span>: die ganze Klasse.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · EL TRUCO DE du -->
+<section class="slide" data-part="1" data-min="5–9" data-help="du" data-sp="morphSpace" data-note="Imperativo con du. Espacio muestra cada verbo: se tachan du y -st. Insiste: el cambio e → i/ie se queda (Nimm!, Sprich!, Lies!), pero a → ä y äu se van (Fahr!, Lauf!). En lesen la s es de la raíz (du liest), por eso queda Lies!. sein es irregular: Sei!. Pide a la clase la forma antes de que aparezca.">
+  <p class="lane a"><b>1</b>Imperativ mit du</p>
+  <h2 class="a">Der Trick: du kommst → Komm!</h2>
+  <p class="lead a">Nimm die du-Form im Präsens. Streich <s>du</s> und <s>-st</s>. Fertig!</p>
+  <p class="es-note a">Toma la forma de du en presente y quita «du» y la terminación -st.</p>
+  <div class="morph mt2 a" id="morph"></div>
+</section>
+
+<!-- 04 · TABLA DE KLAUS -->
+<section class="slide" data-part="1" data-min="9–13" data-help="tabelle" data-sp="impSpace" data-note="La tabla de Klaus. Espacio descubre du, ihr y Sie, una fila cada vez. ihr: la forma de ihr sin el pronombre. Sie: verbo + Sie. sein es irregular en las tres. Termina con bitte: Komm bitte!, Kommen Sie bitte!. Si la clase ya hizo Business-Deutsch, Kommen Sie! les sonará de los anuncios: hoy completamos con du e ihr.">
+  <p class="lane a"><b>1</b>Imperativ mit du, ihr und Sie</p>
+  <h2 class="a">Eine Person, viele Personen, formell</h2>
+  <div class="split wide c mt3">
+    <table class="gt a" id="impT"></table>
+    <div class="wcol a" id="impWho">
+      <div class="wcard du"><b>du</b><span>una persona (tú)</span><em>du kommst → Komm!</em></div>
+      <div class="wcard ihr"><b>ihr</b><span>varias personas (vosotros)</span><em>ihr kommt → Kommt!</em></div>
+      <div class="wcard sie"><b>Sie</b><span>formal (usted, ustedes)</span><em>Sie kommen → Kommen Sie!</em></div>
+      <p class="rule step">Con <b>bitte</b> suena amable: Komm bitte! · Kommt bitte! · Kommen Sie bitte!</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · EJERCICIO IMPERATIVO -->
+<section class="slide" data-part="1" data-min="13–17" data-help="ueb1" data-note="Ejercicio en parejas. Primero deciden si es du, ihr o Sie (mirad el nombre y la pista); luego eligen. Tras el nombre y la coma, el imperativo va en minúscula: Jonas, wirf den Ball!.">
+  <div class="hd a"><div><p class="lane"><b>1</b>Übung</p><h2>Was sagt die Trainerin?</h2></div><span class="score" id="sc-imp"></span></div>
+  <div class="quiz g2 mt2 a" id="qz-imp"></div>
+</section>
+
+<!-- 06 · SEPARABLES Y bitte -->
+<section class="slide" data-part="1" data-min="17–21" data-help="trenn" data-note="Verbos separables y bitte. Espacio: aufstehen, luego Steh auf!, luego con bitte. Después las tarjetas: la clase dice la forma antes de girarla. El prefijo siempre va al final; bitte, detrás del verbo (o detrás de Sie).">
+  <p class="lane a"><b>1</b>Trennbare Verben und bitte</p>
+  <h2 class="a">Das Präfix läuft ins Ziel</h2>
+  <div class="split mt3">
+    <div class="a">
+      <p class="sep step"><span class="pf">auf</span>stehen</p>
+      <p class="ex step">du stehst <span class="pf">auf</span> → Steh <span class="pf">auf</span>!</p>
+      <p class="ex step">Steh bitte <span class="pf">auf</span>! · Steht bitte <span class="pf">auf</span>! · Stehen Sie bitte <span class="pf">auf</span>!</p>
+      <p class="rule step mt2">El verbo va primero, <b>bitte</b> detrás del verbo (o de Sie) y el prefijo, <b>al final</b>.</p>
+    </div>
+    <div class="flips a" id="trenn"></div>
+  </div>
+</section>
+
+<!-- 07 · EL COACH -->
+<section class="slide" data-part="1" data-min="21–25" data-help="coach" data-sp="swToggle" data-r="twistRand" data-note="Juego de rol en parejas. Ronda du: cinco órdenes, el compañero las hace. Ronda ihr: con otra pareja. Ronda Sie: el compañero es el director. Espacio pone en marcha o para el cronómetro de 90 segundos; R saca una sorpresa. Las flechas cambian de diapositiva.">
+  <p class="lane a"><b>1</b>Sprechen zu zweit</p>
+  <h2 class="a">Du bist der Coach!</h2>
+  <div class="coach mt3">
+    <ul class="rounds a">
+      <li><span class="wb du">du</span><span>Gib deinem Partner fünf Kommandos. Er oder sie macht mit.</span></li>
+      <li><span class="wb ihr">ihr</span><span>Gib einem anderen Paar drei Kommandos.</span></li>
+      <li><span class="wb sie">Sie</span><span>Dein Partner ist jetzt Herr oder Frau Direktor. Immer mit bitte!</span></li>
+    </ul>
+    <div class="a">
+      <p class="mini">Verben für den Coach</p>
+      <div class="bank" id="vbank"></div>
+      <div class="twist" id="twist" aria-live="polite"></div>
+      <div class="row mt2"><button class="b t sm" onclick="twistRand()">Überraschung (R)</button></div>
+    </div>
+    <div class="watchbox a"><div class="watch" id="watch"><b id="swT"></b></div><div class="row"><button class="b g sm" id="swB" onclick="swToggle()">Start</button><button class="b w sm" onclick="swReset()">Reset</button></div></div>
+  </div>
+</section>
+
+<!-- 08 · SPRINT -->
+<section class="slide" data-part="1" data-min="25–28" data-help="sprint" data-note="Sprint: del español al alemán. Espacio gira cada dorsal. Respuesta a coro y fijaos en la persona: du, ihr o Sie. Con Sie, con bitte.">
+  <p class="lane a"><b>1</b>Sprint</p>
+  <h2 class="a">Acht Kommandos, drei Minuten</h2>
+  <div class="bibs mt3 a" id="bibs"></div>
+</section>
+
+<!-- 09 · META A1 -->
+<section class="slide stadium ziel" data-min="28–30" data-help="ziel" data-note="¡Meta A1! Con el imperativo la clase ha terminado todas las lecciones A1 de Klaus. Felicítalos y anuncia la segunda parte: A2 empieza con el comparativo y el superlativo.">
+  <div class="bgx sky"></div><div class="bgx flood l"></div><div class="bgx flood r"></div>
+  <div class="bgx lamps l" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bgx lamps r" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="bgx track finish" aria-hidden="true"></div>
+  <div class="tape" aria-hidden="true"><i class="tl"></i><i class="tr"></i></div>
+  <div class="ziel-in">
+    <div class="medal big"><span>A1</span></div>
+    <div>
+      <h2 class="zh">Ziel! A1 geschafft.</h2>
+      <ul class="a1list" id="a1list"></ul>
+      <p class="next">Nächste Bahn: A2 mit Komparativ und Superlativ</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · COMPARATIVO -->
+<section class="slide" data-part="2" data-min="30–34" data-help="komp" data-sp="raceSpace" data-r="raceRun" data-note="Comparativo. Espacio: la carrera (R la repite); después las frases y la regla. Error típico de hispanohablantes: mehr schnell o schneller wie. Siempre adjetivo + -er + als. Si la clase ya hizo Business-Deutsch, el comparativo les sonará: hoy va la regla completa con la tabla de Klaus.">
+  <p class="lane a"><b>2</b>Komparativ</p>
+  <h2 class="a">Wer ist schneller?</h2>
+  <div class="race mt2 a" id="race"></div>
+  <div class="split mt2">
+    <div>
+      <p class="say step">Mia ist <mark>schneller als</mark> Jonas.</p>
+      <p class="say step">Jonas ist <mark>langsamer als</mark> Mia.</p>
+    </div>
+    <div style="display:grid;gap:1vh">
+      <p class="rule step">Adjetivo + <b>-er</b> + <b>als</b>. Nunca «schneller wie», nunca «mehr schnell».</p>
+      <p class="rule step">Muchos monosílabos llevan Umlaut: lang → <b>länger</b> · stark → <b>stärker</b> · alt → <b>älter</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · IGUALDAD -->
+<section class="slide" data-part="2" data-min="34–38" data-help="sowie" data-note="Igualdad. Foto-finish: Nora y Tom hacen el mismo tiempo, así que so schnell wie. nicht so … wie = menos … que. Después, en parejas: als o wie.">
+  <p class="lane a"><b>2</b>Gleich schnell?</p>
+  <h2 class="a">so … wie oder -er als?</h2>
+  <div class="split wide mt2">
+    <div class="a">
+      <div class="photo" aria-hidden="true">
+        <div class="ph-lane"><b>NORA</b><span class="runner" data-svg></span></div>
+        <div class="ph-lane"><b>TOM</b><span class="runner" data-svg></span></div>
+        <i class="ph-line"></i>
+        <span class="led ph-time">13,6 s<br>13,6 s</span>
+      </div>
+      <p class="say">Nora ist <mark>so schnell wie</mark> Tom.</p>
+      <p class="say">Ben ist <mark>nicht so schnell wie</mark> Mia.</p>
+      <p class="rule mt1">Igual: <b>so</b> + adjetivo + <b>wie</b>. Distinto: <b>-er</b> + <b>als</b>. <b>nicht so … wie</b> = menos … que.</p>
+    </div>
+    <div class="a"><div class="hd2"><b>als oder wie?</b><span class="score" id="sc-aw"></span></div><div class="quiz aw" id="qz-aw"></div></div>
+  </div>
+</section>
+
+<!-- 12 · TABLA POSITIV / KOMPARATIV / SUPERLATIV -->
+<section class="slide" data-part="3" data-min="38–43" data-help="adjT" data-sp="adjSpace" data-note="La tabla de Klaus. Espacio descubre fila a fila; debajo aparece la explicación de Klaus. Metáfora del podio: bronce = positivo, plata = comparativo, oro = superlativo. Después, el extra deportivo: weit → am weitesten (-t), hoch → höher (sin c).">
+  <p class="lane a"><b>3</b>Positiv, Komparativ, Superlativ</p>
+  <h2 class="a">Bronze, Silber, Gold</h2>
+  <div class="split wide mt2">
+    <div class="a"><table class="gt deg" id="adjT"></table><p class="tnote" id="adjNote" aria-live="polite"></p></div>
+    <div class="a" style="display:grid;gap:1.2vh">
+      <div class="extra step"><p class="mini">Extra deportivo</p><ul id="sportX"></ul></div>
+      <p class="rule step">Superlativo: <b>am</b> + adjetivo + <b>-sten</b>. Si acaba en -t: <b>am ältesten</b>, <b>am weitesten</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · PODIO -->
+<section class="slide" data-part="3" data-min="43–47" data-help="podest" data-sp="podSpace" data-r="discNext" data-note="Podio. Espacio abre las preguntas y después pasa a la siguiente disciplina (R también; o las pestañas). Pide frases completas: Mia läuft am schnellsten.">
+  <div class="hd a"><div><p class="lane"><b>3</b>Superlativ</p><h2>Das Siegertreppchen</h2></div><div class="tabs" id="discTabs"></div></div>
+  <div class="podwrap mt3">
+    <div class="podium a" id="podium"></div>
+    <div class="a"><div class="led bolts results" id="results"></div><div class="qa mt2" id="podQA"></div></div>
+  </div>
+</section>
+
+<!-- 14 · EJERCICIO COMPARATIVO Y SUPERLATIVO -->
+<section class="slide" data-part="3" data-min="47–51" data-help="ueb2" data-note="Ejercicio. Leed la pista entre paréntesis: ¿comparamos a dos (-er als) o decimos el mejor de todos (am …-sten)? Ojo con el Umlaut, con -esten y con los irregulares.">
+  <div class="hd a"><div><p class="lane"><b>3</b>Übung</p><h2>Komparativ oder Superlativ?</h2></div><span class="score" id="sc-adj"></span></div>
+  <div class="quiz g2 mt2 a" id="qz-adj"></div>
+</section>
+
+<!-- 15 · RÉCORDS DE LA CLASE -->
+<section class="slide" data-part="4" data-min="51–55" data-help="rekord" data-r="recNext" data-note="Encuesta. Cada uno pregunta a tres compañeros (Wie lange schläfst du? …). Luego cuentan con frases: Ana schläft länger als ich. El récord se escribe en el marcador. R = siguiente pregunta.">
+  <p class="lane a"><b>4</b>Sprechen in der Klasse</p>
+  <h2 class="a">Klassenrekorde</h2>
+  <div class="split mt2">
+    <div class="a" style="display:grid;gap:1.6vh">
+      <div class="qcard"><small id="recN"></small><b id="recQ"></b><span id="recAsk"></span></div>
+      <ul class="frames" id="recF"></ul>
+      <div class="row"><button class="b g sm" onclick="recNext()">Nächste Frage (R)</button></div>
+    </div>
+    <div class="a"><div class="led bolts recb" id="recBoard"></div><button class="b w sm mt1" onclick="recClear()">Tafel löschen</button></div>
+  </div>
+</section>
+
+<!-- 16 · CONSEJOS DEL ENTRENADOR -->
+<section class="slide" data-part="4" data-min="55–59" data-help="tipps" data-sp="slotSpace" data-r="slotSpin" data-note="Todo junto: imperativo + comparativo. R gira las ruedas; Espacio muestra la solución y, otra vez, vuelve a girar (para seguir, flecha →). La clase dice el consejo antes de verlo. Con Sie, añade bitte.">
+  <p class="lane a"><b>4</b>Alles zusammen</p>
+  <h2 class="a">Trainer-Tipps: Lauf schneller!</h2>
+  <div class="slot mt3 a">
+    <div class="reel" id="reelW"><div class="strip"></div></div>
+    <span class="plus" aria-hidden="true">+</span>
+    <div class="reel wide" id="reelT"><div class="strip"></div></div>
+  </div>
+  <p class="tip mt2" id="tipA" aria-live="polite"></p>
+  <div class="row mt2 a"><button class="b g" onclick="slotSpin()">Drehen (R)</button><button class="b w" onclick="slotShow()">Lösung (Espacio)</button></div>
+</section>
+
+<!-- 17 · VIDEOBEWEIS -->
+<section class="slide" data-part="4" data-min="59–64" data-help="var" data-sp="fwSpace" data-note="Videobeweis: como el VAR del fútbol. Espacio muestra la decisión; otra vez Espacio, la siguiente escena. Hay escenas sin error: que lo justifiquen.">
+  <div class="hd a"><div><p class="lane"><b>4</b>Videobeweis</p><h2>Fehler oder kein Fehler?</h2></div><span class="led varbadge">VAR</span></div>
+  <div class="varcard mt3 a"><span class="fw-n" id="fwN"></span><p class="fw-s" id="fwS"></p><p class="fw-sol" id="fwSol" aria-live="polite"></p></div>
+  <div class="row mt2 a"><button class="b w sm" onclick="fwMove(-1)">Zurück</button><button class="b g sm" onclick="fwShow()">Entscheidung (Espacio)</button><button class="b w sm" onclick="fwMove(1)">Nächste Szene</button></div>
+</section>
+
+<!-- 18 · RELEVO -->
+<section class="slide" data-part="4" data-min="64–70" data-help="staffel" data-sp="stSpace" data-r="stNext" data-note="Relevo por equipos. Lee la pregunta; responde el primer equipo que levante la mano. Espacio muestra la respuesta y, otra vez, pasa a la siguiente pregunta (R también); tras la última, Espacio sigue a la diapositiva siguiente. Los botones suman o restan puntos.">
+  <div class="hd a"><div><p class="lane"><b>4</b>Staffel-Quiz</p><h2>Team Rot gegen Team Blau</h2></div></div>
+  <div class="led bolts scorebar mt2 a"><span class="tr">ROT</span><b id="stR"></b><i>:</i><b id="stB"></b><span class="tb">BLAU</span></div>
+  <div class="stq mt2 a"><small id="stN"></small><p id="stQ"></p><p id="stA" class="stA" aria-live="polite"></p></div>
+  <div class="row mt2 a"><button class="b t sm" onclick="stAdd('r',1)">Rot +1</button><button class="b w sm" onclick="stAdd('r',-1)">Rot −1</button><button class="b g sm" onclick="stNext()">Neue Frage (R)</button><button class="b w sm" onclick="stAdd('b',-1)">Blau −1</button><button class="b bl sm" onclick="stAdd('b',1)">Blau +1</button><button class="b w sm" onclick="stReset()">Reset</button></div>
+</section>
+
+<!-- 19 · TABLILLA -->
+<section class="slide" data-part="4" data-min="70–73" data-help="spick" data-note="Resumen. Que lo fotografíen. Para casa: las dos clases con Klaus (imperativo; comparativo y superlativo) y las preguntas de práctica.">
+  <p class="lane a"><b>4</b>Spickzettel</p>
+  <h2 class="a">Alles auf einen Blick</h2>
+  <div class="clipb mt3 a"><i class="clip" aria-hidden="true"></i>
+    <div class="sheet">
+      <div class="imp"><h3>Imperativ</h3><dl>
+        <dt>du</dt><dd>du kommst → Komm! (sin du, sin -st)</dd>
+        <dt>ihr</dt><dd>ihr kommt → Kommt! (sin ihr)</dd>
+        <dt>Sie</dt><dd>Kommen Sie! (verbo + Sie)</dd>
+        <dt>e → i/ie</dt><dd>Nimm! Sprich! Lies! (se queda)</dd>
+        <dt>a → ä</dt><dd>Fahr! Lauf! (se va)</dd>
+        <dt>sein</dt><dd>Sei! Seid! Seien Sie!</dd>
+        <dt>bitte</dt><dd>Steh bitte auf! (prefijo al final)</dd>
+      </dl></div>
+      <div class="adj"><h3>Komparativ und Superlativ</h3><dl>
+        <dt>más … que</dt><dd>schneller als (nunca wie)</dd>
+        <dt>tan … como</dt><dd>so schnell wie</dd>
+        <dt>el más</dt><dd>am schnellsten</dd>
+        <dt>Umlaut</dt><dd>alt → älter → am ältesten</dd>
+        <dt>-t</dt><dd>am weitesten, am ältesten</dd>
+        <dt>irregular</dt><dd>besser, am besten · mehr, am meisten · lieber, am liebsten</dd>
+        <dt>hoch</dt><dd>höher, am höchsten</dd>
+      </dl></div>
+    </div>
+  </div>
+  <nav class="links mt2 a" aria-label="Para seguir"><a href="/unterricht?leccion=imp-01" target="_blank" rel="noopener">Clase con Klaus: el imperativo</a><a href="/unterricht?leccion=adj-01" target="_blank" rel="noopener">Clase con Klaus: comparativo y superlativo</a><a href="/practica?temas=imperativ,adjektiv" target="_blank" rel="noopener">Practicar estos temas</a></nav>
+</section>
+
+<!-- 20 · CIERRE -->
+<section class="slide stadium" data-min="73–75" data-help="ende" data-note="Cierre. Marcad juntos lo que ya sabéis hacer. Despedida: A1 terminado, A2 empezado.">
+  <div class="bgx sky"></div><div class="bgx flood l"></div><div class="bgx flood r"></div>
+  <div class="bgx track" aria-hidden="true"><div class="nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div></div>
+  <div class="trio a" aria-hidden="true">
+    <figure><div class="medal bronze mid"></div><figcaption>gut</figcaption></figure>
+    <figure><div class="medal silver mid"></div><figcaption>besser</figcaption></figure>
+    <figure><div class="medal mid"></div><figcaption>am besten</figcaption></figure>
+  </div>
+  <div class="ende-in">
+    <h2 class="a">Heute kann ich …</h2>
+    <div class="checks a" id="check"></div>
+    <p class="bye a">A1: im Ziel. A2: gestartet. Tschüss und bis zum nächsten Mal!</p>
+  </div>
+</section>
+
+</div>
+<div id="nav"><button class="nb" onclick="go(i-1)" aria-label="Zurück">←</button><button class="nb" onclick="go(i+1)" aria-label="Weiter">→</button></div>
+<div id="hint">Espacio: paso · R: azar · W: Trainertasche · H: Klaus · N: notas · F: pantalla completa</div>
+<div id="num"></div>
+<div id="notes"></div>
+<button id="helpBtn" onclick="helpOpen()" aria-controls="help">Hilfe · Klaus</button>
+<button id="toolsBtn" onclick="toolsToggle()" aria-controls="tools">Trainertasche</button>
+<aside id="tools" aria-label="Trainertasche"><button class="x" onclick="toolsToggle()" aria-label="Schließen">×</button><h3>Trainertasche</h3><div id="toolsBody"></div></aside>
+<div id="help" role="status"><canvas id="klausCv" width="84" height="84" aria-hidden="true"></canvas><div class="hb"><b>Klaus · Tipp</b><p id="helpTx"></p><button class="b w sm" onclick="helpOpen()">Noch ein Tipp</button> <button class="b w sm" onclick="helpClose()">Schließen</button></div></div>
+<script>
+/* ===== DATOS (fuente única: los tests leen estas constantes; las tablas son las de las clases imp-01 y adj-01 de Klaus) ===== */
+const CMDS=[["Steht auf!","¡Poneos de pie!"],["Springt!","¡Saltad!"],["Klatscht dreimal!","¡Dad tres palmadas!"],["Hebt die Arme!","¡Levantad los brazos!"],["Macht die Augen zu!","¡Cerrad los ojos!"],["Macht die Augen auf!","¡Abrid los ojos!"],["Zeigt nach oben!","¡Señalad hacia arriba!"],["Lauft auf der Stelle!","¡Corred sin moveros del sitio!"],["Sagt laut: Los!","¡Decid en voz alta: Los!"],["Lacht!","¡Reíd!"]];
+const MORPH=[["kommen","du ","komm","st","Komm!","",""],["machen","du ","mach","st","Mach!","",""],["nehmen","du ","nimm","st","Nimm!","e → i: se queda","keep"],["sprechen","du ","sprich","st","Sprich!","e → i: se queda","keep"],["lesen","du ","lies","t","Lies!","e → ie: se queda (la s es de la raíz)","keep"],["fahren","du ","fähr","st","Fahr!","a → ä: NO se queda","drop"],["laufen","du ","läuf","st","Lauf!","au → äu: NO se queda","drop"],["sein","du bist","","","Sei!","irregular","irr"]];
+const IMP_TABLE={"columns":["kommen","lesen","machen","sein"],"rows":[["du",["Komm!","Lies!","Mach!","Sei!"]],["ihr",["Kommt!","Lest!","Macht!","Seid!"]],["Sie",["Kommen Sie!","Lesen Sie!","Machen Sie!","Seien Sie!"]]]};
+const IMP_GAPS=[["Jonas, ___ den Ball! (werfen)",["werf","wirf","wirfst"],1],["Mia und Ben, ___ pünktlich! (sein)",["seid","sei","seien"],0],["Herr Sommer, ___ bitte mit! (kommen)",["komm","Sie kommen","kommen Sie"],2],["Ela, ___ nicht so schnell! (fahren)",["fähr","fahr","fährst"],1],["Ben, ___ bitte laut! (sprechen)",["sprich","sprech","sprichst"],0],["Leute, ___ gut zu! (zuhören)",["hör","hören","hört"],2],["Mia, ___ bitte das Wasser! (nehmen)",["nehm","nimm","nimmst"],1],["Frau Hartmann, ___ Sie bitte an! (anfangen)",["fangen","fang","fängt"],0]];
+const TRENN=[["aufstehen","du","Steh auf!"],["mitmachen","ihr","Macht mit!"],["anfangen","Sie","Fangen Sie an!"],["zuhören","du","Hör zu!"],["aufhören","ihr","Hört auf!"],["den Ball abgeben","du","Gib den Ball ab!"]];
+const VBANK=["laufen","springen","schwimmen","trinken","nehmen","werfen","fangen","aufstehen","mitmachen","anfangen","zuhören","sein"];
+const TWISTS=["Alle sind müde: Jedes Kommando mit bitte!","Nur trennbare Verben: aufstehen, mitmachen, anfangen …","Das Training ist jetzt im Schwimmbad!","Der Chef kommt: Ab jetzt nur mit Sie!","Tauscht die Rollen!"];
+const SPRINT=[["¡Ven aquí!","du","Komm her!"],["¡Bebed agua!","ihr","Trinkt Wasser!"],["¡Coja el balón, por favor!","Sie","Nehmen Sie bitte den Ball!"],["¡Lee el texto!","du","Lies den Text!"],["¡Sed puntuales!","ihr","Seid pünktlich!"],["¡Levántese, por favor!","Sie","Stehen Sie bitte auf!"],["¡Atrapa el balón!","du","Fang den Ball!"],["¡Escuchad!","ihr","Hört zu!"]];
+const A1LIST=["Sich vorstellen","Präsens","Satzbau","Akkusativ","Possessivartikel","Modalverben","Trennbare Verben","Imperativ"];
+const DISC=[{"id":"sprint","name":"100-m-Lauf","low":true,"res":[["Mia",12.8,"12,8 s"],["Ela",13.1,"13,1 s"],["Jonas",13.4,"13,4 s"],["Ben",14.0,"14,0 s"]],"qa":[["Wer läuft am schnellsten?","Mia läuft am schnellsten."],["Ela oder Jonas: Wer ist schneller?","Ela ist schneller als Jonas."],["Wer läuft am langsamsten?","Ben läuft am langsamsten."]]},{"id":"weit","name":"Weitsprung","low":false,"res":[["Ben",5.10,"5,10 m"],["Jonas",4.85,"4,85 m"],["Mia",4.60,"4,60 m"],["Ela",4.40,"4,40 m"]],"qa":[["Wer springt am weitesten?","Ben springt am weitesten."],["Springt Mia weiter als Jonas?","Nein, Jonas springt weiter als Mia."],["Springt Ela so weit wie Mia?","Nein, Ela springt nicht so weit wie Mia."]]},{"id":"hoch","name":"Hochsprung","low":false,"res":[["Ela",1.55,"1,55 m"],["Mia",1.50,"1,50 m"],["Ben",1.45,"1,45 m"],["Jonas",1.40,"1,40 m"]],"qa":[["Wer springt am höchsten?","Ela springt am höchsten."],["Mia oder Ben: Wer springt höher?","Mia springt höher als Ben."],["Springt Jonas höher als Ben?","Nein, Ben springt höher als Jonas."]]},{"id":"wurf","name":"Ballwurf","low":false,"res":[["Jonas",42,"42 m"],["Ben",38,"38 m"],["Ela",35,"35 m"],["Mia",31,"31 m"]],"qa":[["Wer wirft am weitesten?","Jonas wirft am weitesten."],["Wirft Ela weiter als Ben?","Nein, Ben wirft weiter als Ela."],["Wer wirft nicht so weit wie Ela?","Mia wirft nicht so weit wie Ela."]]}];
+const ALSWIE=[["Nora ist so schnell ___ Tom.",["als","wie"],1],["Mia ist schneller ___ Jonas.",["als","wie"],0],["Ben ist nicht so schnell ___ Ela.",["als","wie"],1],["Heute ist es kälter ___ gestern.",["als","wie"],0],["Der Ball ist nicht so schwer ___ die Kugel.",["als","wie"],1],["Jonas wirft weiter ___ Ben.",["als","wie"],0]];
+const ADJ_TABLE={"columns":["Positiv","Komparativ","Superlativ"],"rows":[["regular",["klein","kleiner","am kleinsten"]],["con Umlaut",["alt","älter","am ältesten"]],["con Umlaut",["groß","größer","am größten"]],["con Umlaut",["jung","jünger","am jüngsten"]],["irregular",["gut","besser","am besten"]],["irregular",["viel","mehr","am meisten"]],["irregular",["gern","lieber","am liebsten"]]]};
+const ADJ_NOTES=["Comparativo: adjetivo + -er. Superlativo: am + adjetivo + -sten.","Muchos monosílabos llevan Umlaut: alt → älter. Si acaba en -t, se añade una -e-: am ältesten.","groß → größer → am größten.","jung → jünger → am jüngsten.","Irregulares: gut → besser → am besten.","viel → mehr → am meisten.","gern → lieber → am liebsten."];
+const SPORTX=[["schnell","schneller","am schnellsten","regular"],["stark","stärker","am stärksten","con Umlaut"],["lang","länger","am längsten","con Umlaut"],["weit","weiter","am weitesten","acaba en -t: am weitesten"],["hoch","höher","am höchsten","especial: el comparativo pierde la c (höher)"]];
+const ADJ_GAPS=[["Ein Marathon ist ___ als ein Halbmarathon. (lang)",["langer","länger","am längsten"],1],["Im Januar ist es bei uns am ___. (kalt)",["kaltesten","kältsten","kältesten"],2],["Ich fahre ___ Fahrrad als Auto. (gern)",["lieber","gerner","mehr gern"],0],["Wer trainiert am ___? (viel)",["vielsten","meisten","mehrsten"],1],["Unser Team spielt heute ___ als letzte Woche. (gut)",["guter","am besten","besser"],2],["Tim ist ___ als sein Bruder. (stark)",["stärker","starker","mehr stark"],0],["Von allen läuft Paula am ___. (schnell)",["schneller","schnellsten","schnellesten"],1],["Der Turm ist ___ als die Kirche. (hoch)",["hocher","höcher","höher"],2]];
+const REKORD=[["Wer schläft am längsten?","Wie lange schläfst du?","Ich schlafe … Stunden.","schläft länger als ich.","schläft am längsten."],["Wer wohnt am weitesten weg?","Wie weit weg wohnst du?","Ich wohne … Kilometer weg.","wohnt weiter weg als ich.","wohnt am weitesten weg."],["Wer liest am meisten?","Wie viele Bücher liest du im Jahr?","Ich lese … Bücher im Jahr.","liest mehr als ich.","liest am meisten."],["Wer kocht am liebsten?","Wie gern kochst du?","Ich koche sehr gern / gern / nicht so gern.","kocht lieber als ich.","kocht am liebsten."],["Wer macht am meisten Sport?","Wie oft machst du Sport?","Ich mache … Mal pro Woche Sport.","macht mehr Sport als ich.","macht am meisten Sport."],["Wer lernt schon am längsten Deutsch?","Seit wann lernst du Deutsch?","Ich lerne seit … Deutsch.","lernt schon länger Deutsch als ich.","lernt schon am längsten Deutsch."],["Wer ist am größten?","Wie groß bist du?","Ich bin … Meter groß.","ist größer als ich.","ist am größten."]];
+const TIPPS=[["laufen","Lauf","Lauft","Laufen Sie","schneller","correr más rápido"],["springen","Spring","Springt","Springen Sie","höher","saltar más alto"],["sprechen","Sprich","Sprecht","Sprechen Sie","lauter","hablar más alto"],["sprechen","Sprich","Sprecht","Sprechen Sie","langsamer","hablar más despacio"],["trinken","Trink","Trinkt","Trinken Sie","mehr Wasser","beber más agua"],["schlafen","Schlaf","Schlaft","Schlafen Sie","länger","dormir más"],["werfen","Wirf","Werft","Werfen Sie","weiter","lanzar más lejos"],["schwimmen","Schwimm","Schwimmt","Schwimmen Sie","schneller","nadar más rápido"],["kommen","Komm","Kommt","Kommen Sie","früher","venir más temprano"],["lesen","Lies","Lest","Lesen Sie","mehr","leer más"]];
+const FEHLER=[["Mia ist schneller wie Jonas.","Mia ist schneller als Jonas.","Tras el comparativo (-er) va als, nunca wie."],["Fähr bitte langsam!","Fahr bitte langsam!","El cambio a → ä no pasa al imperativo."],["Ela springt am höchsten.",null,"Correcto: hoch → höher → am höchsten."],["Ben ist mehr stark als Ela.","Ben ist stärker als Ela.","En alemán no se dice «mehr stark»: stark → stärker."],["Nehm den Ball!","Nimm den Ball!","El cambio e → i se queda: du nimmst → Nimm!"],["Ich spiele gerner Tennis.","Ich spiele lieber Tennis.","gern es irregular: gern → lieber → am liebsten."],["Kinder, seien leise!","Kinder, seid leise!","sein con ihr: Seid!"],["Stehen Sie bitte auf!",null,"Correcto: verbo + Sie + bitte y el prefijo al final."],["Lea ist so groß als ihre Schwester.","Lea ist so groß wie ihre Schwester.","Igualdad: so … wie."],["Mein Opa ist am ältsten.","Mein Opa ist am ältesten.","alt acaba en -t: am ältesten."]];
+const STAFFEL=[["Imperativ von «lesen» (du)?","Lies!"],["Imperativ von «sein» (ihr)?","Seid!"],["«¡Venga, por favor!» (Sie)","Kommen Sie bitte!"],["Imperativ von «aufstehen» (du)?","Steh auf!"],["Imperativ von «fahren» (du)?","Fahr!"],["Imperativ von «nehmen» (ihr)?","Nehmt!"],["Komparativ von «gut»?","besser"],["Superlativ von «viel»?","am meisten"],["Komparativ von «jung»?","jünger"],["Superlativ von «alt»?","am ältesten"],["«más rápido que» auf Deutsch?","schneller als"],["«tan rápido como» auf Deutsch?","so schnell wie"],["Superlativ von «gern»?","am liebsten"],["Superlativ von «hoch»?","am höchsten"],["Trainer-Tipp: schlafen + länger (du)","Schlaf länger!"],["Trainer-Tipp: sprechen + lauter (Sie)","Sprechen Sie bitte lauter!"]];
+const CHECK=["Ich kann Kommandos geben: mit du, ihr und Sie (Komm! Kommt! Kommen Sie!).","Ich kann mit bitte höflich bitten, auch mit trennbaren Verben (Steh bitte auf!).","Ich kann zwei Personen oder Dinge vergleichen: schneller als, so schnell wie.","Ich kann sagen, wer am schnellsten ist: am …-sten.","Ich kenne die Sonderformen: besser, mehr, lieber und am besten, am meisten, am liebsten."];
+const TOOLS=[["Imperativ mit du","una persona",["Komm!","Nimm!","Lies!","Fahr!","Lauf!","Sei!"]],["Imperativ mit ihr","varias personas",["Kommt!","Nehmt!","Lest!","Fahrt!","Lauft!","Seid!"]],["Imperativ mit Sie","formal",["Kommen Sie!","Nehmen Sie!","Lesen Sie!","Fahren Sie!","Laufen Sie!","Seien Sie!"]],["Mit bitte und Präfix","el prefijo al final",["Steh bitte auf!","Macht bitte mit!","Hören Sie bitte zu!"]],["Komparativ","-er + als",["schneller als","größer als","so schnell wie","nicht so weit wie"]],["Superlativ","am …-sten",["am schnellsten","am ältesten","am größten","am höchsten"]],["Sonderformen","irregulares",["gut · besser · am besten","viel · mehr · am meisten","gern · lieber · am liebsten"]]];
+const HINTS={"default":["Hoy: el imperativo (Komm!) y el comparativo (schneller als).","Abre la Trainertasche con la tecla W: ahí están todas las formas."],"warm":["Todas las órdenes son para ihr: el verbo va primero.","Solo obedeces si la orden empieza por «Klaus sagt»."],"du":["Quita «du» y la -st: du kommst → Komm!","El cambio e → i/ie se queda: Nimm! Sprich! Lies!","El cambio a → ä se va: du fährst → Fahr!"],"tabelle":["ihr: la forma de ihr sin «ihr»: ihr kommt → Kommt!","Sie: verbo + Sie: Kommen Sie!","sein es irregular: Sei! Seid! Seien Sie!"],"ueb1":["Una persona: du. Varias: ihr. Formal: Sie.","Después del nombre y la coma, el imperativo va en minúscula: Jonas, wirf …"],"trenn":["El prefijo va al final: Steh auf!","bitte va detrás del verbo: Steh bitte auf!"],"coach":["Empieza siempre con el verbo: Lauf! Spring! Trink Wasser!","Con el director, siempre Sie: Kommen Sie bitte!"],"sprint":["Mira la persona: du, ihr o Sie.","Con Sie, añade bitte: Stehen Sie bitte auf!"],"ziel":["¡A1 terminado! Ahora empieza A2."],"komp":["Más … que = adjetivo + -er + als.","Nunca «mehr schnell» ni «schneller wie».","Muchos monosílabos llevan Umlaut: lang → länger."],"sowie":["Igual: so + adjetivo + wie.","Distinto: -er + als.","nicht so … wie = menos … que."],"adjT":["Superlativo: am + adjetivo + -sten.","Si acaba en -t: am ältesten, am weitesten.","Irregulares: besser, mehr, lieber."],"podest":["¿Quién gana? am …-sten: am schnellsten.","¿Comparas a dos? -er + als: schneller als."],"ueb2":["¿Dos cosas? -er + als. ¿El mejor de todos? am …-sten.","gern → lieber → am liebsten."],"rekord":["Pregunta con du: Wie lange schläfst du?","Cuenta el resultado: Ana schläft länger als ich."],"tipps":["Primero el imperativo, después el comparativo: Lauf schneller!","Con Sie: Laufen Sie bitte schneller!"],"var":["Mira el verbo y la palabra después del comparativo.","als va después de -er; wie, después de so."],"staffel":["Responde con la forma completa.","Cuidado con los irregulares: besser, mehr, lieber."],"spick":["Haz una foto de esta página: es tu resumen.","En casa, repite las dos clases con Klaus."],"ende":["Marca lo que ya puedes hacer."]};
+/* ===== UTILIDADES ===== */
+const S=[...document.querySelectorAll('section.slide')];let i=0;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const LS={get(k,d){try{const v=localStorage.getItem('adp:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('adp:'+k,JSON.stringify(v))}catch(e){}}};
+function nextIdx(len,cur){let k;do{k=Math.floor(Math.random()*len)}while(len>1&&k===cur);return k}
+function swapText(el,t,cls='in'){el.textContent=t;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function rv(e){e.classList.toggle('open')}
+const whoCls=w=>w.toLowerCase();
+const RUNNER='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="26" cy="7" r="4.2" fill="currentColor"/><path d="M24 12 19 23M23 14l6 4 4-4M23 14l-7 3-4-4M19 23l7 5-1 9M19 23l-5 7-7 1" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.querySelectorAll('[data-svg]').forEach(e=>{e.innerHTML=RUNNER});
+/* ===== NAVEGACIÓN ===== */
+function go(n){
+  if(n<0||n>=S.length)return;
+  const el=S[n];
+  if(n!==i){S[i].classList.remove('on');el.style.transition='none';el.dataset.from=n>i?'r':'l';void el.offsetWidth;el.style.transition=''}
+  i=n;el.classList.add('on');el.scrollTop=0;
+  el.querySelectorAll('.a').forEach((e,k)=>{if(!e.style.getPropertyValue('--i'))e.style.setProperty('--i',k)});
+  $('num').textContent=String(i+1).padStart(2,'0')+' / '+S.length;
+  $('fill').style.width=((i+1)/S.length*100)+'%';
+  $('notes').innerHTML='<b>⏱ min '+esc(el.dataset.min||'')+'</b> &nbsp;·&nbsp; '+esc(el.dataset.note||'');
+  helpClose();
+  document.body.classList.toggle('on-stadium',el.classList.contains('stadium'));
+  if(el.classList.contains('ziel')&&!RM.matches)setTimeout(()=>{if(S[i]===el)boom(innerWidth*.5,innerHeight*.38,170)},1150);
+  LS.set('slide',i);
+}
+(function(){const z=S.findIndex(s=>s.classList.contains('ziel'));$('a1flag').style.left=((z+1)/S.length*100)+'%'})();
+/* ===== CONFETI ===== */
+const cv=$('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+function boom(x=innerWidth/2,y=innerHeight/2,n=110){
+  if(RM.matches)return;
+  const cols=['#E9B949','#C2452D','#F4F2EC','#8CC4E8','#CFCFCB'];
+  for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0})}
+  if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}
+function boomAt(el,n){const r=el.getBoundingClientRect();boom(r.left+r.width/2,r.top+r.height/2,n)}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=.26;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life++;
+    cx.save();cx.globalAlpha=Math.max(0,1-p.life/150);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+  parts=parts.filter(p=>p.life<150&&p.y<cv.height+60);
+  if(parts.length)requestAnimationFrame(loop);else{loopOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function ck(e){e.classList.toggle('on');const all=[...e.parentElement.querySelectorAll('.ck')];
+  if(e.classList.contains('on')&&all.every(x=>x.classList.contains('on')))boom(innerWidth/2,innerHeight/2,180);
+  else if(e.classList.contains('on'))boomAt(e,25)}
+/* ===== 02 · KLAUS SAGT ===== */
+let cmdI=-1;
+function cmdNext(){cmdI=nextIdx(CMDS.length,cmdI);const klaus=Math.random()<.7;
+  swapText($('cmdPre'),klaus?'KLAUS SAGT:':'','flash');swapText($('cmdTx'),CMDS[cmdI][0],'flash');$('cmdEs').textContent=CMDS[cmdI][1];$('cmdEs').classList.remove('on')}
+function cmdEsToggle(){$('cmdEs').classList.toggle('on')}
+function cmdSpace(){cmdNext();return true}
+/* ===== 03 · EL TRUCO DE du ===== */
+const hlUml=(t,type)=>type==='drop'?esc(t).replace(/äu|ä/,m=>'<u>'+m+'</u>'):esc(t);
+$('morph').innerHTML=MORPH.map(([inf,c1,keep,c2,imp,tag,t],k)=>`<div class="mrow"><span class="ln">${k+1}</span><span class="inf">${esc(inf)}</span><span class="pres"><s>${esc(c1)}</s>${hlUml(keep,t)}${c2?'<s>'+esc(c2)+'</s>':''}</span><span class="arr" aria-hidden="true"></span><span class="imp">${esc(imp)}</span><span class="tag ${t}">${esc(tag)}</span></div>`).join('');
+function morphSpace(){const nx=$('morph').querySelector('.mrow:not(.on)');if(nx){nx.classList.add('on');return true}return false}
+/* ===== 04 · TABLA DE KLAUS (imperativo) ===== */
+$('impT').innerHTML='<thead><tr><th></th>'+IMP_TABLE.columns.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+IMP_TABLE.rows.map(([w,cs])=>`<tr class="${whoCls(w)}"><th>${esc(w)}</th>${cs.map((c,j)=>`<td style="--j:${j}">${esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+let impN=0;
+function impPaint(){[...$('impT').tBodies[0].rows].forEach((r,k)=>r.classList.toggle('show',k<impN));document.querySelectorAll('#impWho .wcard').forEach((c,k)=>c.classList.toggle('hot',k===impN-1))}
+function impSpace(){if(impN<IMP_TABLE.rows.length){impN++;impPaint();return true}return false}
+/* ===== EJERCICIOS DE HUECOS (05, 11, 14) ===== */
+const QZ={imp:IMP_GAPS,aw:ALSWIE,adj:ADJ_GAPS},qOk={imp:0,aw:0,adj:0};
+function qzRender(k){$('qz-'+k).innerHTML=QZ[k].map(([s,o],j)=>`<div class="q"><p class="txt">${esc(s).replace('___','<span class="gap">&nbsp;</span>')}</p><div class="opts">${o.map((x,m)=>`<button class="pick" onclick="pick('${k}',${j},${m},this)">${esc(x)}</button>`).join('')}</div></div>`).join('');$('sc-'+k).textContent='0 / '+QZ[k].length}
+function pick(k,j,m,b){const q=b.closest('.q');if(q.classList.contains('right'))return;const it=QZ[k][j];
+  if(m===it[2]){q.classList.remove('bad');q.classList.add('right');b.classList.add('hit');q.querySelector('.gap').textContent=it[1][m];qOk[k]++;
+    const sc=$('sc-'+k);sc.textContent=qOk[k]+' / '+QZ[k].length;sc.classList.add('bump');setTimeout(()=>sc.classList.remove('bump'),300);
+    if(qOk[k]===QZ[k].length)boom();else boomAt(b,18)}
+  else{b.classList.add('miss');q.classList.remove('bad');void q.offsetWidth;q.classList.add('bad');setTimeout(()=>b.classList.remove('miss'),700)}}
+Object.keys(QZ).forEach(qzRender);
+/* ===== 06 · SEPARABLES ===== */
+const pfMark=t=>esc(t).replace(/(\S+)!$/,'<span class="pf">$1</span>!');
+$('trenn').innerHTML=TRENN.map(([inf,w,imp])=>`<button class="flip" onclick="this.classList.toggle('open')" aria-label="${esc(inf+', '+w)}"><span class="in"><span class="f"><span class="w">${esc(inf)}</span><span class="wb ${whoCls(w)}">${esc(w)}</span></span><span class="bk"><span class="w">${pfMark(imp)}</span></span></span></button>`).join('');
+/* ===== 07 · COACH: verbos, sorpresas y cronómetro ===== */
+$('vbank').innerHTML=VBANK.map(v=>'<span>'+esc(v)+'</span>').join('');
+let twI=-1;
+function twistRand(){twI=nextIdx(TWISTS.length,twI);const el=$('twist');el.innerHTML='<small>Überraschung</small>'+esc(TWISTS[twI]);el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+const SW_TOT=90;let swLeft=SW_TOT,swId=null;
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.15;o.start();setTimeout(()=>{o.stop();c.close()},500)}catch(e){}}
+function swPaint(){const a=Math.abs(swLeft);$('swT').textContent=(swLeft<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
+  const w=$('watch');w.style.setProperty('--p',Math.max(0,swLeft)/SW_TOT);w.classList.toggle('low',swLeft>0&&swLeft<=10);w.classList.toggle('over',swLeft<=0);$('swB').textContent=swId?'Pause':'Start'}
+function swToggle(){if(swId){clearInterval(swId);swId=null}else{swId=setInterval(()=>{swLeft--;if(swLeft===0){beep();boomAt($('watch'),60)}swPaint()},1000)}swPaint();return true}
+function swReset(){clearInterval(swId);swId=null;swLeft=SW_TOT;swPaint()}
+/* ===== 08 · SPRINT ===== */
+$('bibs').innerHTML=SPRINT.map(([es,w,de],k)=>`<button class="rv bib" onclick="rv(this)"><span class="top">Startnummer</span><span class="no">${k+1}</span><span class="front">${esc(es)} <span class="wb ${whoCls(w)}">${esc(w)}</span></span><span class="back">${esc(de)}</span></button>`).join('');
+/* ===== 09 · META A1 ===== */
+$('a1list').innerHTML=A1LIST.map((t,k)=>`<li style="--k:${k}"${k===A1LIST.length-1?' class="now"':''}>${esc(t)}</li>`).join('');
+/* ===== 10 · CARRERA (datos del 100-m-Lauf) ===== */
+const RACE=['Mia','Jonas'].map(n=>DISC[0].res.find(r=>r[0]===n));
+$('race').innerHTML=RACE.map(([n,v,l])=>`<div class="lanebar"><span class="nm">${esc(n)}</span><div class="lanetrack"><span class="runner" data-t="${v}">${RUNNER}</span><span class="fin"></span></div><b class="led tm">${esc(l)}</b></div>`).join('');
+let raced=false;
+function raceRun(){raced=true;const rc=$('race'),rs=[...rc.querySelectorAll('.runner')];rc.classList.remove('done');
+  rs.forEach(r=>{r.style.transition='none';r.style.left='0';r.classList.add('run')});void rc.offsetWidth;
+  const k=RM.matches?0:1.25;
+  rs.forEach(r=>{r.style.transition=`left ${(+r.dataset.t-10)*k}s cubic-bezier(.45,.05,.4,1)`;r.style.left='calc(100% - 2.9em)'});
+  const mx=Math.max(...rs.map(r=>+r.dataset.t))-10;
+  setTimeout(()=>{rc.classList.add('done');rs.forEach(r=>r.classList.remove('run'))},mx*k*1000+80);return true}
+function raceSpace(){if(!raced){raceRun();return true}return false}
+/* ===== 12 · TABLA DE KLAUS (adjetivos) ===== */
+const MEDAL_C=['var(--bronze)','var(--silver)','var(--gold)'];
+$('adjT').innerHTML='<thead><tr><th></th>'+ADJ_TABLE.columns.map((c,k)=>`<th><i style="background:${MEDAL_C[k]}"></i>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+ADJ_TABLE.rows.map(([lab,cs])=>`<tr class="${lab==='irregular'?'irr':lab==='regular'?'reg':'uml'}"><th>${esc(lab)}</th>${cs.map((c,j)=>`<td style="--j:${j}">${esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+$('sportX').innerHTML=SPORTX.map(([p,k,s,n])=>`<li><span>${esc(p)} · ${esc(k)} · ${esc(s)}</span><small>${esc(n)}</small></li>`).join('');
+let adjN=0;
+function adjPaint(){[...$('adjT').tBodies[0].rows].forEach((r,k)=>r.classList.toggle('show',k<adjN));$('adjNote').textContent=adjN?ADJ_NOTES[adjN-1]:''}
+function adjSpace(){if(adjN<ADJ_TABLE.rows.length){adjN++;adjPaint();return true}return false}
+/* ===== 13 · PODIO ===== */
+let dI=0;
+$('discTabs').innerHTML=DISC.map((d,k)=>`<button class="b w sm" onclick="discGo(${k})">${esc(d.name)}</button>`).join('');
+function discRender(){const D=DISC[dI];
+  document.querySelectorAll('#discTabs .b').forEach((b,k)=>b.classList.toggle('on',k===dI));
+  const pl=[[D.res[1],2,'silver'],[D.res[0],1,''],[D.res[2],3,'bronze']];
+  $('podium').innerHTML=pl.map(([r,p,m])=>`<div class="pstep p${p}"><div class="medal ${m}"><span>${p}</span></div><b class="pn">${esc(r[0])}</b><span class="pv">${esc(r[2])}</span><div class="block"><span>${p}</span></div></div>`).join('');
+  $('results').innerHTML=`<div class="rh">${esc(D.name)}</div>`+D.res.map((r,k)=>`<div class="rr"><span>${k+1}.</span><span>${esc(r[0])}</span><span>${esc(r[2])}</span></div>`).join('');
+  $('podQA').innerHTML=D.qa.map(([q,a])=>`<button class="rv" onclick="rv(this)"><span class="front">${esc(q)}</span><span class="back">${esc(a)}</span></button>`).join('');
+  const pd=$('podium');pd.classList.remove('rise');void pd.offsetWidth;pd.classList.add('rise')}
+function discGo(k){dI=k;discRender()}
+function discNext(){discGo((dI+1)%DISC.length)}
+function podSpace(){const nx=$('podQA').querySelector('.rv:not(.open)');if(nx){nx.classList.add('open');return true}if(dI<DISC.length-1){discGo(dI+1);return true}return false}
+/* ===== 15 · RÉCORDS (solo en este navegador) ===== */
+let recI=0,recs=LS.get('rekorde',[]);if(!Array.isArray(recs))recs=[];
+$('recBoard').innerHTML=REKORD.map((r,k)=>`<label class="rw"><span class="lb">… ${esc(r[4].replace(/\.$/,''))}</span><input data-k="${k}" maxlength="18" placeholder="Name" aria-label="${esc(r[0])}"></label>`).join('');
+$('recBoard').querySelectorAll('input').forEach(inp=>{inp.value=recs[+inp.dataset.k]||'';inp.addEventListener('input',()=>{recs[+inp.dataset.k]=inp.value;LS.set('rekorde',recs)})});
+function recPaint(){const r=REKORD[recI];$('recN').textContent='Frage '+(recI+1)+' / '+REKORD.length;swapText($('recQ'),r[0]);
+  $('recAsk').innerHTML=`Fragt: <b>${esc(r[1])}</b><br>Antwort: ${esc(r[2])}`;
+  $('recF').innerHTML=`<li><i></i>${esc(r[3])}</li><li><i></i>${esc(r[4])}</li>`;
+  $('recBoard').querySelectorAll('.rw').forEach((w,k)=>w.classList.toggle('cur',k===recI))}
+function recNext(){recI=(recI+1)%REKORD.length;recPaint()}
+function recClear(){if(confirm('¿Borrar todos los récords de la clase?')){recs=[];LS.set('rekorde',recs);$('recBoard').querySelectorAll('input').forEach(x=>x.value='')}}
+/* ===== 16 · TRAGAPERRAS ===== */
+const WHO=['du','ihr','Sie'];let slotW=0,slotT=0,slotShown=false;
+const whoHTML=k=>`<span class="wb ${whoCls(WHO[k])}">${WHO[k]}</span>`;
+const tipHTML=k=>`<span>${esc(TIPPS[k][0])}</span><b>+ ${esc(TIPPS[k][4])}</b>`;
+function reel(el,html,len,final,dur){const st=el.querySelector('.strip'),n=RM.matches?1:16,seq=[];
+  for(let k=0;k<n-1;k++)seq.push(Math.floor(Math.random()*len));seq.push(final);
+  st.innerHTML=seq.map(k=>`<div class="it">${html(k)}</div>`).join('');st.style.transition='none';st.style.transform='translateY(0)';void st.offsetWidth;
+  if(n>1){st.style.transition=`transform ${dur}s cubic-bezier(.15,.85,.25,1)`;st.style.transform=`translateY(${-(n-1)/n*100}%)`}}
+function tipText(){const T=TIPPS[slotT],w=WHO[slotW];return w==='du'?`${T[1]} ${T[4]}!`:w==='ihr'?`${T[2]} ${T[4]}!`:`${T[3]} bitte ${T[4]}!`}
+function slotSpin(){slotShown=false;$('tipA').classList.remove('on');slotW=Math.floor(Math.random()*WHO.length);slotT=nextIdx(TIPPS.length,slotT);
+  reel($('reelW'),whoHTML,WHO.length,slotW,1.1);reel($('reelT'),tipHTML,TIPPS.length,slotT,1.7)}
+function slotShow(){const a=$('tipA');a.innerHTML=`<span>${esc(tipText())}</span><small>(${esc(TIPPS[slotT][5])})</small>`;a.classList.add('on');slotShown=true}
+function slotSpace(){if(!slotShown)slotShow();else slotSpin();return true}
+/* ===== 17 · VIDEOBEWEIS ===== */
+let fwI=0;
+function fwRender(){fwI=Math.min(Math.max(fwI,0),FEHLER.length-1);$('fwN').textContent='Szene '+(fwI+1)+' / '+FEHLER.length;swapText($('fwS'),FEHLER[fwI][0]);const s=$('fwSol');s.className='fw-sol';s.textContent=''}
+function fwShow(){const [,c,why]=FEHLER[fwI],s=$('fwSol');s.className='fw-sol on '+(c?'no':'ok');s.innerHTML=c?`<b>Fehler!</b> ${esc(c)}<small>${esc(why)}</small>`:`<b>Kein Fehler.</b><small>${esc(why)}</small>`}
+function fwMove(d){fwI+=d;fwRender()}
+function fwSpace(){if(!$('fwSol').classList.contains('on')){fwShow();return true}if(fwI<FEHLER.length-1){fwMove(1);return true}return false}
+/* ===== 18 · RELEVO ===== */
+let stI=0,st=LS.get('staffel',{r:0,b:0});if(!st||typeof st.r!=='number'||typeof st.b!=='number')st={r:0,b:0};
+function stPaint(){$('stR').textContent=st.r;$('stB').textContent=st.b}
+function stAdd(t,d){st[t]=Math.max(0,st[t]+d);LS.set('staffel',st);stPaint();if(d>0)boomAt($(t==='r'?'stR':'stB'),26)}
+function stReset(){if(confirm('¿Poner el marcador a cero?')){st={r:0,b:0};LS.set('staffel',st);stPaint()}}
+function stQ(){$('stN').textContent='Frage '+(stI+1)+' / '+STAFFEL.length;swapText($('stQ'),STAFFEL[stI][0]);const a=$('stA');a.textContent='';a.classList.remove('on')}
+function stNext(){stI=(stI+1)%STAFFEL.length;stQ()}
+function stSpace(){const a=$('stA');if(!a.classList.contains('on')){a.textContent=STAFFEL[stI][1];a.classList.add('on');return true}if(stI<STAFFEL.length-1){stNext();return true}return false}
+/* ===== 20 · CIERRE ===== */
+$('check').innerHTML=CHECK.map(t=>`<button class="ck" onclick="ck(this)"><span class="box">✓</span>${esc(t)}</button>`).join('');
+/* ===== TRAINERTASCHE + AYUDA (Klaus) ===== */
+$('toolsBody').innerHTML=TOOLS.map(([de,es,xs])=>`<div class="grp"><b>${esc(de)} <small>· ${esc(es)}</small></b>${xs.map(x=>'<span>'+esc(x)+'</span>').join('')}</div>`).join('');
+function toolsToggle(){$('tools').classList.toggle('on')}
+let klaus=null,hI=0;
+function helpOpen(){const h=$('help'),key=S[i].dataset.help||'default',L=HINTS[key]||HINTS.default;
+  if(h.classList.contains('on')&&h.dataset.k===key){hI=(hI+1)%L.length}else hI=0;
+  h.dataset.k=key;$('helpTx').textContent=L[hI];h.classList.add('on');
+  if(!klaus&&window.KlausWeb){try{klaus=KlausWeb.create($('klausCv'),{skin:'default',state:'thinking',fps:20})}catch(e){}}
+  if(klaus){klaus.setPaused(false);klaus.playState(key==='ziel'||key==='ende'?'celebrating':'motivating',2500)}}
+function helpClose(){$('help').classList.remove('on');if(klaus)klaus.setPaused(true)}
+(function(){const s=document.createElement('script');s.src='/klaus/klaus-renderer.js';s.async=true;s.onerror=()=>{const c=$('klausCv');if(c)c.remove()};document.head.appendChild(s)})();
+/* ===== TECLADO ===== */
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'){go(i+1);e.preventDefault()}
+  else if(k==='ArrowLeft'||k==='PageUp'){go(i-1);e.preventDefault()}
+  else if(k===' '){e.preventDefault();
+    const sp=S[i].dataset.sp;if(sp&&window[sp]&&window[sp]())return;
+    const nx=S[i].querySelector('.step:not(.show), .rv:not(.open), .flip:not(.open)');
+    if(nx)nx.classList.add(nx.classList.contains('step')?'show':'open');else go(i+1)}
+  else if(k==='r'||k==='R'){const r=S[i].dataset.r;if(r&&window[r])window[r]()}
+  else if(k==='w'||k==='W')toolsToggle();
+  else if(k==='h'||k==='H')helpOpen();
+  else if(k==='Escape'){$('tools').classList.remove('on');helpClose()}
+  else if(k==='n'||k==='N')$('notes').classList.toggle('on');
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+});
+/* ===== INICIO ===== */
+cmdNext();swPaint();discRender();recPaint();slotT=0;slotW=0;reel($('reelW'),whoHTML,WHO.length,0,0);reel($('reelT'),tipHTML,TIPPS.length,0,0);fwRender();stPaint();stQ();
+(function(){const s=Number(LS.get('slide',0))||0;go(0);if(s>0&&s<S.length&&location.hash!=='#start')go(s)})();
+</script>
+</body>
+</html>

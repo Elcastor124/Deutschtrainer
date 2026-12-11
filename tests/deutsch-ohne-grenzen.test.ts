@@ -127,7 +127,7 @@ describe('Deutsch ohne Grenzen · integración', () => {
   });
 
   it('curso: sesión complementaria en «Ver» de la Lektion 8, sin nueva Lektion ni pasos nuevos', () => {
-    expect(COURSE).toHaveLength(9);
+    expect(COURSE.some((x) => x.id === 'deutsch-ohne-grenzen' || x.presentation === 'deutsch-ohne-grenzen')).toBe(false);
     const u = COURSE.find((x) => x.id === 'mein-alltag')!;
     expect(u.n).toBe(8);
     expect(u.presentation).toBe('mein-alltag');

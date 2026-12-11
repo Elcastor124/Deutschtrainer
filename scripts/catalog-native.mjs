@@ -19,6 +19,10 @@ const NATIVE = [{
   description: 'Unterricht (75 Minuten) aus Sicht des Verkäufers: Bedarf ermitteln, Merkmal → Vorteil → Nutzen, Komparativ und Superlativ, Werbung mit Imperativ, Einwände beantworten, Rollenspiele, Pitch und Investorenrunde. Danach 24 Minuten Repaso aus Tema 1 (Akkusativ, Dativ, Perfekt, weil, Modalverben).',
   topics: ['Business', 'Verkaufen', 'Komparativ', 'Superlativ', 'Imperativ', 'Repaso'], level: 'A1–A2', source: 'business-deutsch.html (escrita en el repositorio)',
   category: 'Business', kind: 'Unterricht / Business-Deutsch', duration: '75 Minuten',
+}, {
+  id: 'auf-die-plaetze', unit: 9, title: 'Auf die Plätze! · Imperativ, Komparativ y Superlativ',
+  description: 'Lektion 9 (75 minutos) en un estadio de atletismo: cierra A1 con el imperativo (du, ihr, Sie, bitte y verbos separables) y abre A2 con el comparativo (-er als, so … wie) y el superlativo (am …-sten), con las tablas de las clases de Klaus.',
+  topics: ['Imperativ', 'Komparativ', 'Superlativ'], level: 'A1 → A2', source: 'auf-die-plaetze.html (escrita en el repositorio)',
 }];
 const file = join(dir, 'catalogo.json');
 const crlf = readFileSync(file, 'utf8').includes('\r\n');
