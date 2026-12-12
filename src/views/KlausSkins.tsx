@@ -1,6 +1,6 @@
 // /klaus — Colección de skins de Klaus: apertura de lootbox a pantalla completa, escaparate y colección por rareza.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { KLAUS_SKINS, RARITY_LABEL, RARITY_WEIGHT, klausSkin, type KlausRarity, type KlausSkinDef } from '../../shared/klaus-skins.ts';
+import { GOLD_RARITY_WEIGHT, KLAUS_SKINS, RARITY_LABEL, klausSkin, rarityOdds, type KlausRarity, type KlausSkinDef } from '../../shared/klaus-skins.ts';
 import { KlausFigure } from '../klaus/KlausFigure.tsx';
 import type { KlausReaction } from '../klaus/events.ts';
 import { equipSkin, loadCollection, openLootbox, type KlausCollection } from '../klaus/skin-client.ts';
@@ -9,7 +9,8 @@ import { navigate, prefersReducedMotion, studentSession } from '../util.ts';
 import '../klaus-skins.css';
 
 const ORDER = { mythic: 0, legendary: 1, epic: 2, rare: 3, common: 4 } as const;
-const WEIGHT_TOTAL = Object.values(RARITY_WEIGHT).reduce((a, b) => a + b, 0);
+/** Probabilidad legible: «14 %», «0,1 %», «<0,1 %». */
+const odd = (p: number) => (p <= 0 ? '0 %' : p < 0.001 ? '<0,1 %' : p < 0.01 ? `${(p * 100).toFixed(1).replace('.', ',')} %` : `${Math.round(p * 100)} %`);
 /** Apertura: la caja se carga (tiembla cada vez más), revienta con un destello del color de la rareza y sale el Klaus. */
 type Phase = 'idle' | 'charge' | 'burst' | 'reveal';
 type Filter = 'all' | 'mine' | 'todo';
@@ -20,9 +21,9 @@ const motionOff = () => prefersReducedMotion() || document.documentElement.datas
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const chestTier = (r: KlausRarity) => (r === 'mythic' ? 'black' : r === 'legendary' ? 'gold' : r === 'epic' ? 'silver' : 'bronze');
 
-function Crate() {
+function Crate({ gold = false }: { gold?: boolean }) {
   return (
-    <svg className="ks-crate" viewBox="0 0 96 96" aria-hidden="true">
+    <svg className={`ks-crate${gold ? ' gold' : ''}`} viewBox="0 0 96 96" aria-hidden="true">
       <ellipse className="ks-crate-shadow" cx="48" cy="88" rx="30" ry="4" />
       <g className="ks-crate-body">
         <rect x="14" y="42" width="68" height="42" rx="5" />
@@ -48,6 +49,8 @@ export function KlausSkins() {
   const [filter, setFilter] = useState<Filter>('all');
   const [pose, setPose] = useState<KlausReaction>('idle');
   const [hot, setHot] = useState<string | null>(null);
+  /** La caja que se está abriendo es dorada (se sabe antes de pedirla: las doradas van primero). */
+  const [goldRun, setGoldRun] = useState(false);
   const run = useRef(0);
   const primary = useRef<HTMLButtonElement>(null);
   useEffect(() => { void loadCollection().then(setC); }, []);
@@ -68,13 +71,13 @@ export function KlausSkins() {
 
   const open = async () => {
     const id = ++run.current; const quick = motionOff();
-    setErr(null); setWon(null); setPhase('charge');
+    setErr(null); setWon(null); setGoldRun((c.gold ?? 0) > 0); setPhase('charge');
     if (!quick) [0, 430, 790, 1080, 1300, 1470].forEach((ms, i) => setTimeout(() => { if (run.current === id) sfx.chestTap(Math.min(i, 3)); }, ms));
     try {
       const [r] = await Promise.all([openLootbox(), wait(quick ? 0 : 1650)]);
       if (run.current !== id) return;
       const skin = r.skin ? klausSkin(r.skin) : null;
-      setC(r); setWon(skin); setPhase('burst');
+      setC(r); setWon(skin); setGoldRun(!!r.fromGold); setPhase('burst');
       sfx.whoosh(); sfx.chestOpen(chestTier(skin?.rarity ?? 'common'));
       await wait(quick ? 0 : 620);
       if (run.current !== id) return;
@@ -90,6 +93,9 @@ export function KlausSkins() {
   const tiers = (Object.keys(ORDER) as (keyof typeof ORDER)[]).map((r) => ({ r, all: KLAUS_SKINS.filter((s) => s.rarity === r) })).map((t) => ({ ...t, skins: t.all.filter(show) }));
   const pct = Math.round((c.owned.length / KLAUS_SKINS.length) * 100);
   const pick = (id: string) => { setFocusId(id); setPose('idle'); sfx.click(); };
+  const gold = c.gold ?? 0;
+  // Probabilidad real de cada rareza en tu próxima caja (cambia según los Klaus que ya tienes).
+  const odds = rarityOdds(c.owned), goldOdds = rarityOdds(c.owned, GOLD_RARITY_WEIGHT);
 
   return (
     <div className="ks-page">
@@ -118,11 +124,12 @@ export function KlausSkins() {
               : <button className="btn primary sm" onClick={() => void equip(sel.id)}>Equipar</button>}
           </div>
         </section>
-        <div className={`ks-box${c.boxes > 0 ? ' has' : ''}`}>
-          <span className="ks-box-crate"><Crate />{c.boxes > 0 && <span className="ks-box-n" aria-hidden="true">{c.boxes}</span>}</span>
-          <b>{c.boxes} lootbox{c.boxes === 1 ? '' : 'es'}</b>
-          <button className="btn primary" disabled={c.boxes < 1 || phase !== 'idle'} onClick={() => void open()}>Abrir lootbox</button>
+        <div className={`ks-box${c.boxes > 0 ? ' has' : ''}${gold > 0 ? ' gold' : ''}`} data-ks-gold={gold}>
+          <span className="ks-box-crate"><Crate gold={gold > 0} />{c.boxes > 0 && <span className="ks-box-n" aria-hidden="true">{c.boxes}</span>}</span>
+          <b>{c.boxes} lootbox{c.boxes === 1 ? '' : 'es'}{gold > 0 && <span className="ks-box-gold">{gold === c.boxes ? (gold === 1 ? 'dorada' : 'todas doradas') : `${gold} dorada${gold === 1 ? '' : 's'}`}</span>}</b>
+          <button className="btn primary" disabled={c.boxes < 1 || phase !== 'idle'} onClick={() => void open()}>{gold > 0 ? 'Abrir caja dorada' : 'Abrir lootbox'}</button>
           {c.boxes < 1 && <small>Gana el ranking semanal o un evento para conseguir una.</small>}
+          {gold > 0 && <small>Las doradas del Adventskalender se abren primero y traen muchos más Klaus épicos, legendarios y míticos.</small>}
         </div>
       </header>
       {err && <p className="err-msg" role="alert">{err}</p>}
@@ -135,7 +142,7 @@ export function KlausSkins() {
         const have = all.filter((s) => owned.has(s.id)).length;
         return (
           <section key={r} className={`ks-tier-sec r-${r}`} aria-labelledby={`ks-t-${r}`}>
-            <h2 id={`ks-t-${r}`} className="ks-tier-h"><span>{RARITY_LABEL[r]}</span><em>{Math.round((RARITY_WEIGHT[r] / WEIGHT_TOTAL) * 100)} % por caja</em><small>{have}/{all.length}</small></h2>
+            <h2 id={`ks-t-${r}`} className="ks-tier-h"><span>{RARITY_LABEL[r]}</span><em>{odd(odds[r])} por caja{gold > 0 && <b className="ks-gold-odds"> · {odd(goldOdds[r])} en dorada</b>}</em><small>{have}/{all.length}</small></h2>
             <ul className="ks-grid">
               {skins.map((s, i) => {
                 const has = owned.has(s.id); const on = c.equipped === s.id; const isSel = sel.id === s.id;
@@ -159,21 +166,21 @@ export function KlausSkins() {
       })}
 
       {phase !== 'idle' && (
-        <div className={`ks-loot ks-loot-${phase} r-${won?.rarity ?? 'none'}`} role="dialog" aria-modal="true" aria-label="Abrir lootbox" data-ks-loot={phase}>
+        <div className={`ks-loot ks-loot-${phase} r-${won?.rarity ?? 'none'}${goldRun ? ' is-gold' : ''}`} role="dialog" aria-modal="true" aria-label={goldRun ? 'Abrir caja dorada' : 'Abrir lootbox'} data-ks-loot={phase}>
           <span className="ks-loot-rays" aria-hidden="true" />
           <span className="ks-loot-ring" aria-hidden="true" />
           <span className="ks-loot-flash" aria-hidden="true" />
           <span className="ks-loot-sparks" aria-hidden="true">{SPARKS.map((s, i) => <i key={i} style={{ '--a': `${s.a}deg`, '--d': `${s.d}vmin`, '--t': `${s.t}ms`, '--s': `${s.s}px` } as CSSProperties} />)}</span>
-          {phase !== 'reveal' && <div className="ks-loot-crate"><Crate /></div>}
-          {phase === 'charge' && <p className="ks-loot-hint" role="status">Abriendo…</p>}
+          {phase !== 'reveal' && <div className="ks-loot-crate"><Crate gold={goldRun} /></div>}
+          {phase === 'charge' && <p className="ks-loot-hint" role="status">{goldRun ? 'Abriendo la caja dorada…' : 'Abriendo…'}</p>}
           {phase === 'reveal' && (won ? (
             <div className="ks-loot-prize">
-              <span className="ks-loot-tier">{RARITY_LABEL[won.rarity]}</span>
+              <span className="ks-loot-tier">{RARITY_LABEL[won.rarity]}{goldRun ? ' · caja dorada' : ''}</span>
               <div className="ks-loot-fig"><KlausFigure reaction="correct" look={won} /></div>
               <b className="ks-loot-name">{won.label}</b>
               <div className="row ks-loot-actions">
                 <button ref={primary} className="btn primary" onClick={() => { void equip(won.id); setPhase('idle'); }}>Equipar</button>
-                {c.boxes > 0 && <button className="btn" onClick={() => void open()}>Abrir otra ({c.boxes})</button>}
+                {c.boxes > 0 && <button className="btn" onClick={() => void open()}>{gold > 0 ? `Abrir otra dorada (${gold})` : `Abrir otra (${c.boxes})`}</button>}
                 <button className="btn ghost" onClick={() => { setFocusId(won.id); setPhase('idle'); }}>Guardar</button>
               </div>
             </div>

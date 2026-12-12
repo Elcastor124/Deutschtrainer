@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Advent } from '../server/advent.ts';
-import { ADVENT, ADVENT_GIFT_IP_PER_DAY, ADVENT_GIFT_WINDOW_MS, adventSeason, rewardLabel } from '../shared/advent.ts';
-import { KLAUS_SKINS, rollSkin } from '../shared/klaus-skins.ts';
+import { ADVENT, ADVENT_GIFT_IP_PER_DAY, ADVENT_GIFT_WINDOW_MS, ADVENT_RECLOSED, adventSeason, rewardLabel } from '../shared/advent.ts';
+import { GOLD_RARITY_WEIGHT, KLAUS_SKINS, rollSkin } from '../shared/klaus-skins.ts';
 import { isKnownRoute, routeTitle, SITEMAP_PATHS } from '../shared/routes.ts';
 import { CALENDAR_DOORS, CALENDAR_FRAMES, CALENDAR_HITS } from '../src/adviento/calendar-map.ts';
 
@@ -22,7 +22,13 @@ describe('catálogo del calendario', () => {
   it('24 puertas, con el reparto de premios acordado', () => {
     expect(ADVENT).toHaveLength(24);
     const days = (kind: string) => ADVENT.flatMap((d, i) => (d.reward.kind === kind ? [i + 1] : []));
-    expect(days('box')).toEqual([1, 4, 8, 13, 19, 22]);
+    const gold = ADVENT.flatMap((d, i) => (d.reward.kind === 'box' && d.reward.gold ? [i + 1] : []));
+    expect(days('box').filter((d) => !gold.includes(d))).toEqual([1, 4, 8, 13, 19, 22]);
+    // Cajas doradas añadidas en 2026 a palabras que ya habían pasado; esas puertas se volvieron a cerrar.
+    expect(gold).toEqual([2, 5, 7, 9]);
+    expect(ADVENT_RECLOSED[2026]).toEqual(gold);
+    expect(rewardLabel(ADVENT[1].reward)).toBe('Caja dorada de Klaus');
+    expect(days('word')).toEqual([12, 15, 16, 18, 20, 23]);
     expect(days('plus')).toEqual([3, 11, 21]);
     expect(days('gift')).toEqual([6]);
     expect(days('skin')).toEqual([10, 14, 17, 24]);
@@ -33,7 +39,7 @@ describe('catálogo del calendario', () => {
     const ids = ADVENT.flatMap((d) => (d.reward.kind === 'skin' ? [d.reward.skin] : []));
     expect(ids).toEqual(['krampus', 'winterschal', 'engel', 'bescherung']);
     for (const id of ids) expect(KLAUS_SKINS.find((s) => s.id === id)?.exclusive).toBe(true);
-    for (let i = 0; i < 400; i++) expect(ids).not.toContain(rollSkin([], i / 400)?.id);
+    for (let i = 0; i < 400; i++) { expect(ids).not.toContain(rollSkin([], i / 400)?.id); expect(ids).not.toContain(rollSkin([], i / 400, GOLD_RARITY_WEIGHT)?.id); }
   });
   it('temporada: del 1 de diciembre al 6 de enero; las atrasadas siguen abiertas tras el 24', () => {
     expect(adventSeason('2026-11-30')).toEqual({ season: 2026, today: 0, open: false });
@@ -83,6 +89,53 @@ describe('puertas', () => {
     const b = new Advent({ dataDir: dir });
     expect(b.opened('u1', 2026)).toEqual([6]);
     expect(b.gift(g.code)?.owner).toBe('u1');
+  });
+});
+
+describe('puertas vueltas a cerrar (caja dorada)', () => {
+  const RC = { 2026: [2, 5] };
+  it('quien ya la abrió la ve cerrada y puede abrirla UNA vez más; no se borra nada', () => {
+    const { a } = setup();
+    const b = new Advent({ reclosed: RC });
+    b.data.claims.u1 = { 2026: [1, 2, 3] };
+    expect(b.opened('u1', 2026)).toEqual([1, 3]);
+    expect(b.open('u1', 2026, 2, 11)).toEqual({ ok: true, day: 2, reward: { kind: 'box', gold: true } });
+    expect(b.opened('u1', 2026)).toEqual([1, 2, 3]);
+    expect(b.open('u1', 2026, 2, 11)).toMatchObject({ ok: false, code: 'already' });
+    expect(b.data.claims.u1['2026']).toEqual([1, 2, 3]);
+    // Quien no la había abierto: también una sola vez, sin duplicar la puerta.
+    expect(b.open('u2', 2026, 5, 11)).toMatchObject({ ok: true, reward: { kind: 'box', gold: true } });
+    expect(b.open('u2', 2026, 5, 11)).toMatchObject({ ok: false, code: 'already' });
+    expect(b.opened('u2', 2026)).toEqual([5]);
+    // Las demás puertas y otras temporadas siguen igual.
+    expect(b.open('u1', 2026, 3, 11)).toMatchObject({ ok: false, code: 'already' });
+    b.data.claims.u3 = { 2027: [2] };
+    expect(b.opened('u3', 2027)).toEqual([2]);
+    expect(b.open('u3', 2027, 2, 24)).toMatchObject({ ok: false, code: 'already' });
+    // Una puerta vuelta a cerrar sigue sin abrirse antes de su día.
+    expect(b.open('u4', 2026, 5, 4)).toMatchObject({ ok: false, code: 'future' });
+    // Sin lista (u otra instancia por defecto) nada cambia para quien no tiene esos días.
+    expect(a.opened('u1', 2026)).toEqual([]);
+  });
+  it('sobrevive a un reinicio (no da una segunda caja) y quitar el día lo deja como estaba', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'advent-')); dirs.push(dir);
+    const a = new Advent({ dataDir: dir, reclosed: RC });
+    a.data.claims.u1 = { 2026: [2, 5] };
+    expect(a.opened('u1', 2026)).toEqual([]);
+    expect(a.open('u1', 2026, 2, 11).ok).toBe(true); a.flush();
+    const b = new Advent({ dataDir: dir, reclosed: RC });
+    expect(b.opened('u1', 2026)).toEqual([2]);
+    expect(b.open('u1', 2026, 2, 11)).toMatchObject({ ok: false, code: 'already' });
+    expect(b.open('u1', 2026, 5, 11).ok).toBe(true);
+    const c = new Advent({ dataDir: dir, reclosed: {} });
+    expect(c.opened('u1', 2026)).toEqual([2, 5]);
+    c.forget('u1');
+    expect(c.data.bonus.u1).toBeUndefined();
+  });
+  it('por defecto usa las puertas de shared/advent.ts', () => {
+    const a = new Advent();
+    a.data.claims.u1 = { 2026: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
+    expect(a.opened('u1', 2026)).toEqual([1, 3, 4, 6, 8, 10]);
   });
 });
 

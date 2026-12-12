@@ -5,6 +5,7 @@
 #   blender -b -P art/adviento/build_calendar.py -- --preview        (512 px, rápido, para revisar)
 #   blender -b -P art/adviento/build_calendar.py -- --final          (1536 px, 6 fotogramas → public/adviento/)
 #   ... --frames 0,5   solo esos fotogramas · --save escena.blend   guarda la escena
+#   ... --niche-days 2,5   solo esas casillas ampliadas · --out DIR   escribe en DIR (también calendar-map.ts), para comparar
 import bpy, bmesh, math, random, sys, os, json
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
@@ -15,6 +16,8 @@ RES = 1536 if FINAL else 512
 SAMPLES = 110 if FINAL else 28
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'public', 'adviento') if FINAL else os.path.join(ROOT, 'art', 'adviento', 'preview')
+if '--out' in ARGS: OUT = os.path.abspath(ARGS[ARGS.index('--out') + 1])
+NICHE_DAYS = [int(x) for x in ARGS[ARGS.index('--niche-days') + 1].split(',')] if '--niche-days' in ARGS else None
 os.makedirs(OUT, exist_ok=True)
 ANGLES = [0, 15, 32, 50, 68, 86]          # grados de apertura de cada fotograma
 ONLY = None
@@ -28,8 +31,8 @@ TOP = Z0 + BH
 # Como en los calendarios de verdad: los números van desordenados (permutación fija).
 ORDER = list(range(1, 25)); random.shuffle(ORDER)
 # Qué hay dentro de cada puerta (según el premio de shared/advent.ts).
-REWARD = {1: 'box', 3: 'plus', 4: 'box', 6: 'gift', 8: 'box', 10: 'skin_krampus', 11: 'plus', 13: 'box', 14: 'skin_winterschal', 17: 'skin_engel',
-          19: 'box', 21: 'plus', 22: 'box', 24: 'skin_bescherung'}
+REWARD = {1: 'box', 2: 'goldbox', 3: 'plus', 4: 'box', 5: 'goldbox', 6: 'gift', 7: 'goldbox', 8: 'box', 9: 'goldbox', 10: 'skin_krampus', 11: 'plus',
+          13: 'box', 14: 'skin_winterschal', 17: 'skin_engel', 19: 'box', 21: 'plus', 22: 'box', 24: 'skin_bescherung'}
 WORD_PROPS = ['star', 'candle', 'tree', 'snowman', 'bell', 'bauble', 'cookie']
 
 # ── utilidades ────────────────────────────────────────────────────────────────────────────────
@@ -141,6 +144,7 @@ M_INK = mat('ink', (0.012, 0.012, 0.012), 0.35)
 M_GOLD = mat('gold', (0.92, 0.62, 0.16), 0.24, metal=1.0)
 M_GOLD_GLOW = mat('gold_glow', (0.92, 0.62, 0.16), 0.3, emit=(1.0, 0.68, 0.2), strength=4.0)
 M_GOLD_IN = mat('gold_in', (0.8, 0.42, 0.04), 0.38, metal=0.0, emit=(1.0, 0.55, 0.08), strength=0.25)   # dentro del nicho el metal se quema a blanco
+M_GOLD_BOX = mat('gold_box', (0.6, 0.27, 0.0), 0.28, metal=0.35, emit=(0.95, 0.42, 0.0), strength=0.1)   # caja dorada (dentro del nicho)
 M_GLOW_IN = mat('glow_in', (0.9, 0.5, 0.06), 0.4, emit=(1.0, 0.6, 0.1), strength=1.6)
 M_PAPER = mat('niche_paper', (0.95, 0.74, 0.42), 0.8, emit=(1.0, 0.62, 0.25), strength=0.55)
 M_LINE = mat('klaus_line', (1, 0.95, 0.86), 0.4, emit=(1.0, 0.93, 0.8), strength=7.0)
@@ -215,6 +219,10 @@ def prop(kind, x, z):
         made += [box('gift', (0.44, 0.34, 0.34), (x, y, z - 0.2), M_RED, bevel=0.015), box('lid', (0.48, 0.38, 0.09), (x, y, z + 0.0), M_RED, bevel=0.015),
                  box('rib1', (0.09, 0.39, 0.45), (x, y, z - 0.16), M_GOLD_IN), box('rib2', (0.49, 0.09, 0.45), (x, y, z - 0.16), M_GOLD_IN)]
         for sx in (-1, 1): made.append(cone('ear', 0.075, 0.0, 0.17, (x + sx * 0.11, y, z + 0.13), M_GOLD_IN, seg=4))
+    elif kind == 'goldbox':      # caja dorada (2026: puertas 2, 5, 7 y 9): oro con cinta roja en cruz y orejas de Klaus
+        made += [box('gift', (0.44, 0.34, 0.34), (x, y, z - 0.2), M_GOLD_BOX, bevel=0.015), box('lid', (0.48, 0.38, 0.09), (x, y, z + 0.0), M_GOLD_BOX, bevel=0.015),
+                 box('rib1', (0.08, 0.4, 0.45), (x, y, z - 0.16), M_RED), box('rib2', (0.445, 0.36, 0.07), (x, y - 0.005, z - 0.2), M_RED)]
+        for sx in (-1, 1): made.append(cone('ear', 0.075, 0.0, 0.17, (x + sx * 0.11, y, z + 0.13), M_RED, seg=4))
     elif kind == 'plus':         # moneda dorada «PLUS»
         made += [cone('coin', 0.27, 0.27, 0.07, (x, y, z - 0.05), M_GOLD_IN, rot=(math.radians(90), 0, 0), seg=48),
                  text('plus_t', '+1', 0.26, (x, y - 0.045, z - 0.03), M_INK, extrude=0.008, font=FONT),
@@ -413,7 +421,8 @@ for day, (x, z) in regions.items():
     h0, h1 = proj((x - DOOR / 2, 0, z + DOOR / 2)), proj((x + DOOR / 2, 0, z - DOOR / 2))
     hits_map[day] = [round(h0[0], 5), round(h0[1], 5), round(h1[0], 5), round(h1[1], 5)]
 if FINAL:
-    ts = os.path.join(ROOT, 'src', 'adviento', 'calendar-map.ts'); os.makedirs(os.path.dirname(ts), exist_ok=True)
+    ts = os.path.join(OUT, 'calendar-map.ts') if '--out' in ARGS else os.path.join(ROOT, 'src', 'adviento', 'calendar-map.ts')
+    os.makedirs(os.path.dirname(ts), exist_ok=True)
     with open(ts, 'w', encoding='utf-8', newline='\n') as f:
         f.write('// GENERADO por art/adviento/build_calendar.py — no editar a mano.\n')
         f.write('// Recorte de cada puerta en los fotogramas prerenderizados: [x0, y0, x1, y1] en 0..1 (origen arriba-izquierda).\n')
@@ -440,6 +449,7 @@ if FINAL and (ONLY is None or '--niches' in ARGS):
     scene.render.use_border = True; scene.render.use_crop_to_border = True
     scene.render.image_settings.quality = 90
     for day in sorted(hits_map):
+        if NICHE_DAYS and day not in NICHE_DAYS: continue
         x0, y0, x1, y1 = hits_map[day]; m = (x1 - x0) * NICHE_MARGIN
         scene.render.border_min_x, scene.render.border_max_x = x0 - m, x1 + m
         scene.render.border_min_y, scene.render.border_max_y = 1 - (y1 + m), 1 - (y0 - m)

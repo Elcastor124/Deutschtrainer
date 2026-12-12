@@ -3,7 +3,7 @@
 //   GET  /api/play/catalog                                               GET /api/play/leaderboard
 // Identidad del alumno: cabecera `X-Student-Session: dts_…`. NO sirve ninguna credencial de profesor aquí, ni al revés.
 import { randomInt } from 'node:crypto';
-import { KLAUS_DEFAULT, rollSkin } from '../shared/klaus-skins.ts';
+import { GOLD_RARITY_WEIGHT, KLAUS_DEFAULT, RARITY_WEIGHT, goldBoxes, rollSkin } from '../shared/klaus-skins.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { GAMES, LEVELS, LEVEL_DIFFS, LEVEL_LABEL, BOXING_TOPICS, type ProgressSummary, type RankingEntry, type RankingView } from '../shared/play.ts';
 import { TOPICS } from '../shared/rules.ts';
@@ -167,14 +167,16 @@ export function createPlayApi({ accounts, guard, log, bank, now = Date.now, stud
           if (p.rank === 1 && !k.won.includes(p.week)) { k.won.push(p.week); k.boxes++; accounts.persist(); }
         }
       }
-      const view = () => ({ owned: [KLAUS_DEFAULT, ...k.owned], equipped: k.equipped, boxes: k.boxes });
+      const view = () => ({ owned: [KLAUS_DEFAULT, ...k.owned], equipped: k.equipped, boxes: k.boxes, gold: goldBoxes(k) });
       if (route === '/api/account/klaus') { only('GET'); return json(res, 200, view()); }
       if (route === '/api/account/klaus/open') {
         only('POST');
         if (k.boxes < 1) fail(400, 'No tienes lootboxes. Gana el ranking semanal para conseguir una.');
-        const skin = rollSkin(k.owned, randomInt(1_000_000) / 1_000_000);
-        k.boxes--; if (skin) k.owned.push(skin.id); accounts.persist();
-        return json(res, 200, { ...view(), skin: skin?.id ?? null });
+        // Las doradas (Adventskalender) se abren primero, con más peso para épicas, legendarias y míticas.
+        const g = goldBoxes(k), fromGold = g > 0;
+        const skin = rollSkin(k.owned, randomInt(1_000_000) / 1_000_000, fromGold ? GOLD_RARITY_WEIGHT : RARITY_WEIGHT);
+        k.boxes--; k.gold = fromGold ? g - 1 : g; if (skin) k.owned.push(skin.id); accounts.persist();
+        return json(res, 200, { ...view(), skin: skin?.id ?? null, fromGold });
       }
       if (route === '/api/account/klaus/equip') {
         only('POST');

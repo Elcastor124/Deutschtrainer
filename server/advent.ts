@@ -4,16 +4,20 @@
 //    La semana de Plus NO se da al usar el código: se da cuando el amigo completa su primera actividad real
 //    (igual que las invitaciones), para que no salga a cuenta crear cuentas vacías. Entonces quien regaló gana una caja de skin.
 //  - Antiabuso: no vale tu propio enlace, un solo regalo por cuenta, máx. 3 altas con regalo por IP y día.
+//  - Puertas vueltas a cerrar (ADVENT_RECLOSED, p. ej. 2026: 2, 5, 7 y 9 con caja dorada): NO se borra nada de `claims`.
+//    `bonus` guarda en qué puertas ya se cobró la caja; hasta entonces la puerta sale cerrada y se puede abrir una vez más.
+//    Es idempotente por construcción (sin migraciones ni banderas): quitar el día de la constante lo deja como estaba.
 // Se guarda en DATA_DIR/advent.json (cloud-sync lo sube como el resto de *.json).
 import { randomInt } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ADVENT, ADVENT_GIFT_IP_PER_DAY, ADVENT_GIFT_WINDOW_MS, type AdventReward } from '../shared/advent.ts';
+import { ADVENT, ADVENT_GIFT_IP_PER_DAY, ADVENT_GIFT_WINDOW_MS, ADVENT_RECLOSED, type AdventReward } from '../shared/advent.ts';
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export type GiftStatus = 'open' | 'pending' | 'activated';
 export interface Gift { code: string; owner: string; season: number; at: number; status: GiftStatus; invitee?: string; claimedAt?: number; activatedAt?: number }
-interface Data { version: 1; claims: Record<string, Record<string, number[]>>; gifts: Record<string, Gift>; byInvitee: Record<string, string>; ipDay: Record<string, number> }
+type PerSeason = Record<string, Record<string, number[]>>;
+interface Data { version: 1; claims: PerSeason; bonus: PerSeason; gifts: Record<string, Gift>; byInvitee: Record<string, string>; ipDay: Record<string, number> }
 
 export type DoorError = 'closed' | 'day' | 'future' | 'already';
 export type GiftError = 'code' | 'self' | 'used' | 'already' | 'old' | 'ip';
@@ -33,23 +37,32 @@ const GIFT_MSG: Record<GiftError, string> = {
 };
 
 export class Advent {
-  data: Data = { version: 1, claims: {}, gifts: {}, byInvitee: {}, ipDay: {} };
+  data: Data = { version: 1, claims: {}, bonus: {}, gifts: {}, byInvitee: {}, ipDay: {} };
+  /** Puertas vueltas a cerrar en cada temporada (por defecto, las de shared/advent.ts; los tests pasan las suyas). */
+  readonly reclosed: Readonly<Record<number, readonly number[]>>;
   readonly file: string | null;
   now: () => number;
   #timer: ReturnType<typeof setTimeout> | null = null;
-  constructor(opts: { dataDir?: string; now?: () => number } = {}) {
+  constructor(opts: { dataDir?: string; now?: () => number; reclosed?: Readonly<Record<number, readonly number[]>> } = {}) {
     this.now = opts.now ?? Date.now;
+    this.reclosed = opts.reclosed ?? ADVENT_RECLOSED;
     this.file = opts.dataDir ? join(opts.dataDir, 'advent.json') : null;
     if (this.file && existsSync(this.file)) {
       try {
         const raw = JSON.parse(readFileSync(this.file, 'utf8'));
-        if (raw?.version === 1) this.data = { version: 1, claims: raw.claims ?? {}, gifts: raw.gifts ?? {}, byInvitee: raw.byInvitee ?? {}, ipDay: raw.ipDay ?? {} };
+        if (raw?.version === 1) this.data = { version: 1, claims: raw.claims ?? {}, bonus: raw.bonus ?? {}, gifts: raw.gifts ?? {}, byInvitee: raw.byInvitee ?? {}, ipDay: raw.ipDay ?? {} };
       } catch (e) { console.error('[advent] no se pudo leer advent.json; se empieza vacío:', (e as Error).message); }
     }
   }
 
-  /** Puertas abiertas por la cuenta en esa temporada (orden de apertura). */
-  opened(accountId: string, season: number): number[] { return [...(this.data.claims[accountId]?.[season] ?? [])]; }
+  /** ¿Esta puerta se volvió a cerrar y la cuenta aún no ha cobrado su caja? Entonces sale cerrada aunque ya la abriera. */
+  #shut(accountId: string, season: number, day: number): boolean {
+    return (this.reclosed[season] ?? []).includes(day) && !(this.data.bonus[accountId]?.[season] ?? []).includes(day);
+  }
+  /** Puertas abiertas por la cuenta en esa temporada (orden de apertura), sin las vueltas a cerrar que aún esperan. */
+  opened(accountId: string, season: number): number[] {
+    return (this.data.claims[accountId]?.[season] ?? []).filter((d) => !this.#shut(accountId, season, d));
+  }
 
   /** Abre una puerta. `today` = última puerta disponible (0 = calendario cerrado). Devuelve el premio a entregar. */
   open(accountId: string, season: number, day: unknown, today: number): { ok: true; day: number; reward: AdventReward } | { ok: false; code: DoorError; error: string } {
@@ -58,6 +71,12 @@ export class Advent {
     if (typeof day !== 'number' || !Number.isInteger(day) || day < 1 || day > ADVENT.length) return no('day');
     if (day > today) return no('future');
     const mine = ((this.data.claims[accountId] ??= {})[season] ??= []);
+    if (this.#shut(accountId, season, day)) {
+      ((this.data.bonus[accountId] ??= {})[season] ??= []).push(day);
+      if (!mine.includes(day)) mine.push(day);
+      this.#save();
+      return { ok: true, day, reward: ADVENT[day - 1].reward };
+    }
     if (mine.includes(day)) return no('already');
     mine.push(day); this.#save();
     return { ok: true, day, reward: ADVENT[day - 1].reward };
@@ -106,7 +125,7 @@ export class Advent {
 
   /** Al borrar una cuenta: fuera sus puertas; su regalo recibido vuelve a quedar libre; el que creó se borra si nadie lo usó. */
   forget(id: string) {
-    delete this.data.claims[id];
+    delete this.data.claims[id]; delete this.data.bonus[id];
     const got = this.receivedBy(id);
     if (got && got.status === 'pending') { got.status = 'open'; delete got.invitee; delete got.claimedAt; }
     delete this.data.byInvitee[id];

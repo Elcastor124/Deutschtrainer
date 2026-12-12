@@ -11,12 +11,15 @@
 .adv-door { position: absolute; padding: 0; border: 0; border-radius: 3%; background: none; cursor: pointer; color: var(--dt-snow); -webkit-tap-highlight-color: transparent; }
 .adv-door::after { content: ''; position: absolute; inset: -3%; border-radius: 6%; pointer-events: none; opacity: 0; transition: opacity var(--dt-fast); }
 .adv-door[data-state='ready']::after { opacity: .55; box-shadow: 0 0 0 1px var(--dt-gold), 0 0 16px 1px var(--dt-xmas-glow-gold); }
+.adv-door[data-gold]::after { opacity: 1; box-shadow: 0 0 0 2px var(--dt-gold), 0 0 20px 3px var(--dt-xmas-glow-gold); }
 .adv-door[data-today]::after { opacity: 1; box-shadow: 0 0 0 2px var(--dt-gold), 0 0 26px 4px var(--dt-xmas-glow-gold); }
 .adv-door[data-state='ready']:hover::after, .adv-door[data-state='open']:hover::after { opacity: 1; box-shadow: 0 0 0 2px var(--dt-snow), 0 0 22px 2px var(--dt-xmas-glow-snow); }
 .adv-door[data-state='locked'] { cursor: not-allowed; }
 .adv-door:focus-visible { outline: 3px solid var(--dt-snow); outline-offset: 2px; }
 .adv-door:disabled { cursor: progress; }
 .adv-door-tag { position: absolute; left: 50%; top: -6%; transform: translate(-50%, -100%); padding: 3px 8px; border-radius: var(--dt-r-pill); background: var(--dt-gold); color: var(--dt-black); font: 700 clamp(.5rem, 1.1vw, .7rem)/1 var(--dt-mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+/* «Gold» va en el borde de abajo de su propia puerta: arriba taparía el número de la puerta de encima. */
+.adv-door-tag.is-gold { top: auto; bottom: 0; transform: translate(-50%, 50%); padding: 2px 6px; background: linear-gradient(135deg, #FFF1C4, var(--dt-gold) 45%, var(--dt-gold-deep)); box-shadow: 0 0 14px 1px var(--dt-xmas-glow-gold); }
 html[data-dt-effects='on'] .adv-door[data-today]::after { animation: adv-pulse 1.9s ease-in-out infinite; }
 .adv-door.is-nope { animation: adv-nope .5s var(--dt-ease); }
 .adv-door.is-burst::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 2px var(--dt-gold), 0 0 40px 10px var(--dt-xmas-glow-gold); animation: adv-burst .85s var(--dt-ease) both; }

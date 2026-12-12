@@ -7,7 +7,8 @@ export interface AdventState {
   season: number; open: boolean; today: number; logged: boolean; opened: number[];
   gift: { code: string; status: 'open' | 'pending' | 'activated'; friend: string | null } | null;
   received: { from: string | null; status: 'open' | 'pending' | 'activated'; days: number } | null;
-  boxes: number; plusUntil: number | null;
+  /** `gold`: cuántas de las `boxes` son doradas (se abren primero en /klaus). */
+  boxes: number; gold: number; plusUntil: number | null;
 }
 export interface AdventOpened extends AdventState { day: number; reward: AdventReward; granted: boolean; word: string }
 

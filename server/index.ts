@@ -43,7 +43,7 @@ import { PlusBilling, PLUS_PRICE_EUR, TRIAL_DAYS } from './plus-billing.ts';
 import { Referrals, REFERRAL_DAYS } from './referrals.ts';
 import { Advent } from './advent.ts';
 import { ADVENT, ADVENT_GIFT_DAYS, adventSeason } from '../shared/advent.ts';
-import { KLAUS_DEFAULT } from '../shared/klaus-skins.ts';
+import { KLAUS_DEFAULT, goldBoxes } from '../shared/klaus-skins.ts';
 import { isKnownRoute, SITEMAP_PATHS } from '../shared/routes.ts';
 import { MockLlm } from './ai/mock-llm.ts';
 import { buildProviders, loadAiConfig, OpenRouterFreeLlm } from './ai/providers.ts';
@@ -498,7 +498,7 @@ async function adventApi(req: IncomingMessage, res: ServerResponse, url: URL) {
       season: s.season, open: s.open, today: s.today, logged: !!a, opened: a ? advent.opened(a.id, s.season) : [],
       gift: gift ? { code: gift.code, status: gift.status, friend: alias(gift.invitee) } : null,
       received: got ? { from: alias(got.owner), status: got.status, days: ADVENT_GIFT_DAYS } : null,
-      boxes: a?.klaus?.boxes ?? 0, plusUntil: a ? plusBilling.untilOf(a.id) : null,
+      boxes: a?.klaus?.boxes ?? 0, gold: goldBoxes(a?.klaus), plusUntil: a ? plusBilling.untilOf(a.id) : null,
     };
   };
   if (route === 'state' && req.method === 'GET') {
@@ -522,7 +522,7 @@ async function adventApi(req: IncomingMessage, res: ServerResponse, url: URL) {
     if (!r.ok) return out(r.code === 'day' ? 404 : 409, { error: r.error, code: r.code });
     const k = (a.klaus ??= { owned: [], equipped: KLAUS_DEFAULT, boxes: 0, won: [] });
     const reward = r.reward; let granted = true;
-    if (reward.kind === 'box') { k.boxes++; accounts.persist(); }
+    if (reward.kind === 'box') { const g = goldBoxes(k); k.boxes++; if (reward.gold) k.gold = g + 1; accounts.persist(); }
     else if (reward.kind === 'skin') { if (!k.owned.includes(reward.skin)) k.owned.push(reward.skin); accounts.persist(); }
     else if (reward.kind === 'plus') granted = plusBilling.grantDays(a.id, reward.days, 'advent', `advent:${s.season}:${r.day}`, hasUndatedPlus(a.id)).granted;
     else if (reward.kind === 'gift') advent.giftOf(a.id, s.season, true);

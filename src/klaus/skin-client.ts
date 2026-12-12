@@ -4,7 +4,8 @@ import { KLAUS_DEFAULT, klausSkin, type KlausSkinDef } from '../../shared/klaus-
 import { playRequest } from '../play-client.ts';
 import { store, studentSession } from '../util.ts';
 
-export interface KlausCollection { owned: string[]; equipped: string; boxes: number; skin?: string | null }
+/** `gold`: cuántas de las `boxes` son doradas (se abren primero). Al abrir: `skin` y si salió de una dorada (`fromGold`). */
+export interface KlausCollection { owned: string[]; equipped: string; boxes: number; gold?: number; skin?: string | null; fromGold?: boolean }
 const KEY = 'dt:klaus-skin';
 const EVT = 'dt:klaus-skin';
 

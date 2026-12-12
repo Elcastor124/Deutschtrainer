@@ -45,6 +45,16 @@
 .ks-box.has .ks-box-crate .ks-crate { opacity: 1; animation: ks-float 3.2s ease-in-out infinite; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--gold) 45%, transparent)); }
 .ks-box.has .ks-crate-seam { animation: ks-seam 1.6s ease-in-out infinite; }
 .ks-box-n { position: absolute; top: 6px; right: 2px; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center; border-radius: 99px; background: var(--signal); color: var(--paper); font: 700 0.78rem/1 var(--mono); }
+/* Caja dorada (Adventskalender): oro macizo con lazo oscuro; brilla más y se abre antes que las normales. */
+.ks-box.gold { border-color: var(--gold); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gold) 24%, transparent), transparent 72%); }
+.ks-box.gold.has .ks-box-crate .ks-crate { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--gold) 70%, transparent)); }
+.ks-box-gold { display: block; margin-top: 4px; font: 600 0.68rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.ks-crate.gold { fill: color-mix(in srgb, var(--gold) 82%, var(--paper)); stroke: color-mix(in srgb, var(--gold) 55%, var(--void)); }
+.ks-crate.gold .ks-crate-band, .ks-crate.gold .ks-crate-bow { fill: color-mix(in srgb, var(--gold) 45%, var(--void)); }
+.ks-crate.gold .ks-crate-face { stroke: var(--void); opacity: 0.7; }
+.ks-crate.gold .ks-crate-seam { fill: var(--paper); }
+.ks-tier-h .ks-gold-odds { font-weight: 600; color: var(--gold); }
+.ks-loot.is-gold .ks-loot-crate .ks-crate { filter: drop-shadow(0 0 40px color-mix(in srgb, var(--gold) 80%, transparent)); }
 @keyframes ks-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
 @keyframes ks-seam { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 

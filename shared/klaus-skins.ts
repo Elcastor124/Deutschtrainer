@@ -63,16 +63,31 @@ export const KLAUS_SKINS: KlausSkinDef[] = [
 ];
 export const KLAUS_DEFAULT = 'default';
 export const RARITY_LABEL: Record<KlausRarity, string> = { common: 'Común', rare: 'Rara', epic: 'Épica', legendary: 'Legendaria', mythic: 'Mítica' };
-/** Peso de cada rareza en la lootbox. */
+/** Peso de cada rareza en la lootbox (por skin: cada Klaus que falta pesa lo que su rareza). */
 export const RARITY_WEIGHT: Record<KlausRarity, number> = { common: 50, rare: 28, epic: 15, legendary: 6, mythic: 1 };
+/** Caja dorada (Adventskalender): la misma regla con mucho más peso para épicas, legendarias y míticas. Ningún peso es 0. */
+export const GOLD_RARITY_WEIGHT: Record<KlausRarity, number> = { common: 6, rare: 18, epic: 30, legendary: 30, mythic: 40 };
+/** Cajas doradas que quedan: `gold` cuenta cuántas de las `boxes` lo son (se abren primero). Nunca más que `boxes`. */
+export const goldBoxes = (k: { boxes: number; gold?: number } | null | undefined): number => (k ? Math.max(0, Math.min(k.gold ?? 0, k.boxes)) : 0);
 export const klausSkin = (id: string | null | undefined): KlausSkinDef => KLAUS_SKINS.find((s) => s.id === id) ?? KLAUS_SKINS[0];
 
+const boxPool = (owned: readonly string[]) => KLAUS_SKINS.filter((s) => s.id !== KLAUS_DEFAULT && !s.exclusive && !owned.includes(s.id));
+
 /** Elige una skin que el alumno aún no tiene (rnd ∈ [0,1)). null si ya las tiene todas. */
-export function rollSkin(owned: readonly string[], rnd: number): KlausSkinDef | null {
-  const pool = KLAUS_SKINS.filter((s) => s.id !== KLAUS_DEFAULT && !s.exclusive && !owned.includes(s.id));
+export function rollSkin(owned: readonly string[], rnd: number, weights: Record<KlausRarity, number> = RARITY_WEIGHT): KlausSkinDef | null {
+  const pool = boxPool(owned);
   if (!pool.length) return null;
-  const total = pool.reduce((m, s) => m + RARITY_WEIGHT[s.rarity], 0);
+  const total = pool.reduce((m, s) => m + weights[s.rarity], 0);
   let x = rnd * total;
-  for (const s of pool) { x -= RARITY_WEIGHT[s.rarity]; if (x < 0) return s; }
+  for (const s of pool) { x -= weights[s.rarity]; if (x < 0) return s; }
   return pool[pool.length - 1];
+}
+
+/** Probabilidad real de cada rareza en la PRÓXIMA caja para quien ya tiene `owned` (suma 1; todo 0 si no queda nada). */
+export function rarityOdds(owned: readonly string[], weights: Record<KlausRarity, number> = RARITY_WEIGHT): Record<KlausRarity, number> {
+  const out: Record<KlausRarity, number> = { common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0 };
+  const pool = boxPool(owned);
+  const total = pool.reduce((m, s) => m + weights[s.rarity], 0);
+  if (total > 0) for (const s of pool) out[s.rarity] += weights[s.rarity] / total;
+  return out;
 }

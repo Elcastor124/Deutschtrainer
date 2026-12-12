@@ -23,8 +23,9 @@ export interface Account {
   disabled?: boolean;
   /** Alta creada por un profesor (contraseña temporal entregada en mano). */
   createdBy?: 'teacher';
-  /** Colección de Klaus: skins ganadas, la equipada, lootboxes por abrir y semanas ganadas ya cobradas. */
-  klaus?: { owned: string[]; equipped: string; boxes: number; won: string[] };
+  /** Colección de Klaus: skins ganadas, la equipada, lootboxes por abrir y semanas ganadas ya cobradas.
+   *  `gold`: cuántas de esas `boxes` son doradas (Adventskalender); se abren primero y con mejores probabilidades. */
+  klaus?: { owned: string[]; equipped: string; boxes: number; won: string[]; gold?: number };
 }
 
 const RESERVED = ['admin', 'administrador', 'profesor', 'profesora', 'teacher', 'lehrer', 'lehrerin', 'invitado', 'guest', 'gast', 'klaus', 'ashlabs', 'deutschtrainer', 'sistema', 'system', 'moderador', 'root', 'null', 'undefined'];

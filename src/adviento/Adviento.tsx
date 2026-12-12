@@ -3,7 +3,7 @@
 // fotograma solo la puerta que toca (calendar-map.ts) y se pinta en un <canvas> encima: así cada puerta se abre sola.
 // Qué se puede abrir y qué premio lleva lo decide el servidor (server/advent.ts). Sin cuenta se ven las palabras.
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ADVENT, ADVENT_GIFT_DAYS, adventSeason, rewardLabel, type AdventReward } from '../../shared/advent.ts';
+import { ADVENT, ADVENT_GIFT_DAYS, ADVENT_RECLOSED, adventSeason, rewardLabel, type AdventReward } from '../../shared/advent.ts';
 import { klausSkin } from '../../shared/klaus-skins.ts';
 import { KlausFigure } from '../klaus/KlausFigure.tsx';
 import { equipSkin } from '../klaus/skin-client.ts';
@@ -20,6 +20,12 @@ const dmy = (t: number) => new Date(t).toLocaleDateString('es-ES', { day: 'numer
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const KIND_TAG: Record<AdventReward['kind'], string> = { word: 'Wort des Tages', box: 'Skin-Box', plus: 'Plus', gift: 'Nikolaus', skin: 'Exklusiv' };
+const kindTag = (r: AdventReward) => (r.kind === 'box' && r.gold ? 'Goldene Box' : KIND_TAG[r.kind]);
+const isGold = (day: number) => { const r = ADVENT[day - 1].reward; return r.kind === 'box' && !!r.gold; };
+const BOXES = DAYS.filter((d) => ADVENT[d - 1].reward.kind === 'box' && !isGold(d)).length;
+const GOLD_DAYS = DAYS.filter(isGold);
+/** «2, 5, 7 y 9» */
+const andList = (ns: readonly number[]) => (ns.length < 2 ? ns.join('') : `${ns.slice(0, -1).join(', ')} y ${ns[ns.length - 1]}`);
 
 function giftLink(code: string) { return `${location.origin}/regalo/${code}`; }
 
@@ -54,6 +60,14 @@ function Reward({ day, st, fresh, onState }: { day: number; st: AdventState; fre
       <p className="adv-prize-t">{rewardLabel(r)}</p>
       <p className="adv-note">Los premios se guardan en tu cuenta. Créala gratis (sin correo) y vuelve a abrir esta puerta para llevártelo.</p>
       <div className="adv-row"><a className="btn primary" href="/registro?volver=/adviento" onClick={go('/registro?volver=/adviento')} data-adv-register>Crear cuenta gratis</a><a className="btn ghost" href="/entrar?volver=/adviento" onClick={go('/entrar?volver=/adviento')}>Ya tengo cuenta</a></div>
+    </div>
+  );
+  if (r.kind === 'box' && r.gold) return (
+    <div className="adv-prize gold" data-adv-prize="goldbox">
+      <p className="adv-prize-k">{fresh ? 'Te llevas' : 'Premio'}</p>
+      <p className="adv-prize-t">Una caja dorada de Klaus</p>
+      <p className="adv-note">Trae muchas más opciones de Klaus épicos, legendarios y míticos. {st.gold > 0 ? `Tienes ${st.gold} ${st.gold === 1 ? 'caja dorada' : 'cajas doradas'} sin abrir: se abren antes que las normales.` : 'Ya la has abierto.'}</p>
+      {st.gold > 0 && <div className="adv-row"><a className="btn primary" href="/klaus" onClick={go('/klaus')} data-adv-boxes>Abrir mi caja dorada</a></div>}
     </div>
   );
   if (r.kind === 'box') return (
@@ -113,7 +127,7 @@ export function Adviento() {
     adventState().then(setSt).catch(() => {
       // Sin servidor: el calendario se puede mirar igualmente con la fecha del navegador.
       const s = adventSeason(localDay());
-      setSt({ season: s.season, open: s.open, today: s.today, logged: false, opened: [], gift: null, received: null, boxes: 0, plusUntil: null });
+      setSt({ season: s.season, open: s.open, today: s.today, logged: false, opened: [], gift: null, received: null, boxes: 0, gold: 0, plusUntil: null });
     });
   }, []);
 
@@ -197,6 +211,10 @@ export function Adviento() {
   const left = DAYS.filter((d) => d <= today && !opened.includes(d));
   const word = sel ? ADVENT[sel.day - 1] : null;
   const todayDone = today > 0 && opened.includes(today);
+  // Puertas que se volvieron a cerrar esta temporada con una caja dorada dentro (y cuáles faltan por cobrar).
+  const reclosed = st ? (ADVENT_RECLOSED[st.season] ?? []) : [];
+  const goldLeft = reclosed.filter((d) => d <= today && !opened.includes(d));
+  const goldAll = reclosed.every((d) => opened.includes(d));
   return (
     <main className="dt-page adv-page" data-adviento="" data-adv-today={today} data-adv-logged={st?.logged ? 'yes' : 'no'}>
       <section className="adv-stage-wrap" aria-label="Calendario de Adviento: 24 puertas">
@@ -206,12 +224,14 @@ export function Adviento() {
           {st && DAYS.map((day) => {
             const [x0, y0, x1, y1] = CALENDAR_HITS[day];
             const state = day > today ? 'locked' : opened.includes(day) ? 'open' : 'ready';
-            const label = state === 'locked' ? `Puerta ${day}: se abre el ${day} de diciembre` : state === 'open' ? `Puerta ${day}, abierta: ${ADVENT[day - 1].de}` : `Abrir la puerta ${day}`;
+            const gold = state === 'ready' && reclosed.includes(day);
+            const label = state === 'locked' ? `Puerta ${day}: se abre el ${day} de diciembre` : state === 'open' ? `Puerta ${day}, abierta: ${ADVENT[day - 1].de}` : gold ? `Abrir la puerta ${day}: caja dorada` : `Abrir la puerta ${day}`;
             return (
-              <button key={day} type="button" className={`adv-door${nope === day ? ' is-nope' : ''}${burst === day ? ' is-burst' : ''}`} data-adv-door={day} data-state={state} data-today={day === today && state === 'ready' ? '' : undefined}
+              <button key={day} type="button" className={`adv-door${nope === day ? ' is-nope' : ''}${burst === day ? ' is-burst' : ''}`} data-adv-door={day} data-state={state} data-today={day === today && state === 'ready' ? '' : undefined} data-gold={gold ? '' : undefined}
                 aria-label={label} aria-disabled={state === 'locked'} disabled={busy !== null && busy !== day} onClick={() => void pick(day)}
                 style={{ left: pct(x0), top: pct(y0), width: pct(x1 - x0), height: pct(y1 - y0) }}>
-                {day === today && state === 'ready' && <span className="adv-door-tag" lang="de">Heute</span>}
+                {day === today && state === 'ready' ? <span className="adv-door-tag" lang="de">Heute</span>
+                  : gold && <span className="adv-door-tag is-gold" lang="de">Gold</span>}
               </button>
             );
           })}
@@ -233,6 +253,15 @@ export function Adviento() {
             : <button type="button" className="btn primary lg adv-cta" disabled={busy !== null} onClick={() => void pick(today)} data-adv-open-today="">Abrir la puerta de hoy · <span lang="de">Türchen {today}</span></button>}
           {left.length > (todayDone ? 0 : 1) && <p className="adv-note" data-adv-left="">Te {left.length - (todayDone ? 0 : 1) === 1 ? 'queda 1 puerta atrasada' : `quedan ${left.length - (todayDone ? 0 : 1)} puertas atrasadas`} por abrir{left.length <= 7 ? `: ${left.filter((d) => d !== today || todayDone).join(', ')}` : ''}.</p>}
         </>}
+        {st && st.open && reclosed.length > 0 && (
+          <div className="adv-card gold" data-adv-reclosed={goldLeft.length}>
+            <h2>Cajas doradas en las puertas {andList(reclosed)}</h2>
+            {st.logged && goldAll
+              ? <p className="adv-note">Ya te has llevado {reclosed.length === 1 ? 'la caja dorada' : `las ${reclosed.length} cajas doradas`}.{st.gold > 0 ? <> Te {st.gold === 1 ? 'queda 1 por abrir' : `quedan ${st.gold} por abrir`}.</> : null}</p>
+              : <p className="adv-note">Hemos vuelto a cerrar {goldLeft.length === 1 ? <>la puerta <b>{goldLeft[0]}</b></> : <>las puertas <b>{andList(goldLeft.length ? goldLeft : reclosed)}</b></>}: ahora {goldLeft.length === 1 ? 'esconde' : 'esconden'} una caja dorada, con muchas más opciones de sacar un Klaus épico, legendario o mítico. Aunque ya las abrieras, ábrelas otra vez.</p>}
+            {st.logged && st.gold > 0 && <div className="adv-row"><a className="btn primary" href="/klaus" onClick={go('/klaus')} data-adv-gold-open="">Abrir mis cajas doradas</a></div>}
+          </div>
+        )}
         {st && !st.logged && (
           <div className="adv-card" data-adv-guest="">
             <h2>Llévate los premios</h2>
@@ -263,7 +292,8 @@ export function Adviento() {
           <h2>Qué esconden las puertas</h2>
           <ul className="adv-loot">
             <li><b>24</b><span>palabras alemanas de Navidad</span></li>
-            <li><b>6</b><span>cajas de skin de Klaus</span></li>
+            <li><b>{BOXES}</b><span>cajas de skin de Klaus</span></li>
+            <li><b>{GOLD_DAYS.length}</b><span>cajas doradas, con mejores Klaus</span></li>
             <li><b>3</b><span>días sueltos de Plus</span></li>
             <li><b>1</b><span>semana de Plus para regalar</span></li>
           </ul>
@@ -281,7 +311,7 @@ export function Adviento() {
           <div className="adv-reveal">
             <div className="adv-niche"><img key={sel.day} src={`/adviento/niche-${sel.day}.webp`} width="720" height="720" alt={`Interior de la puerta ${sel.day}`} /><span className="adv-niche-n">{sel.day}</span></div>
             <div className="adv-reveal-body">
-              <p className="adv-reveal-k" lang="de">Türchen {sel.day} · {KIND_TAG[word.reward.kind]}</p>
+              <p className="adv-reveal-k" lang="de">Türchen {sel.day} · {kindTag(word.reward)}</p>
               <p className="adv-reveal-word" id="adv-dialog-word" lang="de" data-adv-word="">{word.de}</p>
               <p className="adv-reveal-es">{word.es}</p>
               <p className="adv-note">{word.note}</p>
