@@ -15,6 +15,8 @@ const ROUTES: [RegExp, string, string | null][] = [
   [/^\/examenes\/lesen-001\/?$/, 'Leseverstehen · Alltag und Kommunikation', null],
   [/^\/examenes\/horen-002\/?$/, 'Prüfung A2 · Hören · Arbeit, Geld und Einkaufen', null],
   [/^\/examenes\/lesen-002\/?$/, 'Prüfung A2 · Lesen · Einkaufen, Geld und Arbeit', null],
+  [/^\/examenes\/horen-003\/?$/, 'Prüfung A2 · Hören · Reisen, Wohnen und Gesundheit', null],
+  [/^\/examenes\/lesen-003\/?$/, 'Prüfung A2 · Lesen · Reisen, Wohnen und Gesundheit', null],
   [/^\/ranking\/?$/, 'Ranking semanal', '/ranking'],
   [/^\/mi\/?$/, 'Mi espacio', null],
   [/^\/cuenta\/?$/, 'Mi cuenta', null],

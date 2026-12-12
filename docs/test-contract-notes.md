@@ -223,6 +223,22 @@ Examen nuevo en dos partes: primero `/examenes/horen-002` (Hörverstehen, 30 pre
 - Progreso: el resultado de Lesen 002 entra como actividad `game: 'lesen'`, igual que el 001.
 - Pruebas nuevas: `tests/horen-002.test.ts` y `tests/lesen-002.test.ts`.
 
+## Prüfung A2 · Reisen, Wohnen und Gesundheit (Hören 003 + Lesen 003, 1 h 45)
+
+Segundo examen A2 en dos partes, un poco más difícil que el 002 y con el mismo formato: `/examenes/horen-003` (30 preguntas, 60 min) y luego `/examenes/lesen-003` (25 preguntas, 45 min). Tiene su propio prefijo de API (`/api/horen-003/`, `/api/lesen-003/`), sus ficheros de datos (`horen-003.json`, `lesen-003.json`) y su carpeta de audio (`server/horen/audio-003`, que hay que versionar).
+
+Por qué es más difícil (en las preguntas, no en la gramática):
+- Los planes cambian dentro del texto (andén, hora, fecha de mudanza, el musical que pasa a ser planetario).
+- Casi todas las opciones falsas aparecen en el audio o en el texto. En el Teil 4 de Hören, las dos actividades que sobran (natación en club y correr) las mencionan otras personas como trampa.
+- Las preguntas parafrasean el texto en lugar de copiarlo.
+- Hay cuentas sencillas: el retraso (9:15 + 10 min), lo que falta por pagar (240 − 100), dos bicis y dos días (60 €) y lo gastado en el viaje (300 − 40).
+
+Detalles:
+- Contenido: `server/horen/content-003.ts` sale de `spec-003.md` con `python scripts/horen-build-content.py 003`. `server/lesen/content-003.ts` copia literalmente `server/lesen/spec-003.md` (sha256 sobre LF).
+- Audio: `uv run --isolated --with edge-tts==7.3.1 python scripts/horen-audio-generate.py 003`. Con las duraciones reales, el cronograma suma exactamente 60 minutos sin avisos.
+- Cliente: `HOREN_CFG['003']` enlaza al terminar con Lesen 003 y `LESEN_CFG['003']` lleva los nombres de los Teile. En /examenes, el bloque 5 es este examen; B1 «Próximamente» pasa a ser el bloque 6.
+- Pruebas nuevas: `tests/horen-003.test.ts` y `tests/lesen-003.test.ts` (las del 002, más una que comprueba que ninguna pregunta ni texto se repite del 001 ni del 002).
+
 ## «Business-Deutsch · Verkaufen wie ein Profi» (venta, A1–A2, 75 min)
 
 Presentación nativa (`public/presentaciones/business-deutsch.html`, 20 diapositivas, minutaje continuo de 0 a 75 min) con el mismo motor que `deutsch-ohne-grenzen.html`. La primera versión («Kaufen und verkaufen») se rehízo desde el lado del vendedor. Los primeros 51 minutos cubren:

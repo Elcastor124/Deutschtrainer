@@ -2,6 +2,7 @@
 
 python scripts/horen-build-content.py          # Hörverstehen 001
 python scripts/horen-build-content.py 002      # Hörverstehen 002
+python scripts/horen-build-content.py 003      # Hörverstehen 003
 
 The spec is the single source of truth: questions, options, transcripts and the answer key are
 parsed verbatim, never retyped. Evidence sentences (shown only after the exam) must appear
@@ -128,12 +129,70 @@ SPOKEN_INSTRUCTIONS_002 = {
     5: 'Du hörst einen längeren Bericht von Lina. Sie erzählt von ihrem ersten Flohmarkt. Lies die Fragen zuerst.',
 }
 
+# ---- Hörverstehen 003 · Reisen, Wohnen und Gesundheit (A2, un poco más difícil que 002) ----
+VOICES_003 = {
+    'Reisender': ('de-DE-ConradNeural', '+0Hz'), 'Mitarbeiterin': ('de-DE-AmalaNeural', '+0Hz'),
+    'Arzthelferin': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'), 'Kerem': ('de-DE-KillianNeural', '+0Hz'),
+    'Apothekerin': ('de-DE-KatjaNeural', '+0Hz'), 'Frau': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'),
+    'Greta': ('de-DE-AmalaNeural', '+0Hz'), 'Mitarbeiter': ('de-DE-ConradNeural', '+0Hz'),
+    'Nachbarin': ('de-DE-KatjaNeural', '+0Hz'), 'Herr Pohl': ('de-DE-FlorianMultilingualNeural', '+0Hz'),
+    'Mutter': ('de-DE-KatjaNeural', '+0Hz'), 'Ida': ('de-DE-AmalaNeural', '+0Hz'),
+    'Anton': ('de-DE-KillianNeural', '+0Hz'), 'Jule': ('de-DE-AmalaNeural', '+0Hz'),
+    'Frau Vogt': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'),
+    'Ronja': ('de-DE-AmalaNeural', '+0Hz'), 'Henrik': ('de-DE-KillianNeural', '+0Hz'),
+    'Smilla': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'), 'Oskar': ('de-DE-ConradNeural', '+0Hz'),
+    'Frieda': ('de-DE-KatjaNeural', '+0Hz'), 'Matteo': ('de-DE-FlorianMultilingualNeural', '+0Hz'),
+    'Valentin': ('de-DE-KillianNeural', '+0Hz'),
+}
+EVIDENCE_003 = {
+    1: ['Entschuldigung, fährt der Zug nach Köln um neun Uhr fünfzehn von Gleis vier?', 'Er hat heute zehn Minuten Verspätung.'],
+    2: ['Am Donnerstagnachmittag ist die Praxis geschlossen. Aber am Freitag um Viertel nach drei ist noch ein Termin frei.', 'Das passt sehr gut.'],
+    3: ['Tee mit Honig trinke ich schon den ganzen Tag.', 'Gut, dann nehme ich nur die Lutschtabletten.'],
+    4: ['Das Frühstück ist schon dabei.', 'Ja, das ist kostenlos.', 'Das kostet zwei Euro extra.'],
+    5: ['Jetzt ziehen wir zwei Wochen später um, am fünfzehnten März.'],
+    6: ['Der Bus fährt heute nicht.', 'Heute geht das leider nicht.', 'Dann gehe ich mit Lea zu Fuß.'],
+    7: ['Sie ist zwar nicht größer als die alte, aber sie hat einen Balkon und ist viel heller.'],
+    8: ['Früher habe ich mit dem Bus vierzig Minuten zur Schule gebraucht. Jetzt fahre ich mit dem Fahrrad und bin in zehn Minuten da.'],
+    9: ['Ich teile mein Zimmer immer noch mit meiner Schwester.'],
+    10: ['Zuerst wollten wir eine Umzugsfirma nehmen, aber das war uns zu teuer.'],
+    11: ['Mein Onkel hat bei einem Nachbarn geklingelt.', 'Der Nachbar war sehr stark, und zusammen haben sie die Maschine dann nach oben getragen.'],
+    12: ['Aber nicht am Abend, sondern schon am Nachmittag.'],
+    13: ['Wir treffen uns nicht wie letztes Mal vor der Schule, sondern direkt am Hauptbahnhof.', 'Bitte seid um sieben Uhr fünfzehn am Gleis.'],
+    14: ['Bettwäsche bekommt ihr in der Jugendherberge, aber Handtücher müsst ihr selbst mitbringen.'],
+    15: ['Deshalb besuchen wir am Mittwoch das Planetarium.'],
+    16: ['Die Fahrt kostet zweihundertvierzig Euro.', 'Hundert Euro haben eure Eltern schon im Januar bezahlt.', 'Den Rest überweisen sie bitte bis Ende März.'],
+    17: ['Ganz wichtig: Jeder bringt seine Krankenversicherungskarte mit.'],
+    18: ['Wenn es regnet, gehen wir aber alle zusammen ins Schwimmbad.'],
+    19: ['Deshalb habe ich letztes Jahr aufgehört.', 'Jetzt gehe ich zweimal pro Woche in eine Tanzschule.'],
+    20: ['Jetzt nehme ich nicht mehr den Bus, sondern fahre jeden Tag mit dem Rad zur Schule.'],
+    21: ['Jetzt mache ich jeden Abend zwanzig Minuten Yoga in meinem Zimmer.'],
+    22: ['Jeden Morgen vor der Schule gehe ich eine halbe Stunde mit ihm in den Park, und abends noch einmal.'],
+    23: ['Jetzt koche ich jeden Sonntag mit meinem Vater für die ganze Woche: Gemüsesuppe, Reis mit Hähnchen oder Nudelsalat.'],
+    24: ['Jetzt habe ich eine Regel: Um halb zehn lege ich mein Handy in die Küche, und um zehn Uhr mache ich das Licht aus.'],
+    25: ['Ein Flug war sogar billiger als der Zug, aber wir wollten umweltfreundlich reisen.'],
+    26: ['Deshalb haben wir unseren Anschlusszug nach Wien verpasst.'],
+    27: ['„Ihre Reservierung ist für nächste Woche, nicht für diese Woche!“'],
+    28: ['Aber am besten hat mir ein Abend im Park gefallen.', 'Dort hat eine Band ein Konzert gegeben, und alle Leute haben getanzt.'],
+    29: ['Für Essen und Eintritt hatten wir zusammen dreihundert Euro dabei.', 'Als wir wieder zu Hause waren, hatten wir davon noch vierzig Euro übrig.'],
+    30: ['Bei der nächsten Reise kontrolliere ich jede Buchung ganz genau, am besten zweimal.'],
+}
+SPOKEN_INSTRUCTIONS_003 = {
+    1: 'Du hörst sechs kurze Gespräche. Es geht um Reisen, Wohnen und Gesundheit. Achtung: Manchmal ändert sich ein Plan. Wähle die richtige Antwort. Lies jetzt die Aufgaben.',
+    2: 'Du hörst ein Gespräch zwischen Anton und Jule. Jule erzählt von der neuen Wohnung ihrer Familie. Sind die Aussagen richtig oder falsch? Lies jetzt die Aufgaben.',
+    3: 'Du hörst Frau Vogt. Sie gibt ihrer Klasse Informationen über die Klassenfahrt nach Hamburg. Wähle die richtige Antwort. Lies jetzt die Aufgaben.',
+    4: 'Du hörst sechs Jugendliche. Sie erzählen, was sie für ihre Gesundheit tun. Was passt zu welcher Person? Zwei Möglichkeiten bleiben übrig. Lies jetzt die Aufgaben.',
+    5: 'Du hörst einen längeren Bericht von Valentin. Er erzählt von einer Reise nach Wien. Lies die Fragen zuerst.',
+}
+
 EXAMS = {
     '001': dict(voices=VOICES, evidence=EVIDENCE, spoken=SPOKEN_INSTRUCTIONS, meta={
         'id': 'horen-001', 'version': '1.0.0', 'title': 'Hörverstehen 001', 'subtitle': 'Prüfungssimulation · A1+/A2',
         'disclaimer': 'Übung im Stil des DSD I, an A1–A2 angepasst. Kein offizieller DSD-Test, keine Zertifizierung.'}),
     '002': dict(voices=VOICES_002, evidence=EVIDENCE_002, spoken=SPOKEN_INSTRUCTIONS_002, meta={
         'id': 'horen-002', 'version': '1.0.0', 'title': 'Hörverstehen 002', 'subtitle': 'Prüfungssimulation · A2 · Arbeit, Geld und Einkaufen',
+        'disclaimer': 'Übung im Stil der Prüfungen A2, von Deutschtrainer geschrieben. Kein offizieller Test, keine Zertifizierung.'}),
+    '003': dict(voices=VOICES_003, evidence=EVIDENCE_003, spoken=SPOKEN_INSTRUCTIONS_003, meta={
+        'id': 'horen-003', 'version': '1.0.0', 'title': 'Hörverstehen 003', 'subtitle': 'Prüfungssimulation · A2 · Reisen, Wohnen und Gesundheit',
         'disclaimer': 'Übung im Stil der Prüfungen A2, von Deutschtrainer geschrieben. Kein offizieller Test, keine Zertifizierung.'}),
 }
 EXAM = sys.argv[1] if len(sys.argv) > 1 else '001'

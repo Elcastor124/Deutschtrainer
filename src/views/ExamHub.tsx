@@ -15,7 +15,12 @@ export const EXAMS: Exam[] = [
       { label: 'Teil 1 · Hörverstehen · 60 min', href: '/examenes/horen-002?modo=practica', room: '/examenes/horen-002' },
       { label: 'Teil 2 · Leseverstehen · 45 min', href: '/examenes/lesen-002?modo=practica', room: '/examenes/lesen-002' },
     ] },
-  { n: 5, level: 'B1', title: 'Próximamente', href: '', room: '', parts: ['Lesen', 'Hören', 'Schreiben', 'Sprechen'], min: 0, ready: false, meta: '' },
+  { n: 5, level: 'A2', title: 'Prüfung A2 — Reisen, Wohnen und Gesundheit', href: '/examenes/horen-003?modo=practica', room: '/examenes/horen-003', parts: ['Hören 30', 'Lesen 25', '10 Teile'], min: 105, ready: true, meta: '1 h 45 min · 55 puntos · un paso más difícil que la 4 · primero Hören (60 min), después Lesen (45 min)',
+    steps: [
+      { label: 'Teil 1 · Hörverstehen · 60 min', href: '/examenes/horen-003?modo=practica', room: '/examenes/horen-003' },
+      { label: 'Teil 2 · Leseverstehen · 45 min', href: '/examenes/lesen-003?modo=practica', room: '/examenes/lesen-003' },
+    ] },
+  { n: 6, level: 'B1', title: 'Próximamente', href: '', room: '', parts: ['Lesen', 'Hören', 'Schreiben', 'Sprechen'], min: 0, ready: false, meta: '' },
 ];
 const go = (path: string) => (e: { preventDefault: () => void }) => { e.preventDefault(); navigate(path); };
 

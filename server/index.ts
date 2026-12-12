@@ -419,7 +419,7 @@ const tablon = createTablon({
   hasActivity: (id) => progressHandler.log.events.some((e) => e.profile === id) || klausAi.active(id),
 });
 const courseProgress = createCourseProgress({ accounts, store: new CourseProgressStore(DATA_DIR) });
-const forgetAccount = (id: string) => { advent.forget(id); courseProgress.forget(id); lesenHandler.forget(id); lesen002Handler.forget(id); delete store.data.profiles[id]; store.saveSoon(); teacherData.forget(id); learningStore.forget(id); klausAi.forget(id); tablon.forget(id); freeAccess.forget(id); plusBilling.forget(id); referrals.forget(id); };
+const forgetAccount = (id: string) => { advent.forget(id); courseProgress.forget(id); lesenHandler.forget(id); lesen002Handler.forget(id); lesen003Handler.forget(id); delete store.data.profiles[id]; store.saveSoon(); teacherData.forget(id); learningStore.forget(id); klausAi.forget(id); tablon.forget(id); freeAccess.forget(id); plusBilling.forget(id); referrals.forget(id); };
 playApi.setOnRemoved(forgetAccount);
 const teacherOs = createTeacherOs({
   accounts, guard, log: () => progressHandler.log, bank, data: teacherData, publicDir: join(ROOT, 'public'), onRemoved: forgetAccount, learning: (id) => learning.history(id),
@@ -449,7 +449,9 @@ const roadHandler = createRoadHandler({ dataDir: DATA_DIR, guard });
 const horenHandler = createHorenHandler({ dataDir: DATA_DIR, guard });
 // Hörverstehen 002 (Prüfung A2 · Hören + Lesen): mismo motor, su propio prefijo /api/horen-002/, fichero y carpeta de audio.
 const horen002Handler = createHorenHandler({ dataDir: DATA_DIR, guard, content: HOREN_CONTENTS['002'] });
-// Leseverstehen 001 y 002: el resultado se guarda una vez por intento y entra en el progreso como actividad completada.
+// Hörverstehen 003 (Prüfung A2 · Reisen, Wohnen und Gesundheit): igual que 002, con /api/horen-003/, horen-003.json y audio-003.
+const horen003Handler = createHorenHandler({ dataDir: DATA_DIR, guard, content: HOREN_CONTENTS['003'] });
+// Leseverstehen 001, 002 y 003: el resultado se guarda una vez por intento y entra en el progreso como actividad completada.
 const lesenDeps = {
   dataDir: DATA_DIR, guard,
   accountOf: (req: IncomingMessage) => { const w = identify(accounts, req); return w.kind === 'account' ? w.account.id : null; },
@@ -457,6 +459,7 @@ const lesenDeps = {
 };
 const lesenHandler = createLesenHandler(lesenDeps);
 const lesen002Handler = createLesenHandler({ ...lesenDeps, content: LESEN_CONTENTS['002'] });
+const lesen003Handler = createLesenHandler({ ...lesenDeps, content: LESEN_CONTENTS['003'] });
 const boxingHandler = createBoxingHandler({
   dataDir: DATA_DIR, guard, identify: (req) => identify(accounts, req),
   progress: {
@@ -621,8 +624,10 @@ function serve(req: IncomingMessage, res: ServerResponse) {
   if (roadHandler(req, res)) return;
   if (horenHandler(req, res)) return;
   if (horen002Handler(req, res)) return;
+  if (horen003Handler(req, res)) return;
   if (lesenHandler(req, res)) return;
   if (lesen002Handler(req, res)) return;
+  if (lesen003Handler(req, res)) return;
   if (learning(req, res)) return;
   if (boxingHandler(req, res)) return;
   const url = new URL(req.url ?? '/', 'http://x');
@@ -777,7 +782,7 @@ function sweepRooms(at = Date.now()) {
     delete store.data.rooms[code];
     removed++;
   }
-  removed += roadHandler.sweep(at) + horenHandler.sweep(at) + horen002Handler.sweep(at) + lesenHandler.sweep(at) + lesen002Handler.sweep(at) + boxingHandler.sweep(at);
+  removed += roadHandler.sweep(at) + horenHandler.sweep(at) + horen002Handler.sweep(at) + horen003Handler.sweep(at) + lesenHandler.sweep(at) + lesen002Handler.sweep(at) + lesen003Handler.sweep(at) + boxingHandler.sweep(at);
   guard.sweep();
   if (removed) { store.saveSoon(); console.log(`[ttl] ${removed} sala(s) caducada(s) eliminada(s)`); }
 }

@@ -1,4 +1,4 @@
-// Leseverstehen 001 — /examenes/lesen-001 · Leseverstehen 002 — /examenes/lesen-002 (misma vista, otra configuración)
+// Leseverstehen 001 — /examenes/lesen-001 · 002 — /examenes/lesen-002 · 003 — /examenes/lesen-003 (misma vista, otra configuración)
 //  · Práctica (solo): el alumno lee y responde a su ritmo; las respuestas se guardan en el dispositivo. Corrección en el SERVIDOR al terminar
 //    (el bundle no contiene la clave). Con cuenta, el resultado se guarda una vez por intento (refrescar no duplica).
 //  · Clase: el profesor crea la sala, empieza y termina; los alumnos responden en su dispositivo. Mismo patrón que Hörverstehen 001.
@@ -12,11 +12,13 @@ import '../lesen.css';
 type Mode = { kind: 'choose' } | { kind: 'practice' } | { kind: 'room'; code: string; token: string; role: 'teacher' | 'player' };
 // Un examen = una configuración. 001 conserva rutas, claves de almacenamiento y textos de siempre.
 export interface LesenCfg { n: string; base: string; api: string; session: string; practice: string; eyebrow: string; subtitle: string; total: number; teile: [string, number, number][] }
-export const LESEN_CFG: Record<'001' | '002', LesenCfg> = {
+export const LESEN_CFG: Record<'001' | '002' | '003', LesenCfg> = {
   '001': { n: '001', base: '/examenes/lesen-001', api: '/api/lesen/', session: 'dt:lesen:session', practice: 'dt:lesen:practice:v1', eyebrow: 'A1–A2 · Leseverstehen · 45 Minuten · 25 Aufgaben', subtitle: 'Alltag und Kommunikation', total: 25,
     teile: [['Ein neuer Alltag', 8, 5], ['Das Jugendzentrum Linden', 8, 5], ['Welche Anzeige passt?', 10, 6], ['Eine E-Mail von der Schule', 10, 5], ['Regeln im Lernhaus', 9, 4]] },
   '002': { n: '002', base: '/examenes/lesen-002', api: '/api/lesen-002/', session: 'dt:lesen-002:session', practice: 'dt:lesen-002:practice:v1', eyebrow: 'Prüfung A2 · Teil 2 · Leseverstehen · 45 Minuten · 25 Aufgaben', subtitle: 'Einkaufen, Geld und Arbeit', total: 25,
     teile: [['Mein erster Ferienjob', 8, 5], ['Elektromarkt Blitz', 8, 5], ['Welche Anzeige passt?', 10, 6], ['Eine E-Mail zum Praktikum', 10, 5], ['Häufige Fragen im Online-Shop', 9, 4]] },
+  '003': { n: '003', base: '/examenes/lesen-003', api: '/api/lesen-003/', session: 'dt:lesen-003:session', practice: 'dt:lesen-003:practice:v1', eyebrow: 'Prüfung A2 · Teil 2 · Leseverstehen · 45 Minuten · 25 Aufgaben', subtitle: 'Reisen, Wohnen und Gesundheit', total: 25,
+    teile: [['Ein Schüleraustausch', 8, 5], ['Radverleih Seewind', 8, 5], ['Welche Anzeige passt?', 10, 6], ['Eine E-Mail vom Vermieter', 10, 5], ['Informationen der Arztpraxis', 9, 4]] },
 };
 const Cfg = createContext<LesenCfg>(LESEN_CFG['001']);
 

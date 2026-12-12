@@ -77,6 +77,8 @@ export function App() {
   else if (/^\/examenes\/lesen-001\/?$/.test(path)) screen = <Lesen />;
   else if (/^\/examenes\/horen-002\/?$/.test(path)) screen = <Horen exam="002" />;
   else if (/^\/examenes\/lesen-002\/?$/.test(path)) screen = <Lesen exam="002" />;
+  else if (/^\/examenes\/horen-003\/?$/.test(path)) screen = <Horen exam="003" />;
+  else if (/^\/examenes\/lesen-003\/?$/.test(path)) screen = <Lesen exam="003" />;
   else if (/^\/libre\/?$/.test(path)) screen = <Libre />;
   else if (/^\/cuenta\/?$/.test(path)) screen = <Account />;
   else if (/^\/registro\/?$/.test(path)) screen = <RegisterPage />;

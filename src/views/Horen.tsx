@@ -1,4 +1,4 @@
-// Hörverstehen 001 — /examenes/horen-001 · Hörverstehen 002 — /examenes/horen-002 (mismo componente, otra configuración)
+// Hörverstehen 001 — /examenes/horen-001 · 002 — /examenes/horen-002 · 003 — /examenes/horen-003 (mismo componente, otra configuración)
 //  · Práctica (solo): el alumno controla la reproducción (2 escuchas por pista); corrección en el servidor al terminar.
 //  · Clase: el profesor crea la sala y controla inicio/pausa/avance; los alumnos responden en sus dispositivos y oyen
 //    el audio sincronizado con el reloj del servidor. Sin soluciones ni transcripciones hasta el final.
@@ -10,12 +10,15 @@ import '../horen.css';
 type Mode = { kind: 'choose' } | { kind: 'practice' } | { kind: 'room'; code: string; token: string; role: 'teacher' | 'player' };
 /** Lo que cambia entre exámenes: ruta, API, claves de localStorage (una por examen: un intento de 001 no se carga en 002) y textos. */
 export interface HorenCfg { n: string; base: string; api: string; session: string; practice: string; eyebrow: string; teile: string[]; minutes: number; next?: { href: string; label: string } }
-export const HOREN_CFG: Record<'001' | '002', HorenCfg> = {
+export const HOREN_CFG: Record<'001' | '002' | '003', HorenCfg> = {
   '001': { n: '001', base: '/examenes/horen-001', api: '/api/horen/', session: 'dt:horen:session', practice: 'dt:horen:practice:v1', eyebrow: 'DSD I · adaptado A1–A2 · Hörverstehen', minutes: 60,
     teile: ['Alltagssituationen', 'Ein Wochenende', 'Ein Schulausflug', 'Freizeit und Schule', 'Ein Tag voller Überraschungen'] },
   '002': { n: '002', base: '/examenes/horen-002', api: '/api/horen-002/', session: 'dt:horen-002:session', practice: 'dt:horen-002:practice:v1', eyebrow: 'Prüfung A2 · Teil 1 · Hörverstehen', minutes: 60,
     teile: ['Einkaufen und Arbeit', 'Das Schülerpraktikum', 'Die Schülerfirma auf dem Weihnachtsmarkt', 'Nebenjobs', 'Mein erster Flohmarkt'],
     next: { href: '/examenes/lesen-002', label: 'Weiter zu Teil 2 · Leseverstehen →' } },
+  '003': { n: '003', base: '/examenes/horen-003', api: '/api/horen-003/', session: 'dt:horen-003:session', practice: 'dt:horen-003:practice:v1', eyebrow: 'Prüfung A2 · Teil 1 · Hörverstehen', minutes: 60,
+    teile: ['Unterwegs und zu Hause', 'Die neue Wohnung', 'Die Klassenfahrt nach Hamburg', 'Fit und gesund', 'Eine Reise mit Hindernissen'],
+    next: { href: '/examenes/lesen-003', label: 'Weiter zu Teil 2 · Leseverstehen →' } },
 };
 const Cfg = createContext<HorenCfg>(HOREN_CFG['001']);
 /** Nombre del Teil con sus mayúsculas (los títulos del documento vienen en MAYÚSCULAS). */

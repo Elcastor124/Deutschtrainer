@@ -15,12 +15,14 @@ import { roomsToExpire } from './room-ttl.ts';
 import { scoreOf, type LesenAction, type LesenExam, type LesenResult, type LesenReviewItem, type LesenSecret, type LesenView } from '../shared/lesen.ts';
 import { LESEN_EXAM, LESEN_SECRET } from './lesen/content-001.ts';
 import { LESEN_EXAM as LESEN_EXAM_002, LESEN_SECRET as LESEN_SECRET_002 } from './lesen/content-002.ts';
+import { LESEN_EXAM as LESEN_EXAM_003, LESEN_SECRET as LESEN_SECRET_003 } from './lesen/content-003.ts';
 
 /** Lo que cambia de un Leseverstehen a otro. */
 export interface LesenContent { exam: LesenExam; secret: LesenSecret; prefix: string; file: string }
-export const LESEN_CONTENTS: Record<'001' | '002', LesenContent> = {
+export const LESEN_CONTENTS: Record<'001' | '002' | '003', LesenContent> = {
   '001': { exam: LESEN_EXAM, secret: LESEN_SECRET, prefix: '/api/lesen/', file: 'lesen.json' },
   '002': { exam: LESEN_EXAM_002, secret: LESEN_SECRET_002, prefix: '/api/lesen-002/', file: 'lesen-002.json' },
+  '003': { exam: LESEN_EXAM_003, secret: LESEN_SECRET_003, prefix: '/api/lesen-003/', file: 'lesen-003.json' },
 };
 
 interface Player { id: string; name: string; token: string; lastSeen: number; answers: Record<string, string>; account?: string; recorded?: boolean }
