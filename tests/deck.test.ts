@@ -73,6 +73,28 @@ describe('salas de Deutsch Deck', () => {
     const before = r.endsAt!; store.extend(r, r.key, 3);
     expect(r.endsAt).toBe(before + 3 * 60_000);
   });
+  it('crear sala pasa por el control de salas del servidor (clave de profe si hace falta) y libera huecos', async () => {
+    const calls: unknown[] = []; let allow = false;
+    const guard = { roomLookupBlocked: () => false, roomMiss: () => {}, teacherFromRequest: () => null,
+      admitCreate: (...a: unknown[]) => { calls.push(a); return allow ? { ok: true as const, owner: 'prof-1' } : { ok: false as const, status: 401, error: 'Para crear salas hace falta la clave de profesor.' }; } };
+    const handler = createDeckHandler({ guard, ip: () => '10.0.0.2' });
+    const srv = createServer((req, res) => { if (!handler(req, res)) { res.statusCode = 404; res.end(); } }); servers.push(srv);
+    await new Promise<void>((ok) => srv.listen(0, ok));
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/deck/room`;
+    const no = await fetch(url, { method: 'POST', headers: { 'x-teacher-key': 'dtk_x' }, body: '{}' });
+    expect(no.status).toBe(401);
+    expect(calls[0]).toEqual(['deck', '10.0.0.2', 0, 'dtk_x', null]);
+    allow = true;
+    const ok = await (await fetch(url, { method: 'POST', body: '{}' })).json();
+    expect(handler.store.get(ok.room.code)?.owner).toBe('prof-1');
+    // Huecos: una sala sin nadie se va a la hora; una terminada, a las 2 h.
+    let t = 1_800_000_000_000; const st = new DeckRooms({ now: () => t });
+    const empty = st.create([], 10), used = st.create([], 10); st.join(used, 'Ivo'); st.start(used, used.key);
+    t += DECK_LIMITS.emptyTtlMs + 1; st.sweep();
+    expect([st.get(empty.code), st.get(used.code)?.code]).toEqual([null, used.code]);
+    t += 10 * 60_000 + DECK_LIMITS.endedTtlMs; st.sweep();
+    expect(st.get(used.code)).toBeNull();
+  });
   it('se guarda en disco y caduca a las 12 horas', () => {
     const dir = mkdtempSync(join(tmpdir(), 'deck-')); dirs.push(dir);
     let t = 1_800_000_000_000;
@@ -94,8 +116,8 @@ describe('salas de Deutsch Deck', () => {
     const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/deck/room`;
     for (let i = 0; i < 20; i++) expect((await fetch(`${base}/ZZZZ`)).status).toBe(404);
     expect(misses).toHaveLength(1);
-    await fetch(`${base}/YYYY`); await fetch(`${base}/XXXX/report`, { method: 'POST', body: '{}' });
-    expect(misses).toHaveLength(2); // el informe con token no cuenta como intento
+    await fetch(`${base}/YYYY`); await fetch(`${base}/XXXX/report`, { method: 'POST', body: '{}' }); await fetch(`${base}/XXXX/report`, { method: 'POST', body: '{}' });
+    expect(misses).toHaveLength(3); // cada código distinto cuenta una vez, también por las acciones con secreto
     // Con la IP frenada, los alumnos ya dentro siguen informando y el profe sigue mandando.
     const made = await (await fetch(base, { method: 'POST', body: JSON.stringify({ minutes: 5 }) })).json();
     const me = (await (await fetch(`${base}/${made.room.code}/join`, { method: 'POST', body: JSON.stringify({ name: 'Ola' }) })).json()).me;
@@ -117,7 +139,12 @@ describe('salas de Deutsch Deck', () => {
     const joined = await post(`/room/${code}/join`, { name: 'Mia' });
     expect(joined.json.me.name).toBe('Mia');
     expect(JSON.stringify(joined.json.room)).not.toContain(joined.json.me.token);
-    expect((await post(`/room/${code}/start`, { key: 'x' })).status).toBe(403);
+    // Con un secreto malo, la sala responde igual que si no existiera: no sirve para adivinar códigos.
+    const bad = await post(`/room/${code}/start`, { key: 'x' }), none = await post('/room/ZZZZ/start', { key: 'x' });
+    expect([bad.status, none.status]).toEqual([404, 404]);
+    expect(bad.json.error).toBe(none.json.error);
+    const badTok = await post(`/room/${code}/report`, { token: 'nadie', score: 1, stage: 1, run: 1 }), noneTok = await post('/room/ZZZZ/report', { token: 'nadie', score: 1, stage: 1, run: 1 });
+    expect([badTok.status, badTok.json.error]).toEqual([noneTok.status, noneTok.json.error]);
     expect((await post(`/room/${code}/start`, { key })).json.room.status).toBe('live');
     const rep = await post(`/room/${code}/report`, { token: joined.json.me.token, score: 321, stage: 2, run: 1, correct: 3, answered: 4 });
     expect(rep.json.room.players[0]).toMatchObject({ name: 'Mia', best: 321 });

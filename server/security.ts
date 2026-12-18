@@ -5,7 +5,7 @@ import { SlidingLimiter, clientIp, envInt } from './limits.ts';
 import { TeacherDirectory, parseMode, type TeacherAuthMode } from './teacher-auth.ts';
 import { TEACHER_COOKIE, readCookie } from './cookies.ts';
 
-export type RoomKind = 'class' | 'practice' | 'road' | 'boxing';
+export type RoomKind = 'class' | 'practice' | 'road' | 'boxing' | 'deck';
 /** Partidas del modo libre: las crea un alumno (o invitado) con endpoints de jugador; NUNCA dan permisos de profesor. */
 export type FreeKind = 'solo' | 'private';
 export type Admission = { ok: true; owner?: string } | { ok: false; status: 401 | 429 | 503; error: string };
@@ -58,11 +58,11 @@ export function createGuard({ dataDir, env = process.env, now = Date.now }: { da
   if (mode === 'required' && teachers.activeCount === 0) console.error('[auth] TEACHER_AUTH=required y no hay profesores registrados: la creación de salas de profesor queda BLOQUEADA hasta registrar uno (npm run teacher -- add <nombre>).');
   const caps: Record<RoomKind, number> = {
     class: envInt('MAX_CLASS_ROOMS', 300, env), practice: envInt('MAX_PRACTICE_ROOMS', 3000, env),
-    road: envInt('MAX_ROAD_ROOMS', 300, env), boxing: envInt('MAX_BOXING_ROOMS', 300, env),
+    road: envInt('MAX_ROAD_ROOMS', 300, env), boxing: envInt('MAX_BOXING_ROOMS', 300, env), deck: envInt('MAX_DECK_ROOMS', 300, env),
   };
   const perHour = envInt('ROOM_CREATE_PER_HOUR', 30, env);
   const create: Record<RoomKind, SlidingLimiter> = {
-    class: new SlidingLimiter(perHour, HOUR, now), road: new SlidingLimiter(perHour, HOUR, now), boxing: new SlidingLimiter(perHour, HOUR, now),
+    class: new SlidingLimiter(perHour, HOUR, now), road: new SlidingLimiter(perHour, HOUR, now), boxing: new SlidingLimiter(perHour, HOUR, now), deck: new SlidingLimiter(perHour, HOUR, now),
     // La práctica la abre cada alumno (y un colegio comparte IP): umbral alto, solo frena el abuso masivo.
     practice: new SlidingLimiter(envInt('PRACTICE_OPEN_PER_HOUR', 300, env), HOUR, now),
   };

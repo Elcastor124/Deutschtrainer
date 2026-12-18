@@ -3,17 +3,20 @@
 // salida y cada alumno informa de su partida. Gana la mejor partida (puntos de la run) de cada alumno.
 //  - Todos juegan con la misma semilla: las mismas cartas y las mismas preguntas en el mismo orden.
 //  - La sala dura lo que diga el profesor (5–45 min). Al acabar el tiempo se cierra sola y queda el podio.
-//  - Antiabuso: límite de salas por IP y global, de altas por IP, tamaño de petición, nombres limpios, valores acotados.
+//  - Crear sala pasa por el mismo control que las salas de los otros juegos (guard.admitCreate: clave o sesión de profe
+//    si TEACHER_AUTH=required, límite por IP y tope global). Las salas vacías o terminadas liberan su hueco pronto.
+//  - Antiabuso: altas por IP, tamaño de petición, nombres limpios, valores acotados. Las acciones con secreto (informe,
+//    botones del profe) responden igual si la sala no existe que si el secreto no vale: no sirven para adivinar códigos.
 //    Las puntuaciones las calcula el navegador: es un juego de clase, no un examen (ver docs/DEUTSCH_DECK.md).
 // Se guarda en DATA_DIR/deck.json para sobrevivir a un reinicio en mitad de la clase.
-import { randomBytes, randomInt } from 'node:crypto';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { SlidingLimiter } from './limits.ts';
 
 export const DECK_GROUPS = ['wortschatz', 'praesens', 'perfekt', 'akkusativ', 'dativ', 'possessiv', 'modal', 'imperativ', 'komparativ', 'nebensatz', 'alltag'] as const;
-export const DECK_LIMITS = { players: 60, minMinutes: 3, maxMinutes: 45, roomTtlMs: 12 * 3_600_000, maxRooms: 300, createPerHour: 10, joinPer10Min: 80, name: 16 } as const;
+export const DECK_LIMITS = { players: 60, minMinutes: 3, maxMinutes: 45, roomTtlMs: 12 * 3_600_000, emptyTtlMs: 3_600_000, endedTtlMs: 2 * 3_600_000, maxRooms: 300, createPerHour: 10, joinPer10Min: 80, name: 16 } as const;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export interface DeckPlayer {
@@ -23,7 +26,7 @@ export interface DeckPlayer {
   tq?: Record<string, [number, number]>;
 }
 export interface DeckRoom {
-  code: string; key: string; seed: string; topics: string[]; minutes: number; createdAt: number;
+  code: string; key: string; seed: string; topics: string[]; minutes: number; createdAt: number; owner?: string;
   status: 'lobby' | 'live' | 'ended'; startedAt?: number; endsAt?: number; players: DeckPlayer[];
 }
 export interface DeckPublic {
@@ -35,6 +38,11 @@ export interface DeckPublic {
 
 class DeckError extends Error { status: number; constructor(status: number, msg: string) { super(msg); this.status = status; } }
 const fail = (status: number, msg: string): never => { throw new DeckError(status, msg); };
+/** Comparación en tiempo constante de secretos (token del alumno, clave del profe). */
+export function sameSecret(a: unknown, b: string): boolean {
+  if (typeof a !== 'string' || a.length !== b.length) return false;
+  return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
 const int = (v: unknown, lo: number, hi: number, name: string): number => {
   if (typeof v !== 'number' || !Number.isFinite(v)) fail(400, `Valor no válido: ${name}.`);
   return Math.max(lo, Math.min(hi, Math.round(v as number)));
@@ -81,14 +89,21 @@ export class DeckRooms {
       renameSync(tmp, this.file);
     } catch (e) { console.error('[deck] no se pudo guardar deck.json:', (e as Error).message); }
   }
+  /** Fuera: salas de más de 12 h, salas sin nadie tras 1 h y salas terminadas hace más de 2 h. */
   sweep() {
     const t = this.now();
-    for (const [code, r] of this.rooms) if (t - r.createdAt > DECK_LIMITS.roomTtlMs) this.rooms.delete(code);
+    for (const [code, r] of this.rooms) {
+      this.#tick(r);
+      const old = t - r.createdAt > DECK_LIMITS.roomTtlMs;
+      const empty = !r.players.length && t - r.createdAt > DECK_LIMITS.emptyTtlMs;
+      const done = r.status === 'ended' && t - (r.endsAt ?? r.createdAt) > DECK_LIMITS.endedTtlMs;
+      if (old || empty || done) this.rooms.delete(code);
+    }
   }
   /** Cierra la sala si ya pasó la hora. */
   #tick(r: DeckRoom) { if (r.status === 'live' && r.endsAt && this.now() >= r.endsAt) { r.status = 'ended'; this.save(); } }
 
-  create(topics: unknown, minutes: unknown): DeckRoom {
+  create(topics: unknown, minutes: unknown, owner?: string): DeckRoom {
     this.sweep();
     if (this.rooms.size >= DECK_LIMITS.maxRooms) fail(503, 'Hay demasiadas salas abiertas ahora mismo. Prueba en unos minutos.');
     let code = '';
@@ -96,7 +111,7 @@ export class DeckRooms {
     const r: DeckRoom = {
       code, key: randomBytes(18).toString('base64url'), seed: randomBytes(6).toString('hex'), topics: cleanTopics(topics),
       minutes: typeof minutes === 'number' ? int(minutes, DECK_LIMITS.minMinutes, DECK_LIMITS.maxMinutes, 'minutos') : 15,
-      createdAt: this.now(), status: 'lobby', players: [],
+      createdAt: this.now(), status: 'lobby', players: [], ...(owner ? { owner } : {}),
     };
     this.rooms.set(code, r); this.save();
     return r;
@@ -107,7 +122,7 @@ export class DeckRooms {
     if (r) this.#tick(r);
     return r;
   }
-  #owner(r: DeckRoom, key: unknown) { if (typeof key !== 'string' || key !== r.key) fail(403, 'Solo quien creó la sala puede hacer esto.'); }
+  #owner(r: DeckRoom, key: unknown) { if (!sameSecret(key, r.key)) fail(403, 'Solo quien creó la sala puede hacer esto.'); }
   start(r: DeckRoom, key: unknown, topics?: unknown, minutes?: unknown) {
     this.#owner(r, key);
     if (r.status === 'live') return r;
@@ -145,7 +160,7 @@ export class DeckRooms {
     return p;
   }
   player(r: DeckRoom, token: unknown): DeckPlayer {
-    const p = typeof token === 'string' ? r.players.find((x) => x.token === token) : undefined;
+    const p = r.players.find((x) => sameSecret(token, x.token));
     return p ?? fail(401, 'No estás en esta sala. Vuelve a entrar con el código.');
   }
   /** Informe de la partida de un alumno. `run` cuenta las partidas: una nueva empieza su marcador de cero. */
@@ -190,7 +205,13 @@ async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> 
 }
 
 /** Rutas: POST /api/deck/room · GET /api/deck/room/CODE · POST /api/deck/room/CODE/{join|report|start|end|extend}. */
-export function createDeckHandler(opts: { dataDir?: string; now?: () => number; ip?: (req: IncomingMessage) => string; guard?: { roomLookupBlocked(ip: string): boolean; roomMiss(ip: string): void } } = {}) {
+export interface DeckGuard {
+  roomLookupBlocked(ip: string): boolean;
+  roomMiss(ip: string): void;
+  admitCreate?(kind: 'deck', ip: string, count: number, teacherKey?: unknown, verifiedTeacher?: string | null): { ok: true; owner?: string } | { ok: false; status: number; error: string };
+  teacherFromRequest?(req: Pick<IncomingMessage, 'headers'>): string | null;
+}
+export function createDeckHandler(opts: { dataDir?: string; now?: () => number; ip?: (req: IncomingMessage) => string; guard?: DeckGuard } = {}) {
   const store = new DeckRooms({ dataDir: opts.dataDir, now: opts.now });
   const now = opts.now ?? Date.now;
   const createLimit = new SlidingLimiter(DECK_LIMITS.createPerHour, 3_600_000, now);
@@ -205,9 +226,16 @@ export function createDeckHandler(opts: { dataDir?: string; now?: () => number; 
     const ip = ipOf(req);
     if (path === '/api/deck/room') {
       if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
+      store.sweep();
+      let owner: string | undefined;
+      if (opts.guard?.admitCreate) {
+        const adm = opts.guard.admitCreate('deck', ip, store.rooms.size, req.headers['x-teacher-key'], opts.guard.teacherFromRequest?.(req) ?? null);
+        if (!adm.ok) return send(res, adm.status, { error: adm.error });
+        owner = adm.owner;
+      }
       if (!createLimit.take(ip)) return send(res, 429, { error: 'Has creado muchas salas seguidas. Espera un poco.' });
       const b = await readBody(req);
-      const r = store.create(b.topics, b.minutes);
+      const r = store.create(b.topics, b.minutes, owner);
       return send(res, 200, { key: r.key, room: store.view(r) });
     }
     const m = /^\/api\/deck\/room\/([A-Za-z2-9]{4})(?:\/(join|report|start|end|extend))?$/.exec(path);
@@ -217,19 +245,23 @@ export function createDeckHandler(opts: { dataDir?: string; now?: () => number; 
     // comparte la IP del wifi, y los informes y los botones del profe ya llevan su token o su clave.
     const open = !action || action === 'join';
     if (open && opts.guard?.roomLookupBlocked(ip)) return send(res, 429, { error: 'Demasiados códigos equivocados desde esta conexión. Espera unos minutos.' });
-    const r = store.get(m[1]);
+    if (!open && req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
+    const b = open && !action ? {} : await readBody(req);
+    const r0 = store.get(m[1]);
+    // Acciones con secreto: «la sala no existe» y «el secreto no vale» son la MISMA respuesta (no revelan qué códigos existen).
+    const secretOk = !!r0 && (open || (action === 'report' ? r0.players.some((p) => sameSecret(b.token, p.token)) : sameSecret(b.key, r0.key)));
+    const r = secretOk ? r0 : null;
     if (!r) {
       // Un mismo código equivocado cuenta una vez por conexión (una pestaña que consulta una sala caducada no bloquea a nadie).
       const k = `${ip}|${m[1].toUpperCase()}`, t = now();
-      if (open && !((misses.get(k) ?? 0) > t - 600_000)) { misses.set(k, t); opts.guard?.roomMiss(ip); if (misses.size > 5000) misses.clear(); }
-      return send(res, 404, { error: 'No hay ninguna sala con ese código.', gone: true });
+      if (!((misses.get(k) ?? 0) > t - 600_000)) { misses.set(k, t); opts.guard?.roomMiss(ip); if (misses.size > 5000) misses.clear(); }
+      return send(res, 404, { error: open ? 'No hay ninguna sala con ese código.' : 'No hay ninguna sala con ese código o tu acceso a ella ya no vale.', gone: true });
     }
     if (!action) {
       if (req.method !== 'GET') return send(res, 405, { error: 'Método no permitido.' });
       return send(res, 200, { room: store.view(r) });
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
-    const b = await readBody(req);
     if (action === 'join') {
       if (!joinLimit.take(ip)) return send(res, 429, { error: 'Demasiadas entradas desde esta conexión. Espera un poco.' });
       const p = store.join(r, b.name);
