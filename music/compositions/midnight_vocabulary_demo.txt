@@ -1,0 +1,138 @@
+# Mitternachtsvokabeln · boceto de 16 compases para escuchar antes de desarrollar la pieza entera.
+#
+# Idea: «Frage und Antwort». El solista hace una pregunta que sube y se queda colgada en la novena (Mi), y el pluck
+# le contesta bajando. El Mi es la nota que no se mueve: es la 9.ª de Dm9, la 13.ª de G13 y la #11 de Bbmaj7.
+# La segunda vez el acorde raro es Ebmaj9 (el bII, color frigio) en vez de Bbmaj7: ahí está el toque psicodélico.
+# La sección B respira: calla el solista, entra el arpegio en tresillo de semicorcheas falso (3+3+3+3+2+2) y el bajo
+# baja cromático La–Lab–Sol hasta volver a casa.
+
+TITLE: Mitternachtsvokabeln (boceto)
+COMPOSER: Deutschtrainer
+BPM: 92
+KEY: D minor
+TIME_SIGNATURE: 4/4
+SWING: 56%
+HUMANIZE: subtle
+
+[SECTIONS]
+A | 001-008
+B | 009-016
+
+[HARMONY]
+001 | Dm9
+002 | G13
+003 | Bbmaj7#11
+004 | A7#9
+005 | Dm9
+006 | G13
+007 | Ebmaj9
+008 | A7alt
+009 | Fmaj9
+010 | E7#9
+011 | Am9
+012 | Ab13
+013 | Gm9
+014 | C13
+015 | Fmaj7:2 Bbmaj7:2
+016 | Em7b5:2 A7alt:2
+
+# Teclado eléctrico: acordes sin fundamental (la pone el bajo), con la voz de arriba casi quieta.
+# El último golpe de los compases 2, 6 y 12 es el acorde siguiente, adelantado una corchea y ligado.
+[KEYS]
+001 | F3+A3+C4+E4:1.5@72 R:1.25 F3+A3+C4+E4:0.75@56 R:0.5
+002 | R:0.5 F3+A3+B3+E4:1@66 R:1 F3+A3+B3+E4:1@62 F3+A3+D4+E4:0.5@58~
+003 | F3+A3+D4+E4:1.5@70 R:1.25 F3+A3+D4+E4:0.75@54 R:0.5
+004 | G3+C#4+E4:1@70 R:0.5 G3+C#4+E4+C5:1@64 R:0.5 G3+C#4+F4:1@60
+005 | F3+A3+C4+E4:1@72 R:0.5 F3+A3+C4+E4:0.5@52 R:0.75 A3+C4+E4+G4:0.75@60 R:0.5
+006 | R:0.5 F3+A3+B3+E4:1@66 R:1 F3+A3+B3+E4:1@60 G3+Bb3+D4+F4:0.5@58~
+007 | G3+Bb3+D4+F4:2@68 R:0.75 G3+Bb3+D4+F4:0.75@52 R:0.5
+008 | G3+Bb3+C#4+F4:1@70 R:0.5 G3+Bb3+C#4+F4:1@62 R:0.5 G3+C#4+F4+C5:1@56
+009 | A3+C4+E4+G4:1.5@70 R:0.5 A3+C4+E4+G4:0.5@54 R:0.75 A3+C4+E4+G4:0.75@58
+010 | R:0.5 G#3+B3+D4+G4:1.5@68 R:0.5 G#3+B3+D4+G4:1@60 R:0.5
+011 | G3+B3+C4+E4:1.5@70 R:1.25 G3+B3+C4+E4:0.75@54 R:0.5
+012 | R:0.5 Gb3+Bb3+C4+F4:1@66 R:1 Gb3+Bb3+C4+F4:1@60 F3+A3+Bb3+D4:0.5@56~
+013 | F3+A3+Bb3+D4:1.5@70 R:0.5 F3+A3+Bb3+D4:0.5@52 R:0.75 F3+A3+Bb3+D4:0.75@58
+014 | R:0.5 E3+A3+Bb3+D4:1.5@68 R:0.5 E3+A3+Bb3+D4:1@60 R:0.5
+015 | E3+G3+A3+C4:1.5@70 R:0.5 D3+F3+A3+C4:1.5@68 R:0.5
+016 | G3+Bb3+D4:1.5@66 R:0.5 G3+Bb3+C#4+F4:1@70 R:1
+
+# Bajo: fundamental con el bombo en el 1, segunda nota con el bombo en el «y» del 2, y la última corchea es una nota
+# de aproximación cromática a la fundamental siguiente.
+[BASS]
+001 | D2:1.5@94 A2:0.5@72 R:0.5 C3:0.5@78 D3:0.5@70 F#2:0.5@66
+002 | G2:1.5@92 D3:0.5@70 R:0.5 F3:0.5@74 E3:0.5@68 B2:0.5@64
+003 | Bb2:2@90 F3:0.5@66 D3:0.5@70 R:0.5 Bb2:0.5@64
+004 | A2:1@92 R:0.5 A2:0.5@62 G2:0.5@74 E2:0.5@70 C3:0.5@68 C#3:0.5@72
+005 | D2:1.5@94 D3:0.25@58 R:0.25 A2:0.5@72 C3:0.5@76 R:0.5 F#2:0.5@66
+006 | G2:1.5@92 D3:0.5@70 R:0.5 F3:0.5@74 E3:0.5@66 E2:0.5@64
+007 | Eb2:2@90 Bb2:0.5@68 G2:0.5@70 R:0.5 Bb2:0.5@62
+008 | A2:1@92 R:0.5 G2:0.5@70 Bb2:0.5@66 A2:0.5@64 R:0.5 E2:0.5@70
+009 | F2:1.5@92 C3:0.5@70 R:0.5 A2:0.5@72 G2:0.5@66 F2:0.5@62
+010 | E2:1@94 R:0.5 E2:0.5@64 D3:0.5@74 R:0.5 B2:0.5@70 G#2:0.5@72
+011 | A2:1.5@92 E3:0.5@70 R:0.5 C3:0.5@72 B2:0.5@66 A2:0.5@64
+012 | Ab2:2@90 Eb3:0.5@68 Gb2:0.5@72 R:0.5 Ab2:0.5@64
+013 | G2:1.5@92 D3:0.5@70 R:0.5 Bb2:0.5@72 A2:0.5@66 B2:0.5@66
+014 | C3:1.5@90 G2:0.5@70 R:0.5 Bb2:0.5@74 A2:0.5@68 E2:0.5@66
+015 | F2:1.5@92 C3:0.5@66 Bb2:1@88 D3:0.5@68 F2:0.5@64
+016 | E2:1.5@90 Bb2:0.5@66 A2:1@90 G2:0.5@70 C#3:0.5@74
+
+# Solista: el motivo (Re–Mi–Sol, y se queda en Mi). En el compás 4 la nota azul Do sube deslizándose a Do#.
+# Calla del 9 al 12 y vuelve con una línea que deja el Do# sin resolver: lo resuelve el Re del compás 1.
+[LEAD]
+001 | R:0.5 D5:0.5@78 E5:0.25@74 G5:0.75@84 E5:1@80 C5:0.5@70 A4:0.5@66
+002 | R:1 B4:1.5@72 A4:0.5@64 R:1
+003 | R:0.5 D5:0.5@76 E5:0.25@72 A5:0.75@84 E5:1@78 D5:0.5@68 C5:0.5@64
+004 | R:1 C5:0.75@74 /C#5:0.75@80 A4:0.5@66 R:1
+005 | R:0.5 D5:0.5@78 E5:0.25@74 G5:0.75@84 A5:0.5@80 G5:0.5@72 E5:1@76
+006 | R:0.5 F5:0.5@72 E5:1@78 B4:1@70 R:1
+007 | R:0.5 D5:0.5@76 F5:0.25@72 G5:0.75@82 Bb5:1@84 G5:0.5@70 F5:0.5@66
+008 | R:0.5 F5:0.75@80 Eb5:0.25@70 C#5:1@78 Bb4:0.5@68 A4:1@72
+013 | R:1 D5:0.5@72 F5:0.5@76 A5:1.5@84 G5:0.5@70
+014 | R:0.5 A5:0.5@78 G5:0.5@72 E5:1@80 D5:0.5@68 Bb4:1@70
+015 | C5:1@74 A4:0.5@66 C5:0.5@70 D5:1@78 F5:0.5@74 A5:0.5@82
+016 | G5:1.5@84 E5:0.5@72 F5:0.5@74 /C#5:1@78 R:0.5
+
+# La respuesta: tres notas que bajan (o suben) cuando el solista calla.
+[PLUCK]
+002 | R:3 B5:0.25@52 A5:0.25@46 E5:0.5@44
+004 | R:3 C#6:0.25@50 A5:0.25@46 E5:0.5@42
+006 | R:3 B5:0.25@52 D6:0.25@48 E6:0.5@46
+008 | R:3 Bb5:0.5@46 A5:0.5@42
+
+# Arpegio de la sección B: tres semicorcheas, tres, tres, tres, dos y dos. Del 11 al 12 baja entero medio tono.
+[ARP]
+009 | A4:0.75@54 E5:0.75@58 G5:0.75@52 C5:0.75@50 E5:0.5@54 G5:0.5@48
+010 | G#4:0.75@54 D5:0.75@58 G5:0.75@52 B4:0.75@50 D5:0.5@54 G5:0.5@48
+011 | G4:0.75@54 C5:0.75@56 E5:0.75@58 B5:0.75@52 E5:0.5@52 C5:0.5@48
+012 | Gb4:0.75@54 C5:0.75@56 F5:0.75@58 Bb5:0.75@52 F5:0.5@52 C5:0.5@48
+013 | F4:0.75@46 Bb4:0.75@48 D5:0.75@46 R:1.75
+014 | E4:0.75@46 Bb4:0.75@48 D5:0.75@46 R:1.75
+015 | E4:0.75@44 A4:0.75@46 C5:0.5@44 D4:0.75@44 A4:0.75@46 C5:0.5@42
+
+[PAD]
+001 | D3+C4+E4+A4:4@46
+002 | F3+B3+E4+A4:4@44
+003 | D3+A3+E4+A4:4@46
+004 | G3+C#4+E4+A4:4@44
+005-006 | =001-002
+007 | Eb3+Bb3+D4+G4:4@48
+008 | G3+C#4+F4:4@44
+009 | F3+C4+E4+A4:4@48
+010 | E3+G#3+D4+G4:4@46
+011 | G3+C4+E4+B4:4@48
+012 | Gb3+C4+F4+Bb4:4@46
+013 | F3+Bb3+D4+A4:4@46
+014 | E3+Bb3+D4+A4:4@46
+015 | E3+A3+C4+G4:2@46 D3+A3+C4+F4:2@46
+016 | D3+G3+Bb3+E4:2@44 G3+C#4+F4:2@44
+
+# Batería. En percusión «@» es el pulso (de 1 a 4.99) y «!» la velocidad. A: aro en 2 y 4. B: caja suave y shaker.
+[DRUMS]
+001 | KICK@1 KICK@2.5!86 RIM@2 RIM@4 HAT@1,2,3,4!50 HAT@1.5,2.5,3.5,4.5!32 HAT@2.75!22 GHOST@3.75!24
+002 | KICK@1 KICK@2.5!84 KICK@3.5!72 RIM@2 RIM@4 HAT@1,2,3,4!50 HAT@1.5,2.5,3.5!32 OHAT@4.5!42 HAT@1.75!20 GHOST@2.75!22
+003-007 | =001-002
+008 | KICK@1 KICK@2.5!84 KICK@3.5!72 RIM@2 RIM@4 HAT@1,2,3,4!50 HAT@1.5,2.5,3.5!32 WOOD@3.25!46 GHOST@4.5!30 GHOST@4.75!40
+009 | KICK@1 KICK@2.5!86 KICK@3.5!72 SNARE@2!76 SNARE@4!80 HAT@1,2,3,4!50 HAT@1.5,2.5,3.5,4.5!32 GHOST@2.75!22 SHAKER@1,1.5,2,2.5,3,3.5,4,4.5!30 SHAKER@1.25,1.75,2.25,2.75,3.25,3.75,4.25,4.75!18
+010 | KICK@1 KICK@1.75!62 KICK@2.5!86 SNARE@2!76 SNARE@4!80 HAT@1,2,3,4!50 HAT@1.5,2.5,3.5!32 OHAT@4.5!44 GHOST@3.75!24 GHOST@4.75!28 SHAKER@1,1.5,2,2.5,3,3.5,4,4.5!30 SHAKER@1.25,1.75,2.25,2.75,3.25,3.75,4.25,4.75!18
+011-015 | =009-010
+016 | KICK@1 KICK@2.5!84 SNARE@2!76 SNARE@4!84 HAT@1,2,3!50 HAT@1.5,2.5!32 GHOST@3.5!30 GHOST@3.75!38 GHOST@4.5!34 WOOD@4.75!50 SHAKER@1,1.5,2,2.5,3,3.5!30

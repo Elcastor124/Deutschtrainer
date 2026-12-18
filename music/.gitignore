@@ -1,0 +1,7 @@
+# El audio se regenera con «python -m music.compiler render …»: no se guarda en el repositorio.
+__pycache__/
+.pytest_cache/
+renders/*
+stems/*
+!renders/.gitkeep
+!stems/.gitkeep
