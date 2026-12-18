@@ -14,7 +14,7 @@ Una sala del profesor y una del modo libre **nunca se mezclan**: el código de u
 
 ## Qué puede hacer un alumno (flujo `/libre`)
 1. **Cuenta opcional** (alias + contraseña) o **invitado**. Sin cuenta todo funciona pero *no se guarda nada*.
-2. Elegir **juego**: BlackCard, Wort-Jenga, Boxeo. *Deutsch Deck está en el catálogo como «Próximamente»: no existe todavía en el repositorio.*
+2. Elegir **juego**: BlackCard, Wort-Jenga, Boxeo. *Deutsch Deck no entra en el modo libre: tiene su propia página, `/deck` (solo o sala de clase; ver docs/DEUTSCH_DECK.md).*
 3. Elegir **nivel**: A1, A2, B1 Training.
 4. Elegir **temas** (sin marcar = todos; la interfaz muestra cuántas preguntas hay por tema y nivel).
 5. Jugar **en solitario** o en **sala privada por código** con amigos (BlackCard y Wort-Jenga: 2–6 personas; Boxeo: 2).
@@ -30,7 +30,7 @@ El banco **no tiene etiquetas CEFR**. El nivel es una *banda de dificultad* del 
 | **BlackCard** | ✅ | ✅ 2–6 | Solo: el motor de práctica (`Room` en modo `practice`), con repaso espaciado, corrección y explicación; sin objetos (necesitan rivales). Privada: la **sala de clase sin profesor** (ver abajo), dos rondas (`r1`, `r2`) con cofres y objetos y el final. La BlackCard se desbloquea con preguntas «hard»: solo aparece en B1 Training. |
 | **Wort-Jenga** | ✅ | ✅ 2–6 | La torre existente (`tasks.ts`): aciertas → quitas 1 pieza; fallas → 2. Sin preguntas orales y sin respuestas «a juzgar». Solo: la actividad cuenta a las 8 preguntas o al caer la torre. Privada: por turnos; quien no saca su pieza en 30 s, el servidor saca por él la más segura; al caer la torre, final. |
 | **Boxeo** | ✅ sparring | ✅ 2 jugadores | Mismo motor de combate (`boxing.ts`). El profesor se sustituye por **plazos del servidor** y avance automático. |
-| **Deutsch Deck** | — | — | No existe. |
+| **Deutsch Deck** | — | — | Página propia: `/deck` (docs/DEUTSCH_DECK.md). |
 
 ### Reglas del sparring (públicas, sin trampas)
 No ve la respuesta ni el movimiento del alumno. Acierta cada pregunta con **60 %** (`FREE_BOXING.botAccuracy`, fijo: lo importante es que el alumno practique, no vencer a una IA). Movimiento si acertó, por orden: vida < 35 y energía ≥ 1 → Defensa · energía ≥ 3 → Crochet (50 %) o Directo · energía 2 → Directo · energía 1 → Jab (70 %) o Esquiva · energía 0 → Defensa. Implementado y probado en `server/boxing-free.ts`.
@@ -137,7 +137,7 @@ Pestaña propia en la navegación. Solo cuentas que activaron el ranking, solo `
 `src/brand/ScrollReveal.tsx`: un único `IntersectionObserver` para toda la web hace aparecer en cascada las piezas de contenido (tarjetas, secciones, insignias, reglas…) al entrar en pantalla, y una barra fina roja→oro arriba indica cuánto llevas de página. No toca las pantallas de juego ni lo que ya tiene su propia animación (portada, podio). Con los efectos apagados o «reducir movimiento», todo visible desde el principio y sin barra; sin JavaScript, también visible.
 
 ## Qué NO está hecho (honesto)
-- **Deutsch Deck**: el juego no existe.
+- **Deutsch Deck**: fuera del modo libre; vive en `/deck` (docs/DEUTSCH_DECK.md).
 - El ranking es **opcional y desactivado por defecto** (decisión de privacidad): hasta que cada alumno lo active, no aparece. La página lo pide con un botón.
 - **Recuperación de contraseña**: no hay correo; la única vía es darse de baja y crear otra cuenta.
 - **Progreso en Boxeo por pregunta**: el banco del boxeo no entra en la adaptación de repaso (`Profile.stats`), solo en estadísticas por tema/errores.

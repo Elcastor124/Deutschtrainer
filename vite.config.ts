@@ -9,7 +9,10 @@ const designTokens = () => ({
   name: 'design-tokens',
   configureServer(server: { middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (b: string) => void }, next: () => void) => void) => void } }) {
     server.middlewares.use((req, res, next) => {
-      if (req.url?.split('?')[0] !== '/design-tokens.css') return next();
+      // Deutsch Deck (página aparte en public/deck/): /deck abre su index.html, como en producción.
+      const path = req.url?.split('?')[0];
+      if (path === '/deck' || path === '/deck/') { req.url = `/deck/index.html${req.url?.slice(path.length) ?? ''}`; return next(); }
+      if (path !== '/design-tokens.css') return next();
       res.setHeader('content-type', 'text/css; charset=utf-8');
       res.end(readFileSync(tokensFile, 'utf8'));
     });
