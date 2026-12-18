@@ -95,7 +95,8 @@ function playRoom() {
   startGame({ base: v.seed, topics: v.topics, mode: 'room', best: mine?.best ?? 0, runs: mine?.runs ?? 0, correct: mine?.correct ?? 0, answered: mine?.answered ?? 0 });
   $('roomPill').hidden = false; $('roomCode').textContent = `Sala ${ROOM.code}`; roomHud();
   ROOM.loop = setInterval(roomHud, 500);
-  ROOM.beat = setInterval(async () => { try { await (S.over ? api(`room/${ROOM.code}`) : roomReport()); } catch { /* sigue jugando sin red */ } roomHud(); }, 6000);
+  S.goalSeen = v.goal?.reached ?? 0; classGoal();
+  ROOM.beat = setInterval(async () => { try { await (S.over ? api(`room/${ROOM.code}`) : roomReport()); } catch { /* sigue jugando sin red */ } roomHud(); }, 4000);
 }
 function rankOf(v = ROOM.view) { const i = v.players.findIndex((p) => p.id === ROOM.me?.id); return i < 0 ? null : i + 1; }
 function roomHud() {
@@ -108,8 +109,30 @@ function roomHud() {
 async function roomReport() {
   if (S.mode !== 'room' || !ROOM.code || !ROOM.me || ROOM.busy) return;
   ROOM.busy = true;
-  try { await api(`room/${ROOM.code}/report`, { token: ROOM.me.token, score: Math.round(S.total), stage: S.stage, run: Math.max(1, S.runs), correct: S.correct, answered: S.answered, topics: S.tq }); }
+  try { const j = await api(`room/${ROOM.code}/report`, { token: ROOM.me.token, score: Math.round(S.total), stage: S.stage, run: Math.max(1, S.runs), correct: S.correct, answered: S.answered, topics: S.tq }); for (const h of j.inbox ?? []) hexIn(h); classGoal(); }
   catch { /* sin red: se reintenta */ } finally { ROOM.busy = false; }
+}
+/** Mandar una carta de interacción a otro jugador de la sala. */
+async function roomAct(kind, target) { await api(`room/${ROOM.code}/act`, { token: ROOM.me.token, kind, target }); }
+/** Aviso flotante (ataques, regalos, objetivo de la clase). */
+function toast(icon, html, tone = '') {
+  const t = document.createElement('div'); t.className = `toast ${tone}`; t.innerHTML = `<i class="ico">${ICON[icon] ?? ''}</i><span>${html}</span>`; $('toasts').append(t); setTimeout(() => t.remove(), 3900);
+}
+/** Llega una carta de otro jugador. El Schutzschild para las malas. */
+function hexIn(h) {
+  if (S.mode !== 'room' || S.over === 'room') return; const who = esc(h.from), A = INTERACT[h.kind];
+  if (h.kind !== 'gift' && S.shield > 0) { S.shield--; toast('shield', `Tu Schutzschild para la <b lang="de">${A.de}</b> de ${who}<small>¡Rebotada!</small>`, 'good'); snd.slam(.2); return; }
+  if (h.kind === 'gift') { S.bank += 25; bankTo = S.bank - S.bet; toast('gift', `${who} te regala <b>25 fichas</b><small lang="de">Geschenk!</small>`, 'good'); snd.good(); }
+  else if (h.kind === 'thief') { const n = Math.min(20, S.bank); S.bank -= n; bankTo = S.bank - S.bet; toast('thief', `${who} te ha robado <b>${n} fichas</b><small lang="de">Taschendieb!</small>`, 'bad'); snd.bad(); shake(.3); }
+  else { S.hex[h.kind] = (S.hex[h.kind] ?? 0) + 1; toast(h.kind, `${who} te manda <b lang="de">${A.de}</b><small>${A.es.replace('su próxima', 'tu próxima')}</small>`, 'bad'); snd.glitch(); crt.tear(220, .12); }
+  hud();
+}
+/** Objetivo común: cada tramo conseguido da 15 fichas a todos. */
+function classGoal() {
+  const g = ROOM.view?.goal; if (!g || S.mode !== 'room') return; const el = $('classGoal'); el.hidden = false;
+  $('classFill').style.width = `${Math.round(((g.total % g.step) / g.step) * 100)}%`; $('classTxt').textContent = `${num(g.total % g.step)} / ${num(g.step)} · ${g.reached} ${g.reached === 1 ? 'logro' : 'logros'}`;
+  if (S.goalSeen == null) S.goalSeen = g.reached;
+  if (g.reached > S.goalSeen && S.over !== 'room') { const n = g.reached - S.goalSeen; S.goalSeen = g.reached; S.bank += 15 * n; bankTo = S.bank - S.bet; toast('gift', `¡Objetivo de la clase conseguido! <b>+${15 * n} fichas</b> para todos<small>Gemeinsam sind wir stark.</small>`, 'good'); snd.win(); hud(); }
 }
 async function roomOver() {
   if (S.over === 'room') return; S.over = 'room'; stopRoom(); await roomReport().catch(() => {}); try { await api(`room/${ROOM.code}`); } catch { /* último ranking conocido */ }
@@ -151,6 +174,9 @@ function openScreen(code, key) {
     $('screenEmpty').hidden = v.players.length > 0; $('ranking').innerHTML = rankRows(v.players);
     $('ranking').querySelectorAll('li').forEach((li, i) => { li.insertAdjacentHTML('beforeend', `<i class="dot${v.players[i].live ? ' on' : ''}" title="${v.players[i].live ? 'Jugando ahora' : 'Sin conexión'}"></i>`); });
     if (v.players.length > seen) { if (seen) snd.chip(); seen = v.players.length; }
+    const g = v.goal; $('screenGoal').hidden = !g || !v.players.length;
+    if (g) { $('screenGoalFill').style.width = `${Math.round(((g.total % g.step) / g.step) * 100)}%`; $('screenGoalTxt').textContent = `${num(g.total % g.step)} / ${num(g.step)} puntos para el próximo premio común · ${g.reached} conseguidos (+15 fichas a todos cada uno)`; }
+    $('feed').innerHTML = (v.feed ?? []).slice().reverse().map((f) => `<li><i class="ico">${ICON[f.kind] ?? ''}</i><b>${esc(f.from)}</b> → ${esc(f.to)}: <span lang="de">${INTERACT[f.kind]?.de ?? f.kind}</span></li>`).join('');
     const TS = $('tstats'), st = Object.entries(v.stats ?? {}).filter(([, [, n]]) => n > 0).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
     TS.hidden = !ended || !st.length;
     if (!TS.hidden) TS.innerHTML = `<h3>Lo que más ha costado</h3>${st.map(([t, [ok, n]]) => { const p = Math.round((ok / n) * 100); return `<div class="ts${p < 60 ? ' bad' : p < 80 ? ' mid' : ''}"><b lang="de">${esc(GROUPS[t]?.de ?? t)}</b><i style="--p:${p}%"></i><span>${p}% · ${ok}/${n}</span></div>`; }).join('')}`;
@@ -175,7 +201,7 @@ function openScreen(code, key) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-h]'); if (!b) return; const h = b.dataset.h;
   if (h === 'solo') topicsView('solo'); else if (h === 'create') topicsView('create'); else if (h === 'join') homeView('join'); else if (h === 'back') homeView('main');
-  else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome();
+  else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome(); else if (h === 'close-hands') handsPanel(false);
 });
 async function boot() {
   const q = new URLSearchParams(location.search), screen = q.get('pantalla')?.toUpperCase(), sala = q.get('sala')?.toUpperCase(), last = LS.get('dd:last');

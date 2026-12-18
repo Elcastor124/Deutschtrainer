@@ -40,7 +40,10 @@ try {
     await P.eval(`document.querySelector('#klauses') && true`);
   }
   const ids = await P.eval(`Object.keys(__deck.KLAUS ?? {})`);
-  const klaus = ids.length ? ids : ['professor', 'fire', 'glitch', 'samurai', 'astronaut', 'royal', 'winter', 'void', 'techno', 'fussball', 'detective', 'berliner'];
+  // Por defecto, una muestra variada (los de animación propia y los nuevos con efectos especiales); DECK_BOT_KLAUS=all para los 56.
+  const sample = ['fire', 'glitch', 'samurai', 'void', 'detective', 'berliner', 'winter', 'default', 'agent', 'engel', 'null', 'krampus', 'winterschal', 'bescherung', 'maestro', 'fernsehturm', 'monolith', 'eclipse'];
+  const klaus = process.env.DECK_BOT_KLAUS === 'all' ? ids : sample.filter((id) => ids.includes(id));
+  check(ids.length === 56, `hay 56 Klaus en el juego (${ids.length})`);
   for (const id of klaus) {
     await fresh([id]); await P.eval(`(() => { __deck.renderKlaus?.(); return true })()`);
     await hand('schwer', 'ok'); await idle(`${id}: vuelve a apuesta tras acertar`);

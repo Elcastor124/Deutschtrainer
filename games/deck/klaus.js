@@ -54,19 +54,19 @@ const KLAUS = {
     },
   },
   professor: {
-    name: 'Professor', rar: 'rare', acc: '#B8B8B8', tip: 'Si aciertas una pregunta difícil, +15 puntos.',
+    name: 'Professor', rar: 'rare', acc: '#B8B8B8', tip: 'Si aciertas una pregunta difícil (Schwer), +30 puntos.',
     score: async (k) => {
       if (!k.ok || k.level !== 'schwer') return false; k.jolt(); const b = box(k.pts), w = b.w + 46, h = b.h + 34; const e = document.createElement('div'); e.className = 'chalk'; e.style.cssText = `left:${b.cx - w / 2}px;top:${b.cy - h / 2}px;width:${w}px;height:${h}px`;
       e.innerHTML = '<svg viewBox="0 0 120 80" preserveAspectRatio="none"><path pathLength="1" d="M62 7C28 3 5 18 6 41c1 24 28 33 58 31 31-2 52-14 50-36C112 14 84 5 50 10"/><path pathLength="1" d="m96 70 8 8 14-20"/></svg>'; if (effects) { game.append(e); k.trash.push(e); }
       [...e.querySelectorAll('path')].forEach((p, i) => { p.style.strokeDasharray = 1; p.animate?.([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: i ? 160 : 330, delay: i * 340, easing: 'ease-in-out', fill: 'both' }); });
       for (let i = 0; i < 4; i++) snd.noise(.07, .07, { f: 3000 + i * 300, q: 2.5, at: i * .08 }); snd.noise(.1, .09, { f: 3600, q: 2.5, at: .36 });
-      fx.emit(() => { const a = rnd(0, 6.28); fx.add({ x: b.cx + Math.cos(a) * w / 2, y: b.cy + Math.sin(a) * h / 2, vy: rnd(.2, 1), k: 1.5, r: rnd(.8, 1.8), solid: true, c: '#F2F1EE' }); }, 420); await sleep(effects ? 480 : 60); if (!k.alive()) return false; k.addPts(15); return true;
+      fx.emit(() => { const a = rnd(0, 6.28); fx.add({ x: b.cx + Math.cos(a) * w / 2, y: b.cy + Math.sin(a) * h / 2, vy: rnd(.2, 1), k: 1.5, r: rnd(.8, 1.8), solid: true, c: '#F2F1EE' }); }, 420); await sleep(effects ? 480 : 60); if (!k.alive()) return false; k.addPts(30); return true;
     },
   },
   winter: {
     name: 'Winter', rar: 'rare', acc: '#7FB8FF', tip: 'Congela la mecha: tarda 3 segundos más en prender.',
     question: async (q) => {
-      q.jolt(); q.freeze(3000); q.fuse.classList.add('frost'); const b = box(q.fuse); [1568, 2093, 2637, 3136].forEach((f, i) => snd.tone(f, .5, .03, { type: 'sine', at: i * .07 })); fx.ring(b.cx, b.cy, '#BFE0FF', b.w * .6, 5);
+      q.jolt(); q.freeze(q.ms ?? 3000); q.fuse.classList.add('frost'); const b = box(q.fuse); [1568, 2093, 2637, 3136].forEach((f, i) => snd.tone(f, .5, .03, { type: 'sine', at: i * .07 })); fx.ring(b.cx, b.cy, '#BFE0FF', b.w * .6, 5);
       for (let i = 0; i < 26; i++) fx.shape('stern', { x: b.x + rnd(0, b.w), y: b.y + rnd(-10, b.h), vx: rnd(-1, 1), vy: rnd(-1.5, .5), g: .015, k: rnd(.6, 1.2), r: rnd(2, 6), c2: pick(['#fff', '#CFE6FF', '#7FB8FF']) });
       fx.emit(() => { if (Math.random() < .3) fx.add({ x: b.x + rnd(0, b.w), y: b.y - 6, vx: rnd(-.4, .4), vy: rnd(.4, 1.1), k: .8, r: rnd(1, 2.4), solid: true, c: '#EAF4FF' }); }, 3000, q.alive);
     },
@@ -114,6 +114,32 @@ const KLAUS = {
     },
   },
 };
+
+// ───────── Las otras 44 skins: regla en jokers.js; nombre, rareza y color, del catálogo de skins de Deutschtrainer ─────────
+const niceName = (label) => label.replace(/_/g, ' ').split(' ').map((w) => (w.length <= 3 && !/[aeiou]/i.test(w.slice(1)) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ');
+/** Animación común: el Klaus salta y cada efecto cae en su carta o en puntos/mult, con una nota que sube. */
+function runJoker(id) {
+  return async (k) => {
+    const ops = JOKERS[id].calc(k); if (!ops.length) return false; k.jolt(); snd.tone(330, .12, .05, { type: 'square' }); await sleep(effects ? 150 : 5);
+    for (const [i, o] of ops.entries()) {
+      if (!k.alive()) return false;
+      if (o.card?.el?.isConnected) { kick(o.card.b, .45); k.lab(o.card, o.pts ? `+${o.pts}` : o.mult ? `+${o.mult} mult` : `×${num(o.times)}`); }
+      if (o.pts) k.addPts(o.pts); if (o.mult) k.addMult(o.mult); if (o.times) k.times(o.times); if (o.chips) k.chips(o.chips);
+      if (o.times) { shake(.22); hitstop(50); const b = box(k.mult); fx.ring(b.cx, b.cy, KLAUS[id].acc, 90, 7); }
+      await sleep(effects ? Math.max(90, 170 - i * 15) : 5);
+    }
+    return true;
+  };
+}
+for (const [id, j] of Object.entries(JOKERS)) {
+  const sk = SKINDEF[id];
+  if (!KLAUS[id]) { if (!sk) continue; KLAUS[id] = { name: niceName(sk.label), rar: sk.rarity, acc: sk.accent, tip: j.tip }; }
+  const K = KLAUS[id];
+  if (j.on === 'question' && !K.question) { K.question = KLAUS.winter.question; K.thaw = KLAUS.winter.thaw; K.freezeMs = j.freeze; }
+  // Puntúan con la animación común todos menos los que solo actúan en la pregunta o en el fallo (y los 12 con animación propia).
+  const only = j.on === 'answer' || j.on === 'fail' || (j.on === 'question' && !j.tip);
+  if (!K.score && !K.rest && !K.again && !only) K.score = runJoker(id);
+}
 
 /** Carta de Klaus. Se usa igual en la fila, en los premios y en la colección. */
 function klausCard(id, big = false) {

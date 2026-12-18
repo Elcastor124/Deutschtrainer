@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadBank } from '../server/bank/index.ts';
 import { EXTRA } from '../games/deck/extra-questions.mjs';
+import { KLAUS_SKINS } from '../shared/klaus-skins.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'games', 'deck');
@@ -103,8 +104,9 @@ function build() {
     font('Barlow Condensed', '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2', '800'),
   ].join('\n');
   const klaus = readFileSync(join(ROOT, 'public/klaus/klaus-renderer.js'), 'utf8').replaceAll('</script', '<\\/script');
-  const data = `const POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\n`;
-  const js = ['core.js', 'cards.js', 'klaus.js', 'net.js', 'flow.js'].map(read).join('\n');
+  const skins = Object.fromEntries(KLAUS_SKINS.map((k) => [k.id, { label: k.label, rarity: k.rarity, accent: k.accent }]));
+  const data = `const SKINDEF = ${JSON.stringify(skins)};\nconst POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\n`;
+  const js = ['core.js', 'cards.js', 'jokers.js', 'klaus.js', 'net.js', 'flow.js', 'shop.js'].map(read).join('\n');
   const html = read('index.html')
     .replace('/*FONTS*/', () => fonts)
     .replace('/*CSS*/', () => read('style.css'))

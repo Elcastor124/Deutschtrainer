@@ -55,10 +55,33 @@ try {
   // Ben falla una pregunta.
   await front(B); await sleep(1200); await B.click('.ticket[data-l=leicht]'); await B.until(`__deck.S.phase === 'pregunta' && document.querySelectorAll('#opts .opt').length > 1`, 'pregunta Ben'); await sleep(900);
   const wrong = await B.eval(`[...document.querySelectorAll('#opts .opt')].findIndex(b => !b.ok)`);
-  await B.click('#opts .opt', wrong); await B.until(`__deck.S.phase === 'mano'`, 'mano tras fallar', 10000);
+  // Ben (escritorio, pestaña de fondo) pulsa con element.click(): Chrome sin pantalla pierde a veces el ratón en pestañas
+  // que no están delante. Los clics reales ya los prueba Ana (toques) y se han comprobado a mano con ratón.
+  await B.eval(`document.querySelectorAll('#opts .opt')[${wrong}].click(); true`);
+  try { await B.until(`__deck.S.phase === 'mano'`, 'mano tras fallar', 10000); }
+  catch (e) { await B.shot('atasco-ben'); console.log(await B.eval(`({ phase: __deck.S.phase, busy: __deck.S.busy, wrong: ${wrong}, opts: [...document.querySelectorAll('#opts .opt')].map(b => (b.dataset.state ?? '-') + (b.disabled ? 'D' : '') + (b.ok ? '*' : '')).join(' '), secs: document.getElementById('secs')?.textContent, vis: document.visibilityState })`), B.errors()); throw e; }
   const bs = await B.eval(`({ max: __deck.S.max, correct: __deck.S.correct, answered: __deck.S.answered, ok: __deck.S.ok, late: __deck.S.late, wrong: ${wrong}, opts: [...document.querySelectorAll('#opts .opt')].map(b => (b.dataset.state ?? '-') + (b.ok ? '*' : '')).join(' ') })`);
   check(bs.max === 1 && bs.correct === 0 && bs.answered === 1, `fallar deja jugar solo 1 carta ${JSON.stringify(bs)}`);
 
+  // Interacción: Ana manda una Zeitbombe a Ben; Ben se protege con un Schutzschild y para el Taschendieb siguiente.
+  const benId = await A.eval(`__deck.ROOM.view.players.find(p => p.name === 'Ben').id`);
+  await A.eval(`__deck.roomAct('bomb', ${JSON.stringify(benId)}).then(() => true)`);
+  await B.until(`__deck.S.hex?.bomb === 1 && document.querySelectorAll('#toasts .toast.bad').length > 0`, 'Ben recibe la Zeitbombe', 12000);
+  check(true, 'Ben recibe la Zeitbombe de Ana (aviso y mecha rápida pendiente)');
+  await B.eval(`__deck.S.shield = 1; true`); const bankB = await B.eval(`__deck.S.bank`);
+  check(await A.eval(`__deck.roomAct('thief', ${JSON.stringify(benId)}).then(() => 'ok', e => e.message)`) !== 'ok', 'no se puede mandar otra carta enseguida (8 s entre cartas)');
+  await sleep(8200); await A.eval(`__deck.roomAct('thief', ${JSON.stringify(benId)}).then(() => true)`);
+  await B.until(`__deck.S.shield === 0`, 'el escudo de Ben para el robo', 12000);
+  check(await B.eval(`__deck.S.bank`) === bankB, 'el Schutzschild de Ben para el Taschendieb: no pierde fichas');
+  // Objetivo común: Ana suma muchos puntos y los dos cobran el premio de la clase.
+  const bankA = await A.eval(`__deck.S.bank`);
+  await A.eval(`__deck.S.total = 5000; __deck.roomReport().then(() => true)`);
+  await B.until(`document.querySelectorAll('#toasts .toast.good').length > 0 || __deck.S.goalSeen >= 2`, 'premio común en Ben', 12000);
+  check(await A.eval(`__deck.S.bank`) >= bankA + 30, 'objetivo de la clase: todos cobran fichas al llenarlo');
+  await A.eval(`__deck.S.total = 90; true`);
+  await front(T); await T.until(`document.querySelectorAll('#feed li').length >= 2 && !document.querySelector('#screenGoal').hidden`, 'historial y objetivo en el proyector', 9000);
+  check(true, 'el proyector enseña el historial de cartas y el objetivo común');
+  await T.shot('5b-profe-interaccion');
   await front(T); await T.until(`document.querySelector('#ranking li .nm')?.textContent === 'Ana'`, 'Ana primera en el proyector', 9000);
   check(true, 'el proyector pone a Ana primera');
   await T.shot('5-profe-ranking');

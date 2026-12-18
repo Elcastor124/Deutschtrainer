@@ -59,6 +59,7 @@
   <div class="runbox" id="runbox" aria-live="polite">
     <p class="run-total"><span>Partida</span><output id="total">0</output></p>
     <p class="run-room" id="roomPill" hidden><span id="roomCode"></span><b id="roomClock">--:--</b><em id="roomRank"></em></p>
+    <p class="run-goal" id="classGoal" hidden><span>Objetivo de la clase</span><i><b id="classFill"></b></i><em id="classTxt"></em></p>
   </div>
 
   <div class="bet" id="bet">
@@ -114,6 +115,12 @@
   <div class="end" id="end" role="dialog" aria-modal="true" aria-labelledby="endT" hidden>
     <div class="end-in">
       <canvas class="end-klaus" id="endKlaus" aria-hidden="true"></canvas>
+      <div class="barman" id="barman" hidden>
+        <div class="barman-k" aria-hidden="true"><canvas id="barK"></canvas>
+          <svg class="barman-fit" viewBox="0 0 120 44"><path d="M18 44c4-16 20-24 42-24s38 8 42 24Z" fill="#151514" stroke="#E9B949" stroke-width="1.6"/><path d="M46 21 60 42l14-21Z" fill="#F2F1EE"/><path d="M50 22h20l-10 7Z" fill="#cfcac0"/><path d="M60 26 46 19v14Zm0 0 14-7v14Z" fill="#D3261F" stroke="#7d1712" stroke-width="1.4" stroke-linejoin="round"/><circle cx="60" cy="26" r="2.6" fill="#B3201B"/><circle cx="60" cy="35" r="1.6" fill="#E9B949"/><circle cx="60" cy="40" r="1.6" fill="#E9B949"/></svg>
+        </div>
+        <div class="barman-say"><b>Barkeeper Klaus</b><p id="barSay" aria-live="polite"></p></div>
+      </div>
       <h2 id="endT"></h2>
       <p id="endP"></p>
       <div class="picks" id="endPick"></div>
@@ -131,6 +138,7 @@
     <div>
       <button type="button" class="m-main" data-go="rules">Cómo se juega</button>
       <button type="button" data-go="klaus">Los Klaus y sus efectos</button>
+      <button type="button" data-go="hands">Tus jugadas (niveles)</button>
       <button type="button" data-go="home" id="mHome">Salir al inicio</button>
       <p>Ajustes:</p>
       <button type="button" id="crtToggle" aria-pressed="true">Pantalla CRT: sí</button>
@@ -192,6 +200,8 @@
       <button class="key key-ghost" type="button" id="screenEnd" hidden>Terminar ya</button>
     </div>
     <p class="screen-topics" id="screenTopics"></p>
+    <div class="screen-goal" id="screenGoal" hidden><span>Objetivo de la clase</span><i><b id="screenGoalFill"></b></i><em id="screenGoalTxt"></em></div>
+    <ul class="feed" id="feed" aria-live="polite"></ul>
     <div class="podium" id="podium" hidden></div>
     <div class="tstats" id="tstats" hidden></div>
     <ol class="ranking" id="ranking"></ol>
@@ -210,6 +220,19 @@
     </div>
   </section>
 
+  <!-- Tus jugadas: nivel de cada mano de póker -->
+  <section class="panel hands" id="hands" role="dialog" aria-modal="true" aria-labelledby="handsT" hidden>
+    <div class="panel-in">
+      <h2 id="handsT">Tus jugadas</h2>
+      <p class="lead small">Cada Lernkarte de la tienda sube una jugada de nivel: más puntos y más mult para el resto de la partida.</p>
+      <ol class="hand-list" id="handsList"></ol>
+      <button class="key key-red" type="button" data-h="close-hands">Volver</button>
+    </div>
+  </section>
+
+  <!-- Avisos de la sala: ataques, regalos y objetivo de la clase -->
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+
   <!-- Cómo se juega -->
   <section class="panel rules" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesT" hidden>
     <div class="panel-in">
@@ -219,7 +242,8 @@
         <li><b>Responde antes de que arda la mecha.</b> Si aciertas rápido conservas todas las cartas; si fallas, solo juegas 1 y pierdes lo apostado.</li>
         <li><b>Juega tu mano de póker.</b> Pareja, trío, escalera, color… Los <i>puntos</i> × el <i>mult</i> suman a la ronda.</li>
         <li><b>Supera el objetivo de la ronda</b> antes de quedarte sin manos. Cada ronda pide más.</li>
-        <li><b>Gasta tus fichas en la tienda:</b> Klaus con poderes, mejoras de jugada y manos extra. Por eso merece la pena arriesgar.</li>
+        <li><b>Gasta tus fichas en la tienda del Barkeeper Klaus:</b> 56 Klaus con poderes, Lernkarten que suben de nivel tus jugadas y manos extra. Por eso merece la pena arriesgar.</li>
+        <li><b>En una sala de clase</b> puedes mandar Störkarten al que va delante (Zeitbombe, Taschendieb, Nebel), regalar fichas al último o protegerte. Y toda la clase suma para el <b>objetivo común</b>: cada vez que se llena, todos cobran fichas.</li>
       </ol>
       <p class="lead small">En una sala de clase todos jugáis las mismas cartas y preguntas. Si pierdes, empiezas otra partida: cuenta la mejor.</p>
       <button class="key key-red" type="button" data-h="close-rules">¡Vamos!</button>

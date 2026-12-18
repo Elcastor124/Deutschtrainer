@@ -1,10 +1,10 @@
 // ═════════ Deutsch Deck: el flujo de una partida ═════════
 // Rondas con objetivo creciente; cada mano: apuesta → pregunta → póker. Las fichas se gastan en la tienda entre rondas.
 // Partida = suma de los puntos de todas las rondas; en una sala de clase cuenta la mejor partida de cada alumno.
-const ROW = 5, MAX_SEL = 5, START_BANK = 120, BASE_HANDS = 4, BASE_DISC = 3, START_KLAUS = 'professor';
-const goalFor = (n) => Math.round((250 * 1.4 ** (n - 1)) / 50) * 50;
+const ROW = 5, MAX_SEL = 5, START_BANK = 120, BASE_HANDS = 4, BASE_DISC = 3, START_KLAUS = 'default';
+const goalFor = (n) => Math.round((200 * 1.65 ** (n - 1)) / 50) * 50;
 const S = { stage: 1, goal: goalFor(1), score: 0, total: 0, best: 0, bank: START_BANK, bet: 10, lastBet: 0, streak: 0, hands: BASE_HANDS, discards: BASE_DISC, handsMax: BASE_HANDS, discMax: BASE_DISC, phase: 'inicio', deck: [], hand: [], sel: new Set(), sort: 'valor', level: null, q: null, max: 0, ok: false, late: false, intact: false, busy: false, run: 0, jokers: [], saved: null,
-  base: '', seed: '', runs: 0, topics: Object.keys(GROUPS), lv: {}, plusH: 0, plusD: 0, correct: 0, answered: 0, qq: {}, qn: { leicht: 0, mittel: 0, schwer: 0 }, mode: 'solo', over: false, rerolls: 0, tq: {} };
+  base: '', seed: '', runs: 0, topics: Object.keys(GROUPS), lv: {}, plusH: 0, plusD: 0, correct: 0, answered: 0, qq: {}, qn: { leicht: 0, mittel: 0, schwer: 0 }, mode: 'solo', over: false, rerolls: 0, tq: {}, runOk: 0, engelUsed: false, angel: false };
 
 // ───────── Azar con semilla: en una sala, todos reciben las mismas cartas y las mismas preguntas ─────────
 const hashS = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -191,16 +191,19 @@ const poly = (b, j, off) => `polygon(0 0,${j.map((v, i) => `${(107 - b * 122 + v
 async function ask(id, frozen) {
   const l = LEVELS[id], run = S.run, so = Object.keys(SUITS); S.busy = true; hud(); if (!frozen && effects && S.phase === 'apuesta') { await openTicket(id); if (run !== S.run) return; }
   const q = takeQ(id); S.level = id; S.q = q; S.lastBet = S.bet; S.sel.clear(); endDrag(); S.hand.forEach((c) => { c.b.hov = c.b.tx = c.b.ty = 0; }); phase('pregunta'); layoutHand(); readout(); S.busy = false; hud(); bg.want = l.tint; game.style.setProperty('--tint', `rgb(${l.tint.map((x) => Math.round(x * 255)).join(' ')})`);
-  const F = $('fuse'); F.className = 'fuse'; F.innerHTML = Array.from({ length: l.max }, (_, i) => `<div class="fc${i < l.min ? ' safe' : ''}"><span class="ember"></span><span class="char"></span><span class="paper" style="color:${INK[so[i % 4]]}">${svgUse(so[i % 4])}</span></div>`).join('') + `<span class="secs" id="secs">${Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1))}</span>`;
+  const F = $('fuse'); F.className = 'fuse'; F.innerHTML = Array.from({ length: l.max }, (_, i) => `<div class="fc${i < l.min ? ' safe' : ''}"><span class="ember"></span><span class="char"></span><span class="paper" style="color:${INK[so[i % 4]]}">${svgUse(so[i % 4])}</span></div>`).join('') + `<span class="secs" id="secs">${Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (S.hex?.bomb > 0 ? .55 : 1))}</span>`;
   const cs = [...F.querySelectorAll('.fc')]; cs.forEach((c) => { c.j = jag(); });
   $('qTopic').innerHTML = `<span lang="de">${l.de} · ${topicName(q)}</span> <span class="q-stake">${S.bet ? `con ${num(S.bet)} fichas en juego` : 'sin apuesta'}</span>`; $('qText').innerHTML = esc(q.p).replace(/_{2,}/, '<u>&nbsp;</u>'); $('qText').lang = q.es ? 'es' : 'de'; $('qText').classList.toggle('long', q.p.length > 60);
   const opts = q.f ? q.o.map((t, i) => ({ t, ok: i === q.a })) : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))), O = $('opts'); O.style.setProperty('--cols', q.cols ?? opts.length); O.style.setProperty('--mcols', q.cols ?? (opts.length === 3 ? 3 : 2));
   O.innerHTML = opts.map((o, i) => `<button class="opt" type="button" lang="de"><kbd aria-hidden="true">${i + 1}</kbd>${esc(o.t)}</button>`).join(''); const ob = [...O.children]; ob.forEach((b, i) => { b.ok = opts[i].ok; b.onclick = () => answer(b); });
   if (effects && !frozen) { $('sceneQ').animate([{ transform: 'perspective(900px) rotateY(-88deg) scale(1.1)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); cs.forEach((c, i) => { anim(c, [{ scale: 0, rotate: '-40deg' }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 130 + i * 58, easing: SPRING, fill: 'backwards' }); setTimeout(() => run === S.run && snd.up(i), 150 + i * 58); }); ob.forEach((b, i) => anim(b, [{ translate: '0 40px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, delay: 190 + i * 50, easing: SPRING, fill: 'backwards' })); }
-  const secs = Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1)), T = secs * 1000, nb = l.max - l.min, a = T * .22, seg = (T * .86 - a) / nb, me = fuse = { left: l.max, done: false, t0: Infinity, extra: 0, lit: false };
+  const bomb = S.hex?.bomb > 0; if (bomb) S.hex.bomb--; const fog = S.hex?.fog > 0; if (fog) S.hex.fog--;
+  O.classList.toggle('fog', fog); if (fog) setTimeout(() => { if (run === S.run) { O.classList.remove('fog'); snd.whoosh(.3, .06); } }, 3000);
+  if (bomb || fog) $('qTopic').insertAdjacentHTML('beforeend', ` <span class="q-hex">${bomb ? '<span lang="de">Zeitbombe</span>: mecha rápida' : ''}${bomb && fog ? ' · ' : ''}${fog ? '<span lang="de">Nebel</span>: respuestas tapadas 3 s' : ''}</span>`);
+  const secs = Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (bomb ? .55 : 1)), T = secs * 1000, nb = l.max - l.min, a = T * .22, seg = (T * .86 - a) / nb, me = fuse = { left: l.max, done: false, t0: Infinity, extra: 0, lit: false };
   const alive = () => run === S.run && fuse === me && !me.done && S.phase === 'pregunta';
   (async () => { // los Klaus que actúan al salir la pregunta; la mecha prende después
-    if (!frozen) { await sleep(effects ? 560 : 60); for (const j of ROWK) if (j.question && alive()) await j.question({ fuse: F, opts: ob, alive, at: () => box(j.el), jolt: () => jolt(j), freeze: (ms) => { me.extra += ms; me.thaw = () => j.thaw({ fuse: F }); } }); }
+    if (!frozen) { await sleep(effects ? 560 : 60); for (const j of ROWK) if (j.question && alive()) await j.question({ fuse: F, opts: ob, alive, at: () => box(j.el), jolt: () => jolt(j), freeze: (ms) => { me.extra += ms; me.thaw = () => j.thaw({ fuse: F }); }, ms: j.freezeMs }); }
     if (alive()) me.t0 = performance.now() + (frozen ? 0 : me.extra);
   })();
   const tick = (dt, now) => {
@@ -220,11 +223,14 @@ async function ask(id, frozen) {
 const calm = () => { snd.mute(); $('danger').getAnimations().forEach((x) => x.cancel()); };
 async function answer(btn) {
   if (!fuse || fuse.done || btn?.disabled) return; fuse.done = true; calm();
-  const run = S.run, l = LEVELS[S.level], ok = !!btn?.ok, F = $('fuse'), fcs = [...F.querySelectorAll('.fc')]; S.ok = ok; S.answered++; if (ok) S.correct++; { const tq = (S.tq[S.q.t] ??= [0, 0]); tq[1]++; if (ok) tq[0]++; } S.late = !btn; S.intact = fuse.left === l.max; S.max = ok ? fuse.left : 1; S.busy = true; S.streak = ok ? S.streak + 1 : 0; hud();
+  // Engel: una vez por ronda un fallo cuenta como acierto · Null: si fallas, juegas 2 cartas. Las estadísticas usan la respuesta real.
+  const run = S.run, l = LEVELS[S.level], real = !!btn?.ok, angel = !real && S.jokers.includes('engel') && !S.engelUsed, ok = real || angel, F = $('fuse'), fcs = [...F.querySelectorAll('.fc')];
+  if (angel) S.engelUsed = true; S.angel = angel; S.ok = ok; S.answered++; if (real) { S.correct++; S.runOk++; } { const tq = (S.tq[S.q.t] ??= [0, 0]); tq[1]++; if (real) tq[0]++; }
+  S.late = !btn; S.intact = real && fuse.left === l.max; S.max = ok ? Math.max(angel ? 2 : 1, fuse.left) : (S.jokers.includes('null') ? 2 : 1); S.busy = true; S.streak = real ? S.streak + 1 : 0; hud();
   [...$('opts').children].forEach((b) => { b.disabled = true; if (b.dataset.state !== 'out') b.dataset.state = b.ok ? 'correct' : b === btn ? 'wrong' : 'off'; });
   ROWK.forEach((k) => k.ctl.playState(ok ? 'happy' : 'confused', 1400));
   if (ok) {
-    const r = box(btn); hitstop(70); shake(.34); vib(20); snd.good(); snd.slam(.16); bg.pulse = 1.3; fx.ring(r.cx, r.cy, '#5fd38d', 190, 10); fx.burst(r.cx, r.cy, ['#5fd38d', '#fff'], 26, 1.2); punch(btn, 1.16, -1.5, 620);
+    const r = box(btn ?? $('opts')); if (angel) { const j = ROWK.find((x) => x.id === 'engel'); if (j) { jolt(j); pop(j.el, '¡salvado!'); } } hitstop(70); shake(.34); vib(20); snd.good(); snd.slam(.16); bg.pulse = 1.3; fx.ring(r.cx, r.cy, '#5fd38d', 190, 10); fx.burst(r.cx, r.cy, ['#5fd38d', '#fff'], 26, 1.2); punch(btn, 1.16, -1.5, 620);
     if (effects) [...$('opts').children].filter((b) => b !== btn).forEach((b, i) => b.animate([{ translate: '0 0', rotate: '0deg', opacity: .5 }, { translate: `${rnd(-30, 30)}px 60vh`, rotate: `${rnd(-30, 30)}deg`, opacity: 0 }], { duration: 560, delay: 60 + i * 50, easing: 'cubic-bezier(.5,-.3,.9,.6)', fill: 'forwards' }));
     await sleep(effects ? 260 : 60); for (let i = 0; i < S.max; i++) { if (run !== S.run) return; const r2 = box(fcs[i]); punch(fcs[i], 1.3, -5); snd.hit(i); fx.burst(r2.cx, r2.cy, '#E9B949', 6, .7); await sleep(effects ? 78 : 5); } await sleep(effects ? 280 : 200);
   } else {
@@ -239,7 +245,7 @@ async function answer(btn) {
 }
 function hand(ok, bet, l, from = []) {
   phase('mano'); bg.want = ok ? bg.rest : [.45, .08, .06]; bg.heat = 0; const v = $('verdict'), cards = S.max === 1 ? '1 carta' : `hasta ${S.max} cartas`, right = rightOf(S.q); v.className = `verdict ${ok ? 'ok' : 'ko'}`;
-  v.innerHTML = ok ? `<strong>Richtig! Juegas ${cards}${bet ? ` y ganas ${num(Math.round(bet * (l.pay - 1)))} fichas` : ''}</strong><p>${esc(S.q.x)}</p>` : `<strong>${S.late ? 'Zeit um!' : 'Falsch.'} Solo juegas 1 carta${bet ? ` y pierdes ${num(bet)} fichas` : ''}</strong><p>Era «<b lang="de">${esc(right)}</b>». ${esc(S.q.x)}</p>`; punch(v.firstChild, 1.14, ok ? -1 : 1, 560);
+  v.innerHTML = S.angel ? `<strong>Engel te salva: juegas ${cards}</strong><p>Era «<b lang="de">${esc(right)}</b>». ${esc(S.q.x)}</p>` : ok ? `<strong>Richtig! Juegas ${cards}${bet ? ` y ganas ${num(Math.round(bet * (l.pay - 1)))} fichas` : ''}</strong><p>${esc(S.q.x)}</p>` : `<strong>${S.late ? 'Zeit um!' : 'Falsch.'} Solo juegas 1 carta${bet ? ` y pierdes ${num(bet)} fichas` : ''}</strong><p>Era «<b lang="de">${esc(right)}</b>». ${esc(S.q.x)}</p>`; punch(v.firstChild, 1.14, ok ? -1 : 1, 560);
   $('slots').innerHTML = Array.from({ length: l.max }, (_, i) => `<div class="slot${i < S.max ? '' : ' gone'}"></div>`).join('');
   // Las cartas que se salvaron de la mecha se convierten en tus huecos de juego
   if (effects) [...$('slots').children].slice(0, S.max).forEach((s, i) => { const b = box(s), f = from[i]; if (!f) return; anim(s, [{ translate: `${f.cx - b.cx}px ${f.cy - b.cy}px`, scale: f.w / b.w, backgroundColor: '#F2F1EE' }, { translate: '0 0', scale: 1, backgroundColor: 'rgba(233,185,73,.07)' }], { duration: 620, delay: i * 45, easing: SPRING, fill: 'backwards' }); });
@@ -249,7 +255,8 @@ function hand(ok, bet, l, from = []) {
 // ───────── Puntuar ─────────
 const bump = (el, v) => { el.textContent = num(v); punch(el, 1.42, rnd(-7, 7), 420); };
 function makeCtx(j, run, cards, h) {
-  const k = { ok: S.ok, intact: S.intact, level: S.level, bet: S.lastBet, streak: S.streak, cards, rest: h ? cards.filter((c) => !h.used.includes(c)) : [], pts: $('pts'), mult: $('mult'), trash: [], value, alive: () => run === S.run, at: () => box(j.el), jolt: () => jolt(j), pop: (t, c) => pop(j.el, t, c), lab: (c, t) => c.el.isConnected && pop(c.el, t),
+  const k = { ok: S.ok, intact: S.intact, level: S.level, bet: S.lastBet, streak: S.streak, cards, rest: h ? cards.filter((c) => !h.used.includes(c)) : [], used: h ? cards.filter((c) => h.used.includes(c)) : [], hid: h?.id, saved: S.max, hands: S.hands, handsMax: S.handsMax, discards: S.discards, discMax: S.discMax, runOk: S.runOk, bank: S.bank, row: S.jokers.length, boss: !!boss(),
+    chips: (n) => { S.bank = Math.max(0, S.bank + n); bankTo = S.bank - S.bet; pop(j.el, `${n > 0 ? '+' : ''}${n} fichas`, n < 0 ? 'is-neg' : 'is-pts'); n < 0 ? snd.down() : snd.chip(); }, pts: $('pts'), mult: $('mult'), trash: [], value, alive: () => run === S.run, at: () => box(j.el), jolt: () => jolt(j), pop: (t, c) => pop(j.el, t, c), lab: (c, t) => c.el.isConnected && pop(c.el, t),
     refund: (n, at) => { S.bank += n; pop(j.el, `+${n}`, 'is-pts'); const to = box($('bankv')); chipsFor(n).slice(0, 8).forEach((v, i) => setTimeout(() => run === S.run && fly(v, at, $('bank').offsetParent ? to : box(j.el), 420), 120 + i * 55)); setTimeout(() => { if (run === S.run) bankTo = S.bank - S.bet; }, 560); },
     cut: (c, i) => { if (!effects) { c.el.remove(); bodies.delete(c.b); return; } ['polygon(-5% -5%,105% -5%,105% 36%,-5% 62%)', 'polygon(-5% 62%,105% 36%,105% 105%,-5% 105%)'].forEach((cp, q) => { const e = c.el.cloneNode(true); e.className = 'card half'; e.setAttribute('aria-hidden', 'true'); e.tabIndex = -1; e.querySelector('.card-in').style.clipPath = cp; e.style.zIndex = 62; cardsEl.append(e); const b = body(e); jump(b, { x: c.b.x, y: c.b.y, r: c.b.r, s: c.b.s, f: 0, h: .3 }); toss(b, q ? rnd(120, 320) : rnd(-320, -120), q ? rnd(-200, 0) : rnd(-620, -420), q ? rnd(90, 220) : rnd(-260, -120)); }); c.el.remove(); bodies.delete(c.b); void i; } };
   return k;
@@ -295,16 +302,13 @@ async function discard() {
 
 // ───────── Final de ronda: recompensa y tienda · Fin de la partida ─────────
 let endK = null, swapAt = null, picks = [];
-const PRICE = { common: 25, rare: 40, epic: 55, legendary: 75, mythic: 110 };
-/** Mejora de cada jugada por nivel (Lernkarte): +puntos, +mult. */
-const UPG = { high: [5, 1], pair: [10, 1], two: [15, 1], three: [20, 2], straight: [25, 2], flush: [25, 2], full: [30, 2], four: [35, 3], sf: [40, 4] };
 function end(won) {
-  const run = S.run; calm(); picks.forEach((p) => p.destroy()); picks = []; $('endPick').innerHTML = ''; $('endPick').hidden = true; $('end').hidden = false; $('end').dataset.won = won; $('end').dataset.shop = 'false';
+  const run = S.run; calm(); picks.forEach((p) => p.destroy()); picks = []; $('barman').hidden = true; $('endPick').innerHTML = ''; $('endPick').hidden = true; $('end').hidden = false; $('end').dataset.won = won; $('end').dataset.shop = 'false';
   phase(won ? 'gana' : 'pierde'); bg.want = won ? [.91, .66, .22] : [.4, .06, .05]; bg.pulse = 1.4;
   endK ??= KlausWeb.create($('endKlaus'), { skin: 'royal', state: 'celebrating', fps: 30, animations: effects }); endK.setSkin(won ? 'royal' : 'default'); endK.setState(won ? 'celebrating' : 'motivating'); punch($('endKlaus'), .2, won ? -30 : 0, 760);
   if (won) {
-    const left = S.hands, perHand = 10 * left, interest = Math.min(5, Math.floor(S.bank / 25)), exam = boss() ? 15 : 0, gain = 20 + perHand + interest + exam; S.bank += gain; S.rerolls = 0; bankTo = S.bank;
-    $('endP').innerHTML = `Ronda ${S.stage} superada con <b>${num(Math.round(S.score))}</b> puntos. Cobras <b>+${gain} fichas</b>: 20 por ganar${left ? ` · ${perHand} por ${left} ${left === 1 ? 'mano' : 'manos'} sin usar` : ''}${interest ? ` · ${interest} de interés por ahorrar` : ''}${exam ? ` · ${exam} por aprobar la Prüfung` : ''}.`;
+    const left = S.hands, perHand = 10 * left, interest = Math.min(5, Math.floor(S.bank / 25)), exam = boss() ? 15 : 0, gift = S.jokers.includes('bescherung') ? 15 : 0, gain = 20 + perHand + interest + exam + gift; S.bank += gain; S.rerolls = 0; bankTo = S.bank;
+    $('endP').innerHTML = `Ronda ${S.stage} superada con <b>${num(Math.round(S.score))}</b> puntos. Cobras <b>+${gain} fichas</b>: 20 por ganar${left ? ` · ${perHand} por ${left} ${left === 1 ? 'mano' : 'manos'} sin usar` : ''}${interest ? ` · ${interest} de interés por ahorrar` : ''}${exam ? ` · ${exam} por aprobar la Prüfung` : ''}${gift ? ` · ${gift} de Bescherung` : ''}.`;
     $('endB').textContent = 'Ir a la tienda'; $('endB').className = 'key key-red'; $('endB').onclick = () => shop(run);
     slam($('endT'), 'Geschafft!'); snd.win(); void roomReport();
     if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => run === S.run && !$('end').hidden && fx.suits(g.width * rnd(.1, .9), -20, 16), i * 260); }
@@ -316,56 +320,7 @@ function end(won) {
     slam($('endT'), 'Fast!'); snd.lose(); crt.tear(360, .2); $('endB').focus({ preventScroll: true });
   }
 }
-function shopLine() { const n = $('shopBank'); if (n) n.textContent = num(S.bank); $('endPick').querySelectorAll('[data-price]').forEach((b) => { if (!b.classList.contains('done')) b.disabled = S.bank < Number(b.dataset.price); }); }
-function shop(run) {
-  if (run !== S.run) return; $('end').dataset.shop = 'true'; endK?.setSkin('default'); endK?.setState('waving'); slam($('endT'), 'Klaus-Laden', { gap: 40 });
-  $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. Lo que compres te sirve para el resto de la partida.`;
-  $('endB').textContent = `Ronda ${S.stage + 1}: ${num(goalFor(S.stage + 1))} puntos →`; $('endB').onclick = () => next(true); stock(run);
-}
-function stock(run) {
-  picks.forEach((p) => p.destroy()); picks = []; const P = $('endPick'); P.innerHTML = ''; P.hidden = false;
-  const r = seeded(`shop:${S.stage}:${S.rerolls}`), ks = shuffle(Object.keys(KLAUS).filter((id) => !S.jokers.includes(id)), r).slice(0, 2);
-  const hk = shuffle(['pair', 'two', 'three', 'straight', 'flush', 'full'], r)[0], extra = r() < .5 ? 'hand' : 'disc';
-  const items = [...ks.map((id) => ({ kind: 'klaus', id, price: PRICE[KLAUS[id].rar] })), { kind: 'lv', id: hk, price: 15 + 10 * (S.lv[hk] ?? 0) }, { kind: extra, price: extra === 'hand' ? 30 : 18 }];
-  items.forEach((it, i) => {
-    const w = document.createElement('div'); w.className = 'ware'; let card;
-    if (it.kind === 'klaus') { card = klausCard(it.id, true); card.tabIndex = -1; picks.push(KlausWeb.create(card.querySelector('canvas'), { skin: it.id, state: 'idle', fps: 24, animations: effects })); }
-    else {
-      card = document.createElement('div'); card.className = `lern lern-${it.kind}`; const h = HANDS[it.id], lv = (S.lv[it.id] ?? 0) + 2;
-      card.innerHTML = it.kind === 'lv' ? `<em>Lernkarte</em><b lang="de">${h[0]}</b><span>${h[1]} · nivel ${lv}</span><p>+${UPG[it.id][0]} puntos y +${UPG[it.id][1]} mult cada vez que la juegues</p>`
-        : it.kind === 'hand' ? '<em>Bonus</em><b>+1 mano</b><span>solo la próxima ronda</span><p>Una jugada más para llegar al objetivo</p>' : '<em>Bonus</em><b>+1 descarte</b><span>solo la próxima ronda</span><p>Cambia cartas una vez más</p>';
-    }
-    const buy = document.createElement('button'); buy.type = 'button'; buy.className = 'key buy'; buy.dataset.price = it.price; buy.innerHTML = `Comprar <b>${it.price}</b>`;
-    buy.onclick = () => purchase(it, w, buy, run); w.append(card, buy); P.append(w);
-    if (effects) anim(w, [{ translate: '0 50vh', rotate: `${(i - 1.5) * 14}deg` }, { translate: '0 0', rotate: '0deg' }], { duration: 640, delay: 100 + i * 85, easing: SPRING, fill: 'backwards' });
-    setTimeout(() => run === S.run && snd.flick(i * 2), 160 + i * 85);
-  });
-  const cost = 6 + 4 * S.rerolls, rr = document.createElement('button'); rr.type = 'button'; rr.className = 'key key-ghost reroll'; rr.dataset.price = cost; rr.innerHTML = `Otras ofertas <b>${cost}</b>`;
-  rr.onclick = () => { if (S.bank < cost || run !== S.run) return; S.bank -= cost; bankTo = S.bank; S.rerolls++; snd.chip(); snd.whoosh(.3, .08); stock(run); }; P.append(rr); shopLine();
-}
-async function purchase(it, w, btn, run) {
-  if (run !== S.run || btn.disabled || S.bank < it.price) return;
-  if (it.kind === 'klaus' && S.jokers.length >= ROW) {
-    $('endP').innerHTML = `Tu fila de Klaus está llena. <b>Toca el Klaus de tu fila</b> que quieres cambiar por ${KLAUS[it.id].name} (te devuelven la mitad de lo que costó).`; $('klauses').classList.add('swap'); snd.up(3);
-    $('endPick').querySelectorAll('.ware').forEach((x) => x.classList.toggle('chosen', x === w));
-    swapAt = (old) => { const back = Math.floor(PRICE[KLAUS[old].rar] / 2); S.bank += back; buyNow(it, w, btn, run, S.jokers.indexOf(old)); };
-    return;
-  }
-  buyNow(it, w, btn, run, S.jokers.length);
-}
-async function buyNow(it, w, btn, run, slot) {
-  swapAt = null; $('klauses').classList.remove('swap'); S.bank -= it.price; bankTo = S.bank; btn.disabled = true; btn.classList.add('done'); btn.textContent = 'Comprado'; w.classList.add('sold'); snd.chip(); snd.slam(.18); shake(.15); vib(12);
-  const a = box(w); fx.burst(a.cx, a.cy, ['#E9B949', '#fff'], 22, 1);
-  if (it.kind === 'klaus') {
-    const t = box($('klauses').children[slot] ?? $('klauses')), c = w.firstChild;
-    if (effects) await ended(c.animate([{ translate: '0 0', scale: 1 }, { translate: '0 -24px', scale: 1.1, offset: .25 }, { translate: `${t.cx - a.cx}px ${t.cy - a.cy}px`, scale: t.w / a.w }], { duration: 460, easing: 'cubic-bezier(.5,0,.8,.7)', fill: 'forwards' }), 460);
-    if (run !== S.run) return; S.jokers[slot] = it.id; renderKlaus(it.id); const j = ROWK[slot]; if (j) { jolt(j); fx.burst(t.cx, t.cy, [j.acc, '#fff'], 30, 1.2); } c.style.visibility = 'hidden';
-    $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. ${KLAUS[it.id].name} ya está en tu fila.`;
-  } else if (it.kind === 'lv') { S.lv[it.id] = (S.lv[it.id] ?? 0) + 1; $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. <span lang="de">${HANDS[it.id][0]}</span> sube a nivel ${S.lv[it.id] + 1}.`; }
-  else if (it.kind === 'hand') { S.plusH++; $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. La próxima ronda tendrás ${BASE_HANDS + S.plusH} manos.`; }
-  else { S.plusD++; $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. La próxima ronda tendrás ${BASE_DISC + S.plusD} descartes.`; }
-  $('endPick').querySelectorAll('.ware').forEach((x) => x.classList.remove('chosen')); shopLine();
-}
+// La tienda (Klaus-Laden y su barman) vive en shop.js.
 async function next(won) {
   const run = S.run; if (S.going) return; S.going = true; swapAt = null; $('klauses').classList.remove('swap'); await crt.off(); S.going = false; if (run !== S.run) return;
   picks.forEach((p) => p.destroy()); picks = [];
@@ -374,13 +329,13 @@ async function next(won) {
 }
 function clear(first) { S.run++; if (fuse) fuse.done = true; calm(); endDrag(); bodies.clear(); cardsEl.innerHTML = ''; S.hand = []; S.sel.clear(); $('end').hidden = true; $('gal').hidden = true; swapAt = null; $('klauses').classList.remove('swap'); $('boom').hidden = true; $('read').classList.remove('boom'); document.querySelectorAll('.proj,.slash,.chalk,.eq,.chip-fly').forEach((e) => e.remove()); phys.floatTo = 0; bg.warpTo = 0; fx.clear(); S.deck = freshDeck(first); }
 function reset() {
-  clear(); S.score = 0; const b = boss(); S.handsMax = BASE_HANDS + S.plusH; S.discMax = b?.id === 'descarte' ? 0 : BASE_DISC + S.plusD; S.hands = S.handsMax; S.discards = S.discMax;
+  clear(); S.score = 0; S.engelUsed = false; const b = boss(); S.handsMax = BASE_HANDS + S.plusH; S.discMax = b?.id === 'descarte' ? 0 : BASE_DISC + S.plusD; S.hands = S.handsMax; S.discards = S.discMax;
   S.plusH = 0; if (b?.id !== 'descarte') S.plusD = 0; // el descarte comprado no se pierde en la Prüfung sin descartes
   toBet(); if (b) setTimeout(() => announceBoss(b), effects ? 900 : 100);
 }
 /** Partida nueva: ronda 1, fichas y Klaus de salida. En una sala, la semilla de cada partida es la misma para toda la clase. */
 function newRun() {
-  S.runs++; S.seed = `${S.base}:${S.runs}`; S.stage = 1; S.goal = goalFor(1); S.total = 0; S.bank = START_BANK; bankShown = bankTo = START_BANK; S.streak = 0; S.lv = {}; S.plusH = S.plusD = 0; S.over = false;
+  S.runs++; S.seed = `${S.base}:${S.runs}`; S.stage = 1; S.goal = goalFor(1); S.total = 0; S.bank = START_BANK; bankShown = bankTo = START_BANK; S.streak = 0; S.lv = {}; S.plusH = S.plusD = 0; S.over = false; S.runOk = 0; S.shield = 0; S.hex = {};
   S.jokers = [START_KLAUS]; buildQueues(); renderKlaus(true); reset();
 }
 function startGame({ base, topics, mode, best = 0, runs = 0, correct = 0, answered = 0, tq = {} }) {
@@ -420,10 +375,10 @@ $('menu').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; if (b.id === 'fxToggle') return setFx(!effects);
   if (b.id === 'crtToggle') { crt.set(!crtOn); b.textContent = `Pantalla CRT: ${crtOn ? 'sí' : 'no'}`; b.setAttribute('aria-pressed', crtOn); return; }
   if (b.id === 'sndToggle') { soundOn = !soundOn; snd.mute(); b.textContent = `Sonido: ${soundOn ? 'sí' : 'no'}`; b.setAttribute('aria-pressed', soundOn); return; }
-  $('menu').open = false; if (b.dataset.go === 'klaus') return gallery(); if (b.dataset.go === 'rules') return rules(true);
+  $('menu').open = false; if (b.dataset.go === 'klaus') return gallery(); if (b.dataset.go === 'rules') return rules(true); if (b.dataset.go === 'hands') return handsPanel(true);
   if (b.dataset.go === 'home') { if (S.mode === 'room' && !confirm('¿Salir de la sala? Tu mejor partida se queda en el ranking.')) return; goHome(); }
 });
 document.addEventListener('pointerdown', (e) => { if ($('menu').open && !e.target.closest?.('#menu')) $('menu').open = false; });
 if (!effects) setFx(false);
-window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, ROOM, POOL, KLAUS };
+window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS };
 document.fonts.ready.then(async () => { await boot(); await crt.on(); });

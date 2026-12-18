@@ -9,16 +9,39 @@ aparte de la app de React (un solo HTML con todo dentro), enlazada desde `/juego
 2. **Responde antes de que arda la mecha.** Si aciertas rápido conservas todas las cartas; si fallas o se acaba el tiempo,
    solo juegas 1 carta y pierdes lo apostado.
 3. **Juega tu mano de póker** (baraja alemana: Eichel, Laub, Herz, Schellen). Puntos × mult suman a la ronda.
-4. **Ronda superada** si llegas al objetivo antes de quedarte sin manos (4 manos, 3 descartes). Objetivo: 250, 350, 500,
-   700, 950… (×1,4). Al ganar cobras fichas: 20 + 10 por mano sin usar + 1 de interés por cada 25 ahorradas (máx. 5).
-5. **Tienda (Klaus-Laden):** 2 Klaus con poderes (25–110 fichas según rareza), 1 Lernkarte (sube de nivel una jugada:
-   +puntos y +mult) y 1 bonus (+1 mano o +1 descarte para la ronda siguiente). «Otras ofertas» cuesta 6, 10, 14…
-   Caben 5 Klaus; con la fila llena, el nuevo sustituye a otro y te devuelven la mitad.
+4. **Ronda superada** si llegas al objetivo antes de quedarte sin manos (4 manos, 3 descartes). Objetivo: 200, 350, 550,
+   900, 1.500… (×1,65). Al ganar cobras fichas: 20 + 10 por mano sin usar + 1 de interés por cada 25 ahorradas (máx. 5).
+   Se empieza con el Klaus **Original** (+4 de mult).
+5. **Klaus-Laden**, la tienda del casino que regenta el **Barkeeper Klaus** (habla en alemán con traducción): 2 Klaus,
+   2 cartas (Lernkarte para subir de nivel cualquiera de las 9 jugadas, o +1 mano / +1 descarte para la ronda siguiente)
+   y, en sala de clase, 1 carta de interacción. Una oferta sale en **Happy Hour** (−30 %). «Otras ofertas»: 5, 8, 11…
+   Cada objeto tiene su icono. Caben 5 Klaus; con la fila llena, el nuevo sustituye a otro y te devuelven la mitad.
+   «Tus jugadas» (tienda o menú) enseña el nivel, los puntos y el mult de cada jugada.
 6. **Partida** = suma de los puntos de todas las rondas. Si no llegas al objetivo, la partida termina y empiezas otra.
 7. **Prüfung** (ronda jefe) cada 3 rondas, con una regla que rota: solo preguntas Schwer · la mecha arde casi el doble
    de rápido · sin descartes. Aprobarla paga 15 fichas más.
 
 Las fichas son lo que hace que arriesgar con las preguntas difíciles tenga sentido: más fichas, mejores Klaus en la tienda.
+
+## Los 56 Klaus
+
+Todas las skins de Deutschtrainer son comodines (`games/deck/jokers.js`: solo reglas, sin DOM; `klaus.js` las anima).
+Precio por rareza: común 20, rara 35, épica 50, legendaria 70, mítica 95; en la tienda salen más los comunes.
+Los 12 primeros tienen animación propia; los otros 44, una animación común (salto del Klaus y rótulo en cada carta).
+Efectos especiales fuera de la puntuación: Winter/Winterschal congelan la mecha, Detective tacha una respuesta falsa,
+Oktoberfest devuelve media apuesta al fallar, **Null** deja jugar 2 cartas si fallas, **Engel** convierte un fallo por
+ronda en acierto (enseñando la respuesta buena), **Bescherung** da 15 fichas al superar cada ronda, **Krampus** cobra
+6 fichas por mano a cambio de +8 de mult.
+
+## Interacción en la sala
+
+- **Cartas de interacción** (una por visita a la tienda, la regula el barman): Zeitbombe (la siguiente mecha del rival
+  arde casi el doble de rápido), Taschendieb (le quitas hasta 20 fichas, te llevas 15), Nebel (sus respuestas salen
+  tapadas 3 s), Geschenk (+25 fichas al último del ranking) y Schutzschild (para ti: bloquea el próximo ataque).
+  Las de ataque van al jugador que tienes **justo delante** en el ranking: frenan al que se escapa, sea cual sea el
+  tamaño de la clase. Servidor: una carta cada 8 s por jugador y 6 como mucho en el buzón de cada uno.
+- **Objetivo común de la clase**: todos los puntos que suma la clase llenan una barra (1.200 × jugadores, mínimo 2).
+  Cada vez que se llena, **todos** cobran 15 fichas. El proyector enseña la barra y el historial de cartas.
 
 ## Sala de clase
 
@@ -53,7 +76,11 @@ Klaus · net = inicio, salas y proyector · flow = la partida). Pruebas en naveg
 
 - `BASE=http://localhost:5183 node scripts/deck-room-check.mjs`: una sala completa (profe + 2 alumnos, uno en móvil),
   misma baraja para todos, ranking, fin, «Otra partida» y recarga.
-- `BASE=http://localhost:5183 node scripts/deck-bot.mjs`: barrido contra bloqueos (los 12 Klaus acertando y fallando,
-  mecha agotada, Prüfungen, tienda con la fila llena).
+- `BASE=http://localhost:5183 node scripts/deck-bot.mjs`: barrido contra bloqueos (una muestra de Klaus acertando y
+  fallando —`DECK_BOT_KLAUS=all` para los 56—, mecha agotada, Prüfungen, tienda con la fila llena).
+- `node scripts/deck-sim.mjs [partidas]`: simulador de equilibrio con tres perfiles de alumno (flojo, medio, bueno) y las
+  mismas reglas de los Klaus. Da la ronda que alcanza cada perfil, los minutos por partida y qué Klaus se salen.
+  Ajuste del 18-12-2026: mediana de ronda 6 / 6 / 7 y puntos 6.100 / 8.500 / 13.000 (flojo / medio / bueno), partidas de
+  unos 9–10 min. Antes del ajuste, la mitad de los alumnos medios perdía en la ronda 1.
 
 Antes de una clase, no subas cambios: un despliegue reinicia el servidor (las salas se guardan en disco, pero mejor no).

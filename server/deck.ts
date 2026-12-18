@@ -24,15 +24,31 @@ export interface DeckPlayer {
   best: number; bestStage: number; score: number; stage: number; runs: number; correct: number; answered: number;
   /** Aciertos y preguntas por tema (para el resumen del profe). */
   tq?: Record<string, [number, number]>;
+  /** Puntos sumados en todas sus partidas (para el objetivo común de la clase). */
+  earned?: number;
+  /** Cartas de otros jugadores que aún no ha recibido. */
+  inbox?: DeckHex[];
+  lastAct?: number;
 }
+/** Carta de interacción: Zeitbombe, Taschendieb, Nebel o Geschenk. */
+export interface DeckHex { id: string; kind: DeckAct; from: string; at: number }
+export const DECK_ACTS = ['bomb', 'thief', 'fog', 'gift'] as const;
+export type DeckAct = (typeof DECK_ACTS)[number];
+/** Objetivo común: cada «tramo» de puntos de toda la clase da fichas a todos. Crece con el número de jugadores. */
+export const goalStep = (players: number) => 1200 * Math.max(2, players);
 export interface DeckRoom {
   code: string; key: string; seed: string; topics: string[]; minutes: number; createdAt: number; owner?: string;
   status: 'lobby' | 'live' | 'ended'; startedAt?: number; endsAt?: number; players: DeckPlayer[];
+  /** Últimas interacciones (para el proyector). */
+  feed?: { at: number; kind: DeckAct; from: string; to: string }[];
 }
 export interface DeckPublic {
   code: string; status: DeckRoom['status']; topics: string[]; minutes: number; seed: string; now: number; endsAt: number | null;
   /** Aciertos y preguntas de toda la clase por tema. */
   stats: Record<string, [number, number]>;
+  /** Objetivo común: puntos de toda la clase, tamaño de cada tramo y tramos conseguidos. */
+  goal: { total: number; step: number; reached: number };
+  feed: { at: number; kind: DeckAct; from: string; to: string }[];
   players: { id: string; name: string; best: number; stage: number; bestStage: number; score: number; runs: number; correct: number; answered: number; live: boolean }[];
 }
 
@@ -129,7 +145,7 @@ export class DeckRooms {
     if (topics !== undefined) r.topics = cleanTopics(topics);
     if (minutes !== undefined) r.minutes = int(minutes, DECK_LIMITS.minMinutes, DECK_LIMITS.maxMinutes, 'minutos');
     // Otra ronda en la misma sala: misma gente, partida nueva (otra semilla y marcadores a cero).
-    if (r.status === 'ended') { r.seed = randomBytes(6).toString('hex'); for (const p of r.players) Object.assign(p, { best: 0, bestStage: 0, score: 0, stage: 0, runs: 0, correct: 0, answered: 0, tq: {} }); }
+    if (r.status === 'ended') { r.seed = randomBytes(6).toString('hex'); r.feed = []; for (const p of r.players) Object.assign(p, { best: 0, bestStage: 0, score: 0, stage: 0, runs: 0, correct: 0, answered: 0, tq: {}, earned: 0, inbox: [] }); }
     r.status = 'live'; r.startedAt = this.now(); r.endsAt = r.startedAt + r.minutes * 60_000; this.save();
     return r;
   }
@@ -169,7 +185,10 @@ export class DeckRooms {
     p.seen = this.now();
     if (r.status !== 'live') return p; // fuera de tiempo no cuenta
     const score = int(b.score, 0, 1e9, 'puntos'), stage = int(b.stage, 1, 99, 'ronda'), run = int(b.run, 1, 999, 'partida');
-    p.runs = Math.max(p.runs, run); p.score = score; p.stage = stage;
+    // Puntos nuevos de verdad: lo que sube la partida en curso, o todo si es una partida nueva (para el objetivo común).
+    const gain = run > p.runs ? score : run === p.runs ? Math.max(0, score - p.score) : 0;
+    p.earned = Math.min(1e9, (p.earned ?? 0) + gain);
+    if (run >= p.runs) { p.runs = run; p.score = score; p.stage = stage; }
     if (score > p.best || (score === p.best && stage > p.bestStage)) { p.best = score; p.bestStage = stage; }
     p.correct = int(b.correct, 0, 100_000, 'aciertos'); p.answered = Math.max(p.correct, int(b.answered, 0, 100_000, 'preguntas'));
     if (b.topics && typeof b.topics === 'object' && !Array.isArray(b.topics)) {
@@ -183,6 +202,25 @@ export class DeckRooms {
     this.save();
     return p;
   }
+  /** Un jugador manda una carta a otro. Una cada 8 s por jugador; el buzón guarda como mucho 6. */
+  act(r: DeckRoom, token: unknown, kind: unknown, target: unknown) {
+    const p = this.player(r, token);
+    if (r.status !== 'live') fail(409, 'La sala no está en marcha.');
+    if (typeof kind !== 'string' || !(DECK_ACTS as readonly string[]).includes(kind)) fail(400, 'Esa carta no existe.');
+    const to = typeof target === 'string' ? r.players.find((x) => x.id === target) : undefined;
+    if (!to || to.id === p.id) fail(400, 'Elige a otro jugador de la sala.');
+    const t = this.now();
+    if (p.lastAct && t - p.lastAct < 8000) fail(429, 'Espera unos segundos antes de mandar otra carta.');
+    const inbox = (to!.inbox ??= []);
+    if (inbox.length >= 6) fail(409, `${to!.name} ya tiene demasiadas cartas pendientes.`);
+    p.lastAct = t;
+    inbox.push({ id: randomBytes(4).toString('hex'), kind: kind as DeckAct, from: p.name, at: t });
+    (r.feed ??= []).push({ at: t, kind: kind as DeckAct, from: p.name, to: to!.name }); if (r.feed.length > 20) r.feed.splice(0, r.feed.length - 20);
+    this.save();
+    return p;
+  }
+  /** Entrega (y vacía) el buzón de un jugador. */
+  takeInbox(p: DeckPlayer): DeckHex[] { const out = p.inbox ?? []; if (out.length) { p.inbox = []; this.save(); } return out; }
   view(r: DeckRoom): DeckPublic {
     this.#tick(r);
     const t = this.now();
@@ -190,7 +228,9 @@ export class DeckRooms {
       .sort((a, b) => b.best - a.best || b.bestStage - a.bestStage || b.correct - a.correct || a.name.localeCompare(b.name));
     const stats: Record<string, [number, number]> = {};
     for (const p of r.players) for (const [k, [ok, n]] of Object.entries(p.tq ?? {})) { const s = (stats[k] ??= [0, 0]); s[0] += ok; s[1] += n; }
-    return { code: r.code, status: r.status, topics: r.topics, minutes: r.minutes, seed: r.seed, now: t, endsAt: r.endsAt ?? null, players, stats };
+    const total = r.players.reduce((m, p) => m + (p.earned ?? 0), 0), step = goalStep(r.players.length);
+    return { code: r.code, status: r.status, topics: r.topics, minutes: r.minutes, seed: r.seed, now: t, endsAt: r.endsAt ?? null, players, stats,
+      goal: { total, step, reached: Math.floor(total / step) }, feed: (r.feed ?? []).slice(-8) };
   }
 }
 
@@ -238,7 +278,7 @@ export function createDeckHandler(opts: { dataDir?: string; now?: () => number; 
       const r = store.create(b.topics, b.minutes, owner);
       return send(res, 200, { key: r.key, room: store.view(r) });
     }
-    const m = /^\/api\/deck\/room\/([A-Za-z2-9]{4})(?:\/(join|report|start|end|extend))?$/.exec(path);
+    const m = /^\/api\/deck\/room\/([A-Za-z2-9]{4})(?:\/(join|report|start|end|extend|act))?$/.exec(path);
     if (!m) return send(res, 404, { error: 'No existe.' });
     const action = m[2];
     // El freno contra adivinar códigos solo mira lo que se puede hacer sin secreto (ver la sala y entrar): una clase entera
@@ -249,7 +289,7 @@ export function createDeckHandler(opts: { dataDir?: string; now?: () => number; 
     const b = open && !action ? {} : await readBody(req);
     const r0 = store.get(m[1]);
     // Acciones con secreto: «la sala no existe» y «el secreto no vale» son la MISMA respuesta (no revelan qué códigos existen).
-    const secretOk = !!r0 && (open || (action === 'report' ? r0.players.some((p) => sameSecret(b.token, p.token)) : sameSecret(b.key, r0.key)));
+    const secretOk = !!r0 && (open || (action === 'report' || action === 'act' ? r0.players.some((p) => sameSecret(b.token, p.token)) : sameSecret(b.key, r0.key)));
     const r = secretOk ? r0 : null;
     if (!r) {
       // Un mismo código equivocado cuenta una vez por conexión (una pestaña que consulta una sala caducada no bloquea a nadie).
@@ -267,7 +307,8 @@ export function createDeckHandler(opts: { dataDir?: string; now?: () => number; 
       const p = store.join(r, b.name);
       return send(res, 200, { me: { id: p.id, name: p.name, token: p.token }, room: store.view(r) });
     }
-    if (action === 'report') { const p = store.report(r, b.token, b); return send(res, 200, { me: { id: p.id, name: p.name }, room: store.view(r) }); }
+    if (action === 'report') { const p = store.report(r, b.token, b); return send(res, 200, { me: { id: p.id, name: p.name }, inbox: store.takeInbox(p), room: store.view(r) }); }
+    if (action === 'act') { store.act(r, b.token, b.kind, b.target); return send(res, 200, { ok: true, room: store.view(r) }); }
     if (action === 'start') return send(res, 200, { room: store.view(store.start(r, b.key, b.topics, b.minutes)) });
     if (action === 'end') return send(res, 200, { room: store.view(store.end(r, b.key)) });
     return send(res, 200, { room: store.view(store.extend(r, b.key, b.minutes)) });

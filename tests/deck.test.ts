@@ -5,7 +5,9 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DECK_GROUPS, DECK_LIMITS, DeckRooms, cleanName, createDeckHandler } from '../server/deck.ts';
+import { readFileSync as readSrc } from 'node:fs';
+import { DECK_GROUPS, DECK_LIMITS, DeckRooms, cleanName, createDeckHandler, goalStep } from '../server/deck.ts';
+import { KLAUS_SKINS } from '../shared/klaus-skins.ts';
 // @ts-expect-error módulo .mjs sin tipos (script de compilación del juego)
 import { GROUPS, buildPool } from '../scripts/build-deck.mjs';
 
@@ -153,6 +155,56 @@ describe('salas de Deutsch Deck', () => {
     expect((await post(`/room/${code}/end`, { key })).json.room.status).toBe('ended');
     const big = await fetch(`${base}/room/${code}/join`, { method: 'POST', body: JSON.stringify({ name: 'x'.repeat(5000) }) });
     expect(big.status).toBe(413);
+  });
+});
+
+describe('cartas entre jugadores y objetivo común', () => {
+  it('una carta llega al buzón del otro, una vez; con pausa entre cartas y sin mandarse a uno mismo', () => {
+    const { store, tick } = clockStore();
+    const r = store.create([], 10), a = store.join(r, 'Ana'), b = store.join(r, 'Ben');
+    expect(() => store.act(r, a.token, 'bomb', b.id)).toThrow(/no está en marcha/);
+    store.start(r, r.key);
+    expect(() => store.act(r, a.token, 'veneno', b.id)).toThrow(/no existe/);
+    expect(() => store.act(r, a.token, 'bomb', a.id)).toThrow(/otro jugador/);
+    store.act(r, a.token, 'bomb', b.id);
+    expect(() => store.act(r, a.token, 'thief', b.id)).toThrow(/Espera/);
+    tick(8000); store.act(r, a.token, 'gift', b.id);
+    expect(store.takeInbox(b).map((h) => [h.kind, h.from])).toEqual([['bomb', 'Ana'], ['gift', 'Ana']]);
+    expect(store.takeInbox(b)).toEqual([]);
+    expect(store.view(r).feed.map((f) => `${f.from}>${f.to}:${f.kind}`)).toEqual(['Ana>Ben:bomb', 'Ana>Ben:gift']);
+  });
+  it('el objetivo común suma los puntos nuevos de todas las partidas y crece con la clase', () => {
+    const { store } = clockStore();
+    const r = store.create([], 10), a = store.join(r, 'Ana'), b = store.join(r, 'Ben'); store.start(r, r.key);
+    store.report(r, a.token, { score: 1000, stage: 3, run: 1, correct: 1, answered: 1 });
+    store.report(r, a.token, { score: 1500, stage: 4, run: 1, correct: 2, answered: 2 }); // +500
+    store.report(r, a.token, { score: 200, stage: 1, run: 2, correct: 3, answered: 3 }); // partida nueva: +200
+    store.report(r, b.token, { score: 900, stage: 2, run: 1, correct: 1, answered: 2 });
+    const g = store.view(r).goal;
+    expect(g).toEqual({ total: 2600, step: goalStep(2), reached: Math.floor(2600 / goalStep(2)) });
+    expect(goalStep(30)).toBeGreaterThan(goalStep(2));
+  });
+});
+
+describe('los Klaus del juego', () => {
+  // jokers.js es código del juego sin DOM: se evalúa tal cual.
+  const { JOKERS, PRICE } = new Function(`${readSrc('games/deck/jokers.js', 'utf8')}; return { JOKERS, PRICE };`)();
+  it('todas las skins de Klaus son comodín, con su regla y su precio', () => {
+    expect(Object.keys(JOKERS).sort()).toEqual(KLAUS_SKINS.map((k) => k.id).sort());
+    for (const k of KLAUS_SKINS) expect(PRICE[k.rarity]).toBeGreaterThan(0);
+  });
+  it('cada regla devuelve operaciones válidas en cualquier mano', () => {
+    const c = (v: number, s: string) => ({ v, s });
+    const hands = [[c(14, 'herz')], [c(7, 'laub'), c(7, 'herz')], [c(2, 'eichel'), c(3, 'eichel'), c(4, 'eichel'), c(5, 'eichel'), c(6, 'eichel')]];
+    for (const [id, j] of Object.entries(JOKERS) as [string, { calc: (k: unknown) => Record<string, number>[] }][]) for (const cards of hands) for (const ok of [true, false]) {
+      const k = { hid: cards.length === 5 ? 'sf' : cards.length === 2 ? 'pair' : 'high', used: cards, rest: [], cards, ok, level: 'schwer', streak: 3, bet: 50, bank: 120, intact: ok, saved: 5, hands: 0, handsMax: 4, discards: 0, discMax: 3, runOk: 9, row: 5, boss: true };
+      for (const o of j.calc(k)) {
+        const vals = ['pts', 'mult', 'times', 'chips'].filter((x) => x in o).map((x) => o[x]);
+        expect(vals.length, id).toBeGreaterThan(0);
+        for (const v of vals) expect(Number.isFinite(v), id).toBe(true);
+        if ('times' in o) expect(o.times, id).toBeGreaterThanOrEqual(1);
+      }
+    }
   });
 });
 
