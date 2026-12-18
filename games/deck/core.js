@@ -246,7 +246,8 @@ function flash(col = '#fff', a = .5, ms = 380) {
 /** Rótulo que entra de golpe, aguanta y se va (jugada, «Stark!», «Ziel!»…). */
 function callout(html, { at, cls = '', ms = 1100, size = 1 } = {}) {
   if (!effects) return; const e = document.createElement('div'); e.className = `callout ${cls}`; e.setAttribute('aria-hidden', 'true'); e.innerHTML = html; e.style.setProperty('--z', size);
-  const g = gr(); e.style.left = `${clamp(at?.x ?? g.width / 2, g.width * .2, g.width * .8)}px`; e.style.top = `${clamp(at?.y ?? g.height / 2, 60, g.height - 60)}px`; game.append(e);
+  const g = gr(); game.append(e); const hw = Math.min(e.offsetWidth, g.width - 16) / 2, hh = e.offsetHeight / 2; // que no se salga por ningún borde
+  e.style.left = `${clamp(at?.x ?? g.width / 2, hw + 8, g.width - hw - 8)}px`; e.style.top = `${clamp(at?.y ?? g.height / 2, hh + 8, g.height - hh - 8)}px`;
   ended(anim(e, [{ opacity: 0, scale: 2.6, rotate: '-8deg' }, { opacity: 1, scale: .94, rotate: '-3deg', offset: .14 }, { opacity: 1, scale: 1, rotate: '-3deg', offset: .24 }, { opacity: 1, scale: 1.04, rotate: '-3deg', offset: .78 }, { opacity: 0, scale: 1.3, rotate: '-3deg' }], { duration: ms, easing: 'ease-out', fill: 'forwards' }), ms).then(() => e.remove());
   return e;
 }

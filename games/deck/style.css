@@ -380,7 +380,7 @@ html.still .face::after { animation: none !important; opacity: 0; }
 
 /* ───────── Premio y colección ───────── */
 .end-in { max-width: 860px; } .end h2 span { display: inline-block; } .end p { max-width: 460px; }
-.picks { display: flex; justify-content: center; gap: clamp(10px, 2.4vw, 34px); margin-top: 6px; } .picks .joker.chosen .joker-in { box-shadow: inset 0 0 0 3px var(--dt-gold), 0 0 50px -6px var(--dt-gold); } .picks:has(.chosen) .joker:not(.chosen) { opacity: .35; }
+.picks { display: flex; justify-content: center; gap: clamp(10px, 2.4vw, 34px); margin-top: 6px; } .picks .joker.chosen .joker-in { box-shadow: inset 0 0 0 3px var(--dt-gold), 0 0 50px -6px var(--dt-gold); } .picks:has(.joker.chosen) .joker:not(.chosen), .picks:has(.ware.chosen) .ware:not(.chosen) { opacity: .35; }
 .end[data-won='true'] .end-klaus { width: min(170px, 26vh); height: min(140px, 21vh); }
 .gal { position: absolute; inset: 0; z-index: 52; overflow: auto; overscroll-behavior: contain; padding: clamp(20px, 4vh, 40px) clamp(20px, 5vw, 72px); background: rgba(7, 7, 7, .95); }
 #game[data-phase='coleccion'] .menu { display: none; }
@@ -627,10 +627,10 @@ html.still .panel, html.still .panel-in, html.still .ranking li, html.still .pod
   -webkit-text-stroke: 2px rgba(18, 18, 17, .9); paint-order: stroke fill; text-shadow: 0 0 18px rgba(233, 185, 73, .9), 0 6px 0 rgba(0, 0, 0, .45); }
 .callout small { margin-top: 4px; padding: 3px 10px; border-radius: 7px; background: rgba(18, 18, 17, .85); font: 700 .9rem/1.1 var(--sans); color: var(--dt-paper-2); }
 .hand-call b { color: #FFE3A0; } .hand-call.r5 b, .hand-call.r6 b, .hand-call.r7 b, .hand-call.r8 b { color: #fff; text-shadow: 0 0 14px #E9B949, 0 0 40px #FF3832, 0 6px 0 rgba(0, 0, 0, .45); }
-.tier b { font-size: clamp(2rem, 6vh, 3.4rem); color: #5fd38d; text-shadow: 0 0 16px rgba(95, 211, 141, .9), 0 5px 0 rgba(0, 0, 0, .45); }
+.tier b { font-size: min(clamp(2rem, 6vh, 3.4rem), 11vw); color: #5fd38d; text-shadow: 0 0 16px rgba(95, 211, 141, .9), 0 5px 0 rgba(0, 0, 0, .45); }
 .tier.t2 b { color: #E9B949; text-shadow: 0 0 18px rgba(233, 185, 73, 1), 0 5px 0 rgba(0, 0, 0, .45); }
-.tier.t3 b { font-size: clamp(2.6rem, 8.5vh, 4.6rem); color: #fff; text-shadow: 0 0 12px #FF3832, 0 0 36px #FF3832, 0 0 70px #E9B949, 0 6px 0 rgba(0, 0, 0, .5); }
-.goal-call b { font-size: clamp(2.4rem, 7vh, 3.8rem); color: #FFE3A0; }
+.tier.t3 b { font-size: min(clamp(2.6rem, 8.5vh, 4.6rem), 12vw); color: #fff; text-shadow: 0 0 12px #FF3832, 0 0 36px #FF3832, 0 0 70px #E9B949, 0 6px 0 rgba(0, 0, 0, .5); }
+.goal-call b { font-size: min(clamp(2.4rem, 7vh, 3.8rem), 13vw); color: #FFE3A0; }
 .ok-call b { color: #b9ffd2; text-shadow: 0 0 14px rgba(95, 211, 141, 1), 0 0 34px rgba(95, 211, 141, .6), 0 5px 0 rgba(0, 0, 0, .45); }
 .ko-call b { color: #ffd0ce; text-shadow: 0 0 14px rgba(255, 56, 50, 1), 0 0 34px rgba(255, 56, 50, .6), 0 5px 0 rgba(0, 0, 0, .45); }
 .round-banner { background: radial-gradient(55% 38% at 50% 50%, rgba(120, 84, 12, .45), transparent 70%); }

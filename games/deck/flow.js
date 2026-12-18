@@ -295,7 +295,7 @@ async function play() {
   S.total += gain; $('total').textContent = num(Math.round(S.total)); punch($('total'), 1.3, -3, 520); void roomReport();
   { // Según lo que pesa la mano frente al objetivo de la ronda: Gut! · Stark! · Wahnsinn!
     const q = gain / S.goal, tier = q >= 1 ? ['Wahnsinn!', 't3'] : q >= .6 ? ['Stark!', 't2'] : q >= .3 ? ['Gut!', 't1'] : null;
-    if (tier) { const sb = box($('score')); callout(`<b lang="de">${tier[0]}</b>`, { at: { x: sb.cx + sb.w * .9, y: sb.cy + 46 }, cls: `tier ${tier[1]}`, ms: 1300 }); if (tier[1] === 't3') { flash('#fff', .35, 420); crt.noise(200, .14); [0, 4, 7, 12, 16].forEach((n, i) => snd.tone(523 * 2 ** (n / 12), .3, .05, { at: i * .05 })); } else snd.up(tier[1] === 't2' ? 9 : 6); }
+    if (tier) { const rb = box($('read')); callout(`<b lang="de">${tier[0]}</b>`, { at: { x: rb.cx, y: rb.cy - 8 }, cls: `tier ${tier[1]}`, ms: 1300 }); if (tier[1] === 't3') { flash('#fff', .35, 420); crt.noise(200, .14); [0, 4, 7, 12, 16].forEach((n, i) => snd.tone(523 * 2 ** (n / 12), .3, .05, { at: i * .05 })); } else snd.up(tier[1] === 't2' ? 9 : 6); }
   }
   // El total vuela al marcador y el marcador sube a golpes
   const D = effects ? clamp(380 + gain * .7, 420, 1150) : 40, t0 = performance.now(); let tk = 0;
@@ -335,7 +335,7 @@ function end(won) {
     if (effects) {
       bankTo = S.bank - gain; const rows = [...$('endP').querySelectorAll('.rc')];
       rows.forEach((r, i) => { r.style.opacity = 0; setTimeout(() => { if (run !== S.run || !r.isConnected) return; r.style.opacity = ''; anim(r, [{ translate: '-40px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 360, easing: SPRING }); const b = r.querySelector('b'), v = Number(b.textContent.slice(1)); const last = i === rows.length - 1;
-        if (last) { snd.slam(.22); shake(.22); punch(b, 1.5, -4, 560); const p = box(b), to = box($('bankv')); fx.ring(p.cx, p.cy, '#E9B949', 90, 6); chipsFor(gain).slice(0, 10).forEach((c, k) => setTimeout(() => run === S.run && fly(c, p, to, 460).then(() => { if (run === S.run) { bankTo = S.bank - Math.round(gain * (1 - (k + 1) / Math.min(10, chipsFor(gain).length))); } }), 260 + k * 60)); setTimeout(() => { if (run === S.run) bankTo = S.bank; }, 1200); }
+        if (last) { snd.slam(.22); shake(.22); punch(b, 1.5, -4, 560); const p = box(b), to = box($('bank').offsetParent ? $('bankv') : $('total')); /* en el móvil el montón no se ve: las fichas van al marcador de la partida */ fx.ring(p.cx, p.cy, '#E9B949', 90, 6); chipsFor(gain).slice(0, 10).forEach((c, k) => setTimeout(() => run === S.run && fly(c, p, to, 460).then(() => { if (run === S.run) { bankTo = S.bank - Math.round(gain * (1 - (k + 1) / Math.min(10, chipsFor(gain).length))); } }), 260 + k * 60)); setTimeout(() => { if (run === S.run) bankTo = S.bank; }, 1200); }
         else { snd.chip(); snd.up(i); countUp(b, v, 300).then(() => { if (b.isConnected) b.textContent = `+${v}`; }); } }, 700 + i * 260); });
     } else bankTo = S.bank;
     if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => run === S.run && !$('end').hidden && $('end').dataset.shop !== 'true' && fx.suits(g.width * rnd(.1, .9), -20, 16), i * 260); }
@@ -376,6 +376,7 @@ function newRun() {
 }
 function startGame({ base, topics, mode, best = 0, runs = 0, correct = 0, answered = 0, tq = {} }) {
   for (const p of document.querySelectorAll('.panel:not(.rules)')) p.hidden = true; game.dataset.panel = ''; game.dataset.mode = mode;
+  homeK?.setAnimationsEnabled(false); lobbyK?.setAnimationsEnabled(false); // los Klaus de los paneles escondidos dejan de dibujar
   Object.assign(S, { base, topics: topics.length ? topics : Object.keys(GROUPS), mode, best, runs, correct, answered, tq: structuredClone(tq) }); $('mHome').textContent = mode === 'room' ? 'Salir de la sala' : 'Salir al inicio';
   newRun(); void crt.on();
 }
