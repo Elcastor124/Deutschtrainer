@@ -79,6 +79,8 @@ const STATES = {
   COMBO:    { label: 'Racha',     hint: 'Racha de aciertos: entran el arpegio y el solista.',                           mix: { pads: .9, keys: 1, bass: 1, drums: 1, lead: 1, arp: 1 } },
   BOSS:     { label: 'Prüfung',   hint: 'Ronda jefe: en el boceto es todo a tope; en la pieza completa tendrá su propia capa de tensión.', mix: { pads: .6, keys: 1, bass: 1.15, drums: 1.2, lead: 1, arp: 1.1 } },
 };
+// Los stems sumados llegan a +1,3 dBFS en el estado más cargado: este margen fijo deja el pico en −1,2 dBFS a volumen máximo.
+const HEADROOM = 0.75;
 const NAMES = { keys: 'Teclado', bass: 'Bajo', lead: 'Solista', arp: 'Pluck y arpegio', pads: 'Pad', drums: 'Batería' };
 const $ = (id) => document.getElementById(id);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } } };
@@ -88,10 +90,9 @@ let state = 'QUESTION', pending = null, solo = {}, vol = store.get('dt:music:vol
 
 async function load() {
   manifest = await (await fetch(BASE + 'manifest.json')).json();
-  ctx = new AudioContext();
-  master = ctx.createGain(); master.gain.value = muted ? 0 : vol;
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .2;
-  master.connect(comp).connect(ctx.destination);
+  ctx = new AudioContext({ sampleRate: 44100 });      // la misma frecuencia que los stems: el bucle es exacto a la muestra
+  master = ctx.createGain(); master.gain.value = muted ? 0 : vol * HEADROOM;
+  master.connect(ctx.destination);
   await Promise.all(manifest.stems.map(async (s) => { buffers[s] = await ctx.decodeAudioData(await (await fetch(`${BASE}${s}.ogg`)).arrayBuffer()); }));
   $('status').textContent = `Listo · ${manifest.bars} compases · ${manifest.seconds.toFixed(1)} s por vuelta`;
   $('bars').innerHTML = Array.from({ length: manifest.bars }, (_, i) => `<span class="${i >= 8 ? 'b' : ''}">${i + 1}</span>`).join('');
@@ -115,12 +116,13 @@ function start() {
 function stop() { for (const s of sources) { try { s.stop(); } catch { /* ya parada */ } } sources = []; playing = false; pending = null; }
 /** Segundo (del reloj de audio) en que empieza el próximo compás. */
 function nextBar() { const pos = (ctx.currentTime - startedAt) % manifest.seconds; return ctx.currentTime + (Math.ceil((pos + 0.03) / manifest.bar_seconds) * manifest.bar_seconds - pos); }
-function apply(at) { for (const s of manifest.stems) { const g = gains[s]?.gain; if (!g) continue; g.cancelScheduledValues(at); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(target(s), at + 0.35); } }
+function apply(at, k = state) { for (const s of manifest.stems) { const g = gains[s]?.gain; if (!g) continue; const to = solo[s] === false ? 0 : STATES[k].mix[s] ?? 0; g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(to, at + 0.35); } }
 function setState(k) {
   if (!playing) { state = k; refresh(); return; }
   pending = k; refresh();
-  const at = nextBar();                         // el cambio entra con el compás siguiente
-  setTimeout(() => { if (pending !== k) return; state = k; pending = null; apply(ctx.currentTime); refresh(); }, Math.max(0, (at - ctx.currentTime) * 1000 - 20));
+  const at = nextBar();                         // el cambio entra con el compás siguiente…
+  apply(at, k);                                 // …y se programa en el reloj de audio, que no se retrasa aunque la pestaña esté oculta
+  setTimeout(() => { if (pending !== k) return; state = k; pending = null; refresh(); }, Math.max(0, (at - ctx.currentTime) * 1000));
 }
 function refresh() {
   for (const b of document.querySelectorAll('.state')) { b.setAttribute('aria-pressed', b.dataset.k === state); b.classList.toggle('next', b.dataset.k === pending); }
@@ -134,9 +136,9 @@ $('play').onclick = async () => {
 $('states').onclick = (e) => { const b = e.target.closest('.state'); if (b) setState(b.dataset.k); };
 $('stems').onclick = (e) => { const b = e.target.closest('.stem'); if (!b) return; const s = b.dataset.s; solo[s] = solo[s] === false; if (playing) apply(ctx.currentTime); paint(); };
 $('vol').value = vol;
-$('vol').oninput = (e) => { vol = Number(e.target.value); store.set('dt:music:vol', vol); if (master && !muted) master.gain.setTargetAtTime(vol, ctx.currentTime, .03); };
+$('vol').oninput = (e) => { vol = Number(e.target.value); store.set('dt:music:vol', vol); if (master && !muted) master.gain.setTargetAtTime(vol * HEADROOM, ctx.currentTime, .03); };
 const paintMute = () => { $('mute').setAttribute('aria-pressed', muted); $('mute').textContent = muted ? 'Activar sonido' : 'Silenciar'; };
-$('mute').onclick = () => { muted = !muted; store.set('dt:music:muted', muted); if (master) master.gain.setTargetAtTime(muted ? 0 : vol, ctx.currentTime, .03); paintMute(); };
+$('mute').onclick = () => { muted = !muted; store.set('dt:music:muted', muted); if (master) master.gain.setTargetAtTime(muted ? 0 : vol * HEADROOM, ctx.currentTime, .03); paintMute(); };
 paintMute();
 setInterval(() => { if (!playing) { for (const s of $('bars').children) s.classList.remove('on'); return; } const bar = Math.floor(((ctx.currentTime - startedAt) % manifest.seconds) / manifest.bar_seconds); [...$('bars').children].forEach((s, i) => s.classList.toggle('on', i === bar)); }, 80);
 load().catch((e) => { $('status').textContent = `No se han podido cargar los stems: ${e.message}`; });
