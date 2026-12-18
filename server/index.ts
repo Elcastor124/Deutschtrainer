@@ -16,6 +16,7 @@ import { jengaPull, taskCtl, taskPick, taskText } from './tasks.ts';
 import { openPractice } from './practice-session.ts';
 import { Store, type Profile } from './store.ts';
 import { createBoxingHandler } from './boxing.ts';
+import { createDeckHandler } from './deck.ts';
 import { createRoadHandler } from './road.ts';
 import { createHorenHandler, HOREN_CONTENTS } from './horen.ts';
 import { createLesenHandler, LESEN_CONTENTS } from './lesen.ts';
@@ -467,6 +468,8 @@ const boxingHandler = createBoxingHandler({
     activity: (profile, a) => { if (isAccountProfile(profile)) progressHandler.log.activity(profile, a); },
   },
 });
+// Deutsch Deck: salas de clase (el juego vive en public/deck/index.html).
+const deckHandler = createDeckHandler({ dataDir: DATA_DIR, ip: (req) => guard.ip(req), guard });
 const server = createServer((req, res) => {
   // Un fallo en una petición HTTP nunca debe tumbar el proceso (y con él todas las salas en curso).
   try { serve(req, res); } catch (e) {
@@ -630,6 +633,7 @@ function serve(req: IncomingMessage, res: ServerResponse) {
   if (lesen003Handler(req, res)) return;
   if (learning(req, res)) return;
   if (boxingHandler(req, res)) return;
+  if (deckHandler(req, res)) return;
   const url = new URL(req.url ?? '/', 'http://x');
   if (url.pathname === '/api/info') {
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -695,7 +699,8 @@ function serve(req: IncomingMessage, res: ServerResponse) {
     res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
     return res.end('Falta compilar el cliente: ejecuta «npm run build».');
   }
-  let file = resolveStatic(DIST, url.pathname);
+  // Deutsch Deck es una página aparte (no la app de React): /deck y /deck/ sirven su index.html.
+  let file = url.pathname === '/deck' || url.pathname === '/deck/' ? join(DIST, 'deck', 'index.html') : resolveStatic(DIST, url.pathname);
   if (!file) { res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Petición no válida.'); }
   // robots.txt y sitemap.xml se generan aquí (antes caían en la app y devolvían HTML).
   if (url.pathname === '/robots.txt' || url.pathname === '/sitemap.xml') {

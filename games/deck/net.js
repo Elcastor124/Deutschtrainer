@@ -1,0 +1,189 @@
+// ═════════ Inicio, salas de clase y pantalla del profesor ═════════
+// La partida corre aquí; el servidor (/api/deck/…) solo reparte la semilla común, la hora de salida y el ranking.
+const LS = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set: (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } },
+};
+const ROOM = { code: null, me: null, key: null, view: null, off: 0, loop: 0, beat: 0, busy: false };
+async function api(path, body) {
+  let r;
+  try { r = await fetch(`/api/deck/${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }); }
+  catch { throw new Error('Sin conexión con el servidor. Revisa el wifi y vuelve a probar.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || `Error ${r.status}`), { gone: !!j.gone });
+  if (j.room) { ROOM.view = j.room; ROOM.off = j.room.now - Date.now(); }
+  return j;
+}
+const nowSrv = () => Date.now() + ROOM.off;
+const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const ord = (n) => `${n}.º`;
+const setUrl = (q) => { try { history.replaceState(null, '', `/deck${q ? `?${q}` : ''}`); } catch { /* file:// */ } };
+
+// ───────── Paneles ─────────
+function panel(id) { for (const p of document.querySelectorAll('.panel:not(.rules)')) p.hidden = p.id !== id; game.dataset.panel = id ?? ''; }
+function rules(on = true) { $('rules').hidden = !on; if (on) $('rules').querySelector('.key').focus({ preventScroll: true }); }
+let homeMode = 'solo';
+function homeView(which) {
+  $('homeMain').hidden = which !== 'main'; $('joinF').hidden = which !== 'join'; $('topicsF').hidden = which !== 'topics';
+  if (which === 'join') { const c = $('joinCode'); c.value ||= (new URLSearchParams(location.search).get('sala') ?? LS.get('dd:last')?.code ?? '').toUpperCase().slice(0, 4); $('joinName').value ||= LS.get('dd:name') ?? ''; (c.value ? $('joinName') : c).focus(); }
+  if (which === 'main') $('homeMain').querySelector('.key').focus({ preventScroll: true });
+}
+function goHome() {
+  stopRoom(); stopGame(); ROOM.code = ROOM.me = ROOM.key = null; setUrl(''); panel('home'); homeView('main'); $('roomPill').hidden = true;
+  bg.want = bg.rest; game.dataset.mode = 'home';
+}
+function stopGame() { clear(); phase('inicio'); $('klauses').innerHTML = ''; }
+
+// ───────── Temas y duración ─────────
+let pickTopics = LS.get('dd:topics') ?? Object.keys(GROUPS), pickMin = 15;
+function topicChips() {
+  const T = $('topics'); T.innerHTML = Object.entries(GROUPS).map(([id, g]) => `<button type="button" class="topic" data-t="${id}" aria-pressed="${pickTopics.includes(id)}"><b lang="de">${g.de}</b><span>${g.es}</span></button>`).join('')
+    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos</b><span>o ninguno</span></button>`;
+  T.onclick = (e) => {
+    const b = e.target.closest('.topic'); if (!b) return; snd.key();
+    if (b.dataset.t === '*') pickTopics = pickTopics.length === Object.keys(GROUPS).length ? [] : Object.keys(GROUPS);
+    else pickTopics = pickTopics.includes(b.dataset.t) ? pickTopics.filter((t) => t !== b.dataset.t) : [...pickTopics, b.dataset.t];
+    T.querySelectorAll('.topic[data-t]').forEach((x) => x.dataset.t !== '*' && x.setAttribute('aria-pressed', pickTopics.includes(x.dataset.t)));
+    $('topicsErr').textContent = '';
+  };
+}
+function minuteChips(box, current, onPick) {
+  box.innerHTML = [5, 10, 15, 20, 30].map((m) => `<button type="button" class="chipbtn" data-m="${m}" aria-pressed="${m === current}">${m} min</button>`).join('');
+  box.onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; snd.key(); box.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-pressed', x === b)); onPick(Number(b.dataset.m)); };
+}
+function topicsView(mode) {
+  homeMode = mode; topicChips(); homeView('topics');
+  $('topicsH').textContent = mode === 'create' ? 'Sala de clase: ¿qué temas entran?' : '¿Qué temas entran?';
+  $('minutesBox').hidden = mode !== 'create'; if (mode === 'create') minuteChips($('minutes'), pickMin, (m) => { pickMin = m; });
+  $('topicsGo').textContent = mode === 'create' ? 'Crear la sala' : 'Empezar';
+}
+$('topicsGo').onclick = async () => {
+  if (!pickTopics.length) { $('topicsErr').textContent = 'Elige al menos un tema.'; return; }
+  LS.set('dd:topics', pickTopics);
+  if (homeMode === 'solo') return startGame({ base: Math.random().toString(36).slice(2, 10), topics: pickTopics, mode: 'solo' });
+  const b = $('topicsGo'); b.disabled = true;
+  try { const j = await api('room', { topics: pickTopics, minutes: pickMin }); LS.set(`dd:key:${j.room.code}`, j.key); openScreen(j.room.code, j.key); }
+  catch (e) { $('topicsErr').textContent = e.message; } finally { b.disabled = false; }
+};
+
+// ───────── Alumno: entrar, esperar, jugar ─────────
+$('joinCode').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 4); });
+$('joinF').addEventListener('submit', async (e) => {
+  e.preventDefault(); const code = $('joinCode').value.trim().toUpperCase(), name = $('joinName').value.trim(); $('joinErr').textContent = '';
+  if (code.length !== 4) { $('joinErr').textContent = 'El código tiene 4 letras o números.'; return; }
+  if (!name) { $('joinErr').textContent = 'Escribe tu nombre.'; return; }
+  const b = $('joinF').querySelector('[type=submit]'); b.disabled = true;
+  try {
+    const j = await api(`room/${code}/join`, { name }); LS.set('dd:name', name);
+    LS.set('dd:last', { code, ...j.me }); enterRoom(code, j.me);
+  } catch (err) { $('joinErr').textContent = err.message; snd.bad(); } finally { b.disabled = false; }
+});
+function enterRoom(code, me) {
+  ROOM.code = code; ROOM.me = me; setUrl(`sala=${code}`); game.dataset.mode = 'room';
+  const v = ROOM.view; if (!v) return;
+  if (v.status === 'live') return playRoom();
+  if (v.status === 'ended') return finalView();
+  panel('lobby'); $('lobbyCode').textContent = code; $('lobbyName').textContent = me.name; lobbyDraw();
+  stopRoom(); ROOM.loop = setInterval(async () => { try { await api(`room/${code}`); } catch (e) { if (e.gone) roomGone(); return; } if (ROOM.code !== code) return; if (ROOM.view.status === 'live') playRoom(); else if (ROOM.view.status === 'ended') finalView(); else lobbyDraw(); }, 2000);
+}
+function lobbyDraw() {
+  const ps = ROOM.view.players; $('lobbyP').textContent = `Esperando a que el profe dé la salida… ${ps.length} ${ps.length === 1 ? 'persona' : 'personas'} en la sala.`;
+  $('lobbyPeople').innerHTML = ps.map((p) => `<li class="${p.id === ROOM.me.id ? 'me' : ''}">${esc(p.name)}</li>`).join('');
+}
+function playRoom() {
+  stopRoom(); const v = ROOM.view, mine = v.players.find((p) => p.id === ROOM.me.id);
+  startGame({ base: v.seed, topics: v.topics, mode: 'room', best: mine?.best ?? 0, runs: mine?.runs ?? 0, correct: mine?.correct ?? 0, answered: mine?.answered ?? 0 });
+  $('roomPill').hidden = false; $('roomCode').textContent = `Sala ${ROOM.code}`; roomHud();
+  ROOM.loop = setInterval(roomHud, 500);
+  ROOM.beat = setInterval(async () => { try { await (S.over ? api(`room/${ROOM.code}`) : roomReport()); } catch { /* sigue jugando sin red */ } roomHud(); }, 6000);
+}
+function rankOf(v = ROOM.view) { const i = v.players.findIndex((p) => p.id === ROOM.me?.id); return i < 0 ? null : i + 1; }
+function roomHud() {
+  const v = ROOM.view; if (!v || !ROOM.me) return; const left = (v.endsAt ?? 0) - nowSrv();
+  $('roomClock').textContent = clock(left); $('roomClock').classList.toggle('low', left < 60_000);
+  const r = rankOf(); $('roomRank').textContent = r ? `${ord(r)} de ${v.players.length}` : '';
+  if (v.status === 'ended' || left <= 0) roomOver();
+}
+/** Informe de la partida al servidor (fire-and-forget; si no hay red, ya irá en el siguiente). */
+async function roomReport() {
+  if (S.mode !== 'room' || !ROOM.code || !ROOM.me || ROOM.busy) return;
+  ROOM.busy = true;
+  try { await api(`room/${ROOM.code}/report`, { token: ROOM.me.token, score: Math.round(S.total), stage: S.stage, run: Math.max(1, S.runs), correct: S.correct, answered: S.answered, topics: S.tq }); }
+  catch { /* sin red: se reintenta */ } finally { ROOM.busy = false; }
+}
+async function roomOver() {
+  if (S.over === 'room') return; S.over = 'room'; stopRoom(); await roomReport().catch(() => {}); try { await api(`room/${ROOM.code}`); } catch { /* último ranking conocido */ }
+  stopGame(); finalView();
+}
+let finalK = null;
+function finalView() {
+  stopRoom(); panel('final'); $('roomPill').hidden = true; const v = ROOM.view, r = rankOf(v), me = v.players.find((p) => p.id === ROOM.me?.id);
+  slam($('finalT'), 'Zeit um!'); snd.win();
+  $('finalP').innerHTML = me ? `Has quedado <b>${ord(r)}</b> de ${v.players.length} con <b>${num(me.best)}</b> puntos (ronda ${me.bestStage || 1}) · ${me.correct}/${me.answered} aciertos.` : 'La sala ha terminado.';
+  $('finalRank').innerHTML = rankRows(v.players.slice(0, 8), ROOM.me?.id);
+  finalK ??= KlausWeb.create($('finalKlaus'), { skin: 'royal', state: 'celebrating', fps: 30, animations: effects });
+  finalK.setSkin(r && r <= 3 ? 'royal' : 'default'); finalK.setState(r && r <= 3 ? 'celebrating' : 'happy');
+  if (!ROOM.me) return;
+  const code = ROOM.code; $('finalWait').hidden = false;
+  ROOM.loop = setInterval(async () => {
+    try { await api(`room/${code}`); } catch (e) { if (e.gone) { stopRoom(); $('finalWait').hidden = true; } return; }
+    if (ROOM.code !== code) return;
+    if (ROOM.view.status === 'live') { $('finalWait').hidden = true; playRoom(); }
+    else $('finalRank').innerHTML = rankRows(ROOM.view.players.slice(0, 8), ROOM.me?.id);
+  }, 3000);
+}
+/** La sala ya no existe (caducó): de vuelta al inicio, con el aviso en el formulario de entrada. */
+function roomGone() { LS.set('dd:last', null); goHome(); homeView('join'); $('joinErr').textContent = 'Esa sala ya no existe. Pide el código nuevo al profe.'; }
+function stopRoom() { clearInterval(ROOM.loop); clearInterval(ROOM.beat); ROOM.loop = ROOM.beat = 0; }
+const rankRows = (ps, meId) => ps.map((p, i) => `<li class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output></li>`).join('');
+
+// ───────── Profesor: pantalla para el proyector ─────────
+function openScreen(code, key) {
+  stopRoom(); ROOM.code = code; ROOM.key = key ?? LS.get(`dd:key:${code}`); ROOM.me = null; setUrl(`pantalla=${code}`); panel('screen'); game.dataset.mode = 'screen';
+  $('screenUrl').textContent = `${location.host}/deck`; $('screenCode').textContent = code; $('screenTools').hidden = !ROOM.key;
+  let seen = 0; const draw = () => {
+    const v = ROOM.view; if (!v) return; const live = v.status === 'live', ended = v.status === 'ended', left = (v.endsAt ?? 0) - nowSrv();
+    $('screenState').textContent = live ? 'Quedan' : ended ? 'Terminado' : 'Esperando'; $('screenClock').textContent = live ? clock(left) : ended ? '0:00' : `${v.minutes}:00`;
+    $('screenClock').classList.toggle('low', live && left < 60_000);
+    $('screenTopics').textContent = `Temas: ${v.topics.map((t) => GROUPS[t]?.de ?? t).join(' · ')}`;
+    $('screenStart').hidden = live; $('screenStart').textContent = ended ? 'Otra partida' : 'Dar la salida'; $('screenMinutes').hidden = live;
+    $('screenMore').hidden = !live; $('screenEnd').hidden = !live;
+    $('screenEmpty').hidden = v.players.length > 0; $('ranking').innerHTML = rankRows(v.players);
+    $('ranking').querySelectorAll('li').forEach((li, i) => { li.insertAdjacentHTML('beforeend', `<i class="dot${v.players[i].live ? ' on' : ''}" title="${v.players[i].live ? 'Jugando ahora' : 'Sin conexión'}"></i>`); });
+    if (v.players.length > seen) { if (seen) snd.chip(); seen = v.players.length; }
+    const TS = $('tstats'), st = Object.entries(v.stats ?? {}).filter(([, [, n]]) => n > 0).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
+    TS.hidden = !ended || !st.length;
+    if (!TS.hidden) TS.innerHTML = `<h3>Lo que más ha costado</h3>${st.map(([t, [ok, n]]) => { const p = Math.round((ok / n) * 100); return `<div class="ts${p < 60 ? ' bad' : p < 80 ? ' mid' : ''}"><b lang="de">${esc(GROUPS[t]?.de ?? t)}</b><i style="--p:${p}%"></i><span>${p}% · ${ok}/${n}</span></div>`; }).join('')}`;
+    const P = $('podium'); P.hidden = !ended || !v.players.length;
+    if (ended && P.dataset.done !== String(v.endsAt)) {
+      P.dataset.done = String(v.endsAt); const top = v.players.slice(0, 3);
+      P.innerHTML = [1, 0, 2].filter((i) => top[i]).map((i) => `<div class="pod pod${i + 1}"><span class="pod-n">${esc(top[i].name)}</span><b>${num(top[i].best)}</b><i>${i + 1}</i></div>`).join('');
+      snd.win(); if (effects) { const g = gr(); for (let i = 0; i < 8; i++) setTimeout(() => fx.suits(g.width * rnd(.1, .9), -20, 18), i * 240); }
+    }
+    if (live && left <= 0) void api(`room/${code}`).then(draw, () => {});
+  };
+  minuteChips($('screenMinutes'), ROOM.view?.minutes ?? pickMin, (m) => { pickMin = m; });
+  const act = async (path, body) => { try { await api(`room/${code}/${path}`, { key: ROOM.key, ...body }); snd.slam(.2); draw(); } catch (e) { alert(e.message); } };
+  $('screenStart').onclick = () => act('start', { minutes: pickMin });
+  $('screenMore').onclick = () => act('extend', { minutes: 3 });
+  $('screenEnd').onclick = () => { if (confirm('¿Terminar la partida ahora?')) act('end'); };
+  const tick = async () => { try { await api(`room/${code}`); } catch (e) { $('screenEmpty').hidden = false; $('screenEmpty').textContent = e.message; if (e.gone) stopRoom(); return; } draw(); };
+  void tick(); ROOM.loop = setInterval(tick, 2000); ROOM.beat = setInterval(draw, 500);
+}
+
+// ───────── Arranque y botones del inicio ─────────
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-h]'); if (!b) return; const h = b.dataset.h;
+  if (h === 'solo') topicsView('solo'); else if (h === 'create') topicsView('create'); else if (h === 'join') homeView('join'); else if (h === 'back') homeView('main');
+  else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome();
+});
+async function boot() {
+  const q = new URLSearchParams(location.search), screen = q.get('pantalla')?.toUpperCase(), sala = q.get('sala')?.toUpperCase(), last = LS.get('dd:last');
+  game.dataset.mode = 'home'; phase('inicio');
+  if (screen && /^[A-Z2-9]{4}$/.test(screen)) { try { await api(`room/${screen}`); return openScreen(screen); } catch { /* sala caducada: al inicio */ } }
+  panel('home'); homeView(sala ? 'join' : 'main');
+  if (sala && last?.code === sala && last.token) {
+    try { await api(`room/${sala}`); if (ROOM.view.players.some((p) => p.id === last.id)) return enterRoom(sala, last); } catch { /* sala caducada */ }
+  }
+  if (!LS.get('dd:rules') && !sala) setTimeout(() => rules(true), 600);
+}

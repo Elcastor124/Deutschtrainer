@@ -268,6 +268,8 @@ html.dt-intro-lock { --dt-boot: 1900ms; }
 /* Juegos */
 .dt-games { scroll-margin-top: 80px; outline: none; }
 .dt-games-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dt-game.g-deck { margin-bottom: 14px; }
+.dt-game.g-deck .dt-game-art { aspect-ratio: auto; height: clamp(130px, 16vw, 190px); }
 .dt-game { display: grid; gap: 8px; align-content: start; padding: 0 0 26px; border-radius: var(--dt-r-lg); background: var(--dt-ink-1); border: 1px solid var(--dt-hair); color: var(--dt-paper); text-decoration: none; overflow: hidden; transition: transform 400ms var(--dt-ease), border-color 200ms, box-shadow 400ms; }
 .dt-game > :not(.dt-game-art) { margin-inline: 24px; }
 .dt-game:hover { transform: translateY(-6px); border-color: var(--dt-hair-2); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
