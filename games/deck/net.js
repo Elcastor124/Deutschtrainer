@@ -118,14 +118,53 @@ function playRoom() {
   $('roomPill').hidden = false; $('roomCode').textContent = `Sala ${ROOM.code}`; roomHud();
   ROOM.loop = setInterval(roomHud, 500);
   S.goalSeen = v.goal?.reached ?? 0; classGoal();
-  ROOM.beat = setInterval(async () => { try { await (S.over ? api(`room/${ROOM.code}`) : roomReport()); } catch { /* sigue jugando sin red */ } roomHud(); }, 4000);
+  lastRank = null; ROOM.beat = setInterval(async () => { try { await (S.over ? api(`room/${ROOM.code}`) : roomReport()); } catch { /* sigue jugando sin red */ } roomHud(); }, 4000);
 }
 function rankOf(v = ROOM.view) { const i = v.players.findIndex((p) => p.id === ROOM.me?.id); return i < 0 ? null : i + 1; }
 function roomHud() {
   const v = ROOM.view; if (!v || !ROOM.me) return; const left = (v.endsAt ?? 0) - nowSrv();
   $('roomClock').textContent = clock(left); $('roomClock').classList.toggle('low', left < 60_000);
   const r = rankOf(); $('roomRank').textContent = r ? `${ord(r)} de ${v.players.length}` : '';
+  rivals(v, r);
   if (v.status === 'ended' || left <= 0) roomOver();
+}
+/** Quién va justo delante y justo detrás de ti, con la distancia. Si adelantas o te adelantan, se nota. */
+let lastRank = null;
+function rivals(v, r) {
+  const el = $('rivals'), ps = v.players, i = ps.findIndex((p) => p.id === ROOM.me?.id);
+  if (i < 0 || ps.length < 2 || S.over === 'room' || S.mode !== 'room') { el.hidden = true; lastRank = null; return; }
+  const mine = Math.max(ps[i].best, Math.round(S.total)), up = ps[i - 1], dn = ps[i + 1];
+  const gap = (n) => (n > 0 ? num(n) : '¡ya!');
+  const html = (up ? `<span class="rv rv-up" title="Va justo delante"><i>▲</i><b>${esc(up.name)}</b><em>${gap(up.best - mine)}</em></span>` : `<span class="rv rv-top"><i>★</i><b>Vas primero</b></span>`)
+    + (dn ? `<span class="rv rv-dn" title="Va justo detrás"><i>▼</i><b>${esc(dn.name)}</b><em>${num(Math.max(0, mine - dn.best))}</em></span>` : '');
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; el.hidden = false; }
+  if (lastRank !== null && r !== lastRank && S.phase !== 'inicio') {
+    const b = box(el);
+    if (r < lastRank && dn) { callout(`<b lang="de">Überholt!</b><small>pasas a ${esc(dn.name)} · ${ord(r)}</small>`, { at: { x: gr().width / 2, y: gr().height * .2 }, cls: 'ok-call', ms: 1500, size: .9 }); snd.good(); fx.burst(b.cx, b.cy, ['#5fd38d', '#E9B949', '#fff'], 30, 1.1); fx.ring(b.cx, b.cy, '#5fd38d', 90, 6); punch(el, 1.15, -2, 520); }
+    else if (r > lastRank && up) { toast('target', `<b>${esc(up.name)}</b> te ha adelantado<small>Vas ${ord(r)} · ¡a por ${esc(up.name)}!</small>`, 'bad'); snd.down(); punch(el, 1.12, 2, 420); }
+  }
+  lastRank = r;
+}
+/** Lo que te ha llegado de la sala y aún no ha actuado: el escudo que llevas y las cartas que caerán en tu próxima pregunta. */
+function hexBadges() {
+  const el = $('hexBadges'); if (!el) return; if (S.mode !== 'room' || !ROOM.code) { el.hidden = true; return; }
+  const items = [S.shield > 0 && ['shield', `Schutzschild${S.shield > 1 ? ` ×${S.shield}` : ''}`, 'good', 'Bloquea el próximo ataque'], S.hex?.bomb > 0 && ['bomb', 'Zeitbombe', 'bad', 'Tu próxima mecha arde casi el doble de rápido'], S.hex?.fog > 0 && ['fog', 'Nebel', 'bad', 'Tu próxima pregunta sale tapada 3 segundos']].filter(Boolean);
+  const html = items.map(([k, t, c, tip]) => `<span class="hx ${c}" title="${tip}"><i class="ico">${ICON[k]}</i><span lang="de">${t}</span></span>`).join('');
+  if (el.dataset.h === html) return; const had = el.dataset.h ?? ''; el.dataset.h = html; el.innerHTML = html; el.hidden = !html;
+  if (html.length > had.length) [...el.children].forEach((c) => punch(c, 1.3, -4, 520));
+}
+/** Una carta de la sala cruza la pantalla y estalla con su efecto. */
+async function hexFly(kind, blocked) {
+  if (!effects) return; const g = gr(), at = { cx: g.width / 2, cy: g.height * .26 }, run = S.run, A = INTERACT[kind];
+  await proj(`<i class="ico hex-ico">${ICON[kind] ?? ''}</i>`, { cx: g.width * rnd(.2, .8), cy: -80 }, at, { ms: 520, arc: -60, spin: 540, s0: .5, s1: 1.4, size: 96, trail: (x, y) => { fx.spark(x, y, 2); if (kind === 'bomb') fx.flame(x, y, 10, 1, .8); } });
+  if (run !== S.run) return; shake(.35); hitstop(60); fx.ring(at.cx, at.cy, blocked ? '#64d2ff' : A?.friendly ? '#5fd38d' : '#FF3832', 180, 9);
+  if (blocked) { callout(`<i class="ico">${ICON.shield}</i><b lang="de">Abgeprallt!</b><small>tu Schutzschild para la ${A?.de ?? ''}</small>`, { at: { x: at.cx, y: at.cy }, cls: 'hex-call good', ms: 1600 }); fx.burst(at.cx, at.cy, ['#64d2ff', '#fff'], 30, 1.2); snd.slam(.22); return; }
+  callout(`<i class="ico">${ICON[kind] ?? ''}</i><b lang="de">${A?.de ?? kind}!</b>`, { at: { x: at.cx, y: at.cy }, cls: `hex-call ${A?.friendly ? 'good' : 'bad'}`, ms: 1500 });
+  const bank = box($('bank').offsetParent ? $('bankv') : $('total')), sky = { cx: at.cx, cy: -60 };
+  if (kind === 'bomb') { fx.embers(at.cx, at.cy, 40); fx.smoke(at.cx, at.cy, 8); snd.burn(); }
+  else if (kind === 'fog') { for (let k = 0; k < 9; k++) fx.smoke(g.width * rnd(.1, .9), g.height * rnd(.2, .7), 4, 'rgba(200,205,215,.55)'); snd.whoosh(.6, .1); }
+  else if (kind === 'thief') chipsFor(20).slice(0, 6).forEach((v, k) => setTimeout(() => run === S.run && fly(v, bank, sky, 480), k * 70));
+  else if (kind === 'gift') chipsFor(25).slice(0, 6).forEach((v, k) => setTimeout(() => run === S.run && fly(v, sky, bank, 520), k * 70));
 }
 /** Informe de la partida al servidor (fire-and-forget; si no hay red, ya irá en el siguiente). */
 async function roomReport() {
@@ -141,10 +180,14 @@ function toast(icon, html, tone = '') {
   const t = document.createElement('div'); t.className = `toast ${tone}`; t.innerHTML = `<i class="ico">${ICON[icon] ?? ''}</i><span>${html}</span>`; $('toasts').append(t); setTimeout(() => t.remove(), 3900);
 }
 /** Llega una carta de otro jugador. El Schutzschild para las malas. */
+let hexNext = 0;
 function hexIn(h) {
   if (S.mode !== 'room' || S.over === 'room') return; const who = esc(h.from), A = INTERACT[h.kind];
-  if (h.kind !== 'gift' && S.shield > 0) { S.shield--; toast('shield', `Tu Schutzschild para la <b lang="de">${A.de}</b> de ${who}<small>¡Rebotada!</small>`, 'good'); snd.slam(.2); return; }
-  flash(h.kind === 'gift' ? '#5fd38d' : '#FF3832', .28, 520); shake(.3);
+  // Si llegan varias a la vez, cada una cruza la pantalla a su turno
+  const now = performance.now(), wait = Math.max(0, hexNext - now); hexNext = now + wait + 1100;
+  const show = (blocked) => setTimeout(() => { if (S.over !== 'room') void hexFly(h.kind, blocked); }, wait);
+  if (h.kind !== 'gift' && S.shield > 0) { S.shield--; toast('shield', `Tu Schutzschild para la <b lang="de">${A.de}</b> de ${who}<small>¡Rebotada!</small>`, 'good'); snd.slam(.2); show(true); hexBadges(); return; }
+  flash(h.kind === 'gift' ? '#5fd38d' : '#FF3832', .28, 520); shake(.3); show(false);
   if (h.kind === 'gift') { S.bank += 25; bankTo = S.bank - S.bet; toast('gift', `${who} te regala <b>25 fichas</b><small lang="de">Geschenk!</small>`, 'good'); snd.good(); punch($('bankv'), 1.4, -4, 520); }
   else if (h.kind === 'thief') { const n = Math.min(20, S.bank); S.bank -= n; bankTo = S.bank - S.bet; toast('thief', `${who} te ha robado <b>${n} fichas</b><small lang="de">Taschendieb!</small>`, 'bad'); snd.bad(); shake(.3); }
   else { S.hex[h.kind] = (S.hex[h.kind] ?? 0) + 1; toast(h.kind, `${who} te manda <b lang="de">${A.de}</b><small>${A.es.replace('su próxima', 'tu próxima')}</small>`, 'bad'); snd.glitch(); crt.tear(220, .12); }
@@ -206,7 +249,7 @@ function openScreen(code, key) {
   stopRoom(); ROOM.code = code; ROOM.key = key ?? LS.get(`dd:key:${code}`); ROOM.me = null; setUrl(`pantalla=${code}`); panel('screen'); game.dataset.mode = 'screen';
   $('screenUrl').textContent = `${location.host}/deck`; $('screenCode').textContent = code; $('screenTools').hidden = !ROOM.key;
   try { screenK ??= KlausWeb.create($('screenK'), { skin: 'royal', state: 'waving', fps: 24, animations: effects }); } catch { /* sin Klaus */ }
-  let seen = 0, feedAt = null, goalSeen = null; const draw = () => {
+  let seen = 0, feedAt = null, goalSeen = null, leadId = null; const draw = () => {
     const v = ROOM.view; if (!v) return; const live = v.status === 'live', ended = v.status === 'ended', left = (v.endsAt ?? 0) - nowSrv();
     // Lo que pasa en la sala se ve en grande en el proyector: cada ataque o regalo y cada objetivo común conseguido
     const fd = v.feed ?? [], last = fd.reduce((m, f) => Math.max(m, f.at), 0);
@@ -217,6 +260,10 @@ function openScreen(code, key) {
     const reached = v.goal?.reached ?? 0;
     if (goalSeen !== null && reached > goalSeen) { callout('<b>¡Objetivo de la clase!</b><small>+15 fichas para todos · Gemeinsam sind wir stark</small>', { cls: 'scr-call good', ms: 2600, size: 1.3 }); snd.win(); flash('#5fd38d', .25, 600); if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => fx.suits(g.width * rnd(.1, .9), -20, 16), i * 220); } }
     goalSeen = reached;
+    // Cambio de líder: la clase lo ve en grande
+    const lead = v.players[0];
+    if (live && leadId && lead && lead.id !== leadId && lead.best > 0) { callout(`<b>¡Nuevo líder!</b><small>${esc(lead.name)} · ${num(lead.best)} puntos</small>`, { cls: 'scr-call good', ms: 2200, size: 1.2 }); snd.win(); if (effects) { const g = gr(); fx.ring(g.width / 2, g.height / 2, '#E9B949', 320, 12, 1.6); } }
+    leadId = lead?.id ?? leadId;
     $('screenState').textContent = live ? 'Quedan' : ended ? 'Terminado' : 'Esperando'; $('screenClock').textContent = live ? clock(left) : ended ? '0:00' : `${v.minutes}:00`;
     $('screenClock').classList.toggle('low', live && left < 60_000);
     $('screenTopics').textContent = `Temas: ${v.topics.map((t) => GROUPS[t]?.de ?? t).join(' · ')}`;

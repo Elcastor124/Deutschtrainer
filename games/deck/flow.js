@@ -128,7 +128,7 @@ function hud() {
   bankTo = S.bank - S.bet; $('betv').textContent = num(S.bet); $('deckv').textContent = S.deck.length;
   const left = S.bank - S.bet; document.querySelectorAll('#chips .chip').forEach((b) => { b.disabled = S.phase !== 'apuesta' || S.busy || left < (Number(b.dataset.v) || 1); });
   document.querySelectorAll('.ticket').forEach((b) => { b.disabled = S.busy || S.bet < Math.min(5, S.bank) || (boss()?.id === 'schwer' && b.dataset.l !== 'schwer'); });
-  $('hBet').textContent = boss() && S.hands === S.handsMax ? `Prüfung · ${boss().rule}` : S.bank < 5 ? 'Sin fichas: esta pregunta va gratis' : S.bet < 5 ? 'Pon fichas para elegir pregunta' : 'Apuesta y elige tu pregunta'; $('betClear').disabled = S.bet === 0; tally(); buttons();
+  $('hBet').textContent = boss() && S.hands === S.handsMax ? `Prüfung · ${boss().rule}` : S.bank < 5 ? 'Sin fichas: esta pregunta va gratis' : S.bet < 5 ? 'Pon fichas para elegir pregunta' : 'Apuesta y elige tu pregunta'; $('betClear').disabled = S.bet === 0; tally(); buttons(); hexBadges();
 }
 const stroke = (i) => ['M4 3C6 14 3 25 6 37', 'M15 4c-1 11 2 21 0 33', 'M26 2c2 12-1 24 1 35', 'M37 4c-2 12 1 22 0 33', 'M1 30C14 22 27 15 40 8'][i % 5];
 function tally() {

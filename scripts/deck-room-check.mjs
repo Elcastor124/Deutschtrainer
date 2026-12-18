@@ -49,7 +49,8 @@ try {
   check(await A.eval(`__deck.S.max >= 3 && __deck.S.correct === 1 && __deck.S.answered === 1`), 'acertar deja jugar 3+ cartas y cuenta el acierto');
   await A.eval(`[...document.querySelectorAll('#cards .card')].slice(0, 5).forEach(c => c.click()); true`); await sleep(200);
   await A.eval(`document.getElementById('bPlay').click(); true`);
-  await A.until(`__deck.S.total > 0 && __deck.S.phase === 'apuesta'`, 'mano puntuada', 15000);
+  // Con un buen reparto la mano puede ganar la ronda de golpe: entonces Ana pasa al premio en vez de volver a apostar.
+  await A.until(`__deck.S.total > 0 && (__deck.S.phase === 'apuesta' || __deck.S.phase === 'gana')`, 'mano puntuada', 15000);
   const total = await A.eval(`__deck.S.total`);
   check(total > 0, `la mano suma a la partida (${total})`);
   // Ben falla una pregunta.

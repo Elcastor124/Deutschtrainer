@@ -146,7 +146,7 @@ async function buyNow(it, w, btn, run, slot) {
   // Las fichas cruzan la barra hasta la oferta y cae el sello de vendido
   if (effects && from) chipsFor(it.price).slice(0, 6).forEach((v, i) => setTimeout(() => run === S.run && fly(v, from, a, 380), i * 50));
   setTimeout(() => {
-    if (run !== S.run || !w.isConnected) return; const st = document.createElement('span'); st.className = 'stamp'; st.textContent = 'Verkauft'; w.append(st); snd.slam(.24); shake(.2); fx.burst(a.cx, a.cy, ['#E9B949', '#fff', '#FF3832'], 26, 1.1); fx.ring(a.cx, a.cy, '#FF3832', 110, 6);
+    if (run !== S.run || !w.isConnected) return; const st = document.createElement('span'); st.className = 'stamp'; st.textContent = it.kind === 'act' && !INTERACT[it.id].self ? 'Gesendet' : 'Verkauft'; w.append(st); snd.slam(.24); shake(.2); fx.burst(a.cx, a.cy, ['#E9B949', '#fff', '#FF3832'], 26, 1.1); fx.ring(a.cx, a.cy, '#FF3832', 110, 6);
     anim(st, [{ scale: 3, opacity: 0, rotate: '-30deg' }, { scale: 1, opacity: 1, rotate: '-14deg' }], { duration: 260, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'backwards' });
   }, effects && from ? 330 : 0);
   if (it.kind === 'klaus') {
@@ -157,8 +157,16 @@ async function buyNow(it, w, btn, run, slot) {
   } else if (it.kind === 'lv') { say('buy'); S.lv[it.id] = (S.lv[it.id] ?? 0) + 1; line(`<span lang="de">${HANDS[it.id][0]}</span> sube a nivel ${S.lv[it.id] + 1}.`); levelUp(it.id, w); }
   else if (it.kind === 'hand') { say('buy'); S.plusH++; line(`La próxima ronda tendrás ${BASE_HANDS + S.plusH} manos.`); }
   else if (it.kind === 'disc') { say('buy'); S.plusD++; line(`La próxima ronda tendrás ${BASE_DISC + S.plusD} descartes.`); }
-  else if (it.id === 'shield') { say('buy'); S.shield = (S.shield ?? 0) + 1; line('Llevas un Schutzschild: el próximo ataque rebota.'); }
-  else { const a = INTERACT[it.id]; say(a.friendly ? 'nice' : 'mean'); if (it.id === 'thief') { S.bank += 15; bankTo = S.bank; } line(`${a.de} enviada a ${esc(it.to.name)}.${it.id === 'thief' ? ' Te llevas 15 fichas.' : ''}`); }
+  else if (it.id === 'shield') { say('buy'); S.shield = (S.shield ?? 0) + 1; line('Llevas un Schutzschild: el próximo ataque rebota.'); hexBadges(); const k = w.querySelector('.lern'); if (effects && k) { const b = box(k); fx.ring(b.cx, b.cy, '#64d2ff', 140, 8); fx.burst(b.cx, b.cy, ['#64d2ff', '#fff'], 24, 1); } }
+  else {
+    const a = INTERACT[it.id]; say(a.friendly ? 'nice' : 'mean'); if (it.id === 'thief') { S.bank += 15; bankTo = S.bank; } line(`${a.de} enviada a ${esc(it.to.name)}.${it.id === 'thief' ? ' Te llevas 15 fichas.' : ''}`);
+    // La carta sale volando por arriba hacia su destino, dejando estela
+    const k = w.querySelector('.lern'); if (effects && k) {
+      snd.whoosh(.45, .1); const an = anim(k, [{ translate: '0 0', rotate: '0deg', scale: 1 }, { translate: '0 -24px', rotate: '-6deg', scale: 1.08, offset: .2 }, { translate: `${rnd(-80, 80)}px -115vh`, rotate: `${rnd(-30, 30)}deg`, scale: .5 }], { duration: 760, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+      fx.emit(() => { if (!k.isConnected) return; const b = box(k); fx.spark(b.cx, b.y + b.h, 2); if (!a.friendly) fx.flame(b.cx, b.y + b.h, b.w * .4, 1, .7); }, 760);
+      ended(an, 760).then(() => { if (run === S.run) callout(`<i class="ico">${ICON[it.id]}</i><b lang="de">${a.de}!</b><small>para ${esc(it.to.name)}</small>`, { at: { x: gr().width / 2, y: gr().height * .2 }, cls: `hex-call ${a.friendly ? 'good' : 'bad'}`, ms: 1400, size: .8 }); });
+    }
+  }
   $('endPick').querySelectorAll('.ware').forEach((x) => x.classList.remove('chosen')); shopLine();
 }
 /** La carta de jugada sube de nivel: brillo, números que saltan y nota ascendente. */
