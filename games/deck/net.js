@@ -20,7 +20,28 @@ const ord = (n) => `${n}.º`;
 const setUrl = (q) => { try { history.replaceState(null, '', `/deck${q ? `?${q}` : ''}`); } catch { /* file:// */ } };
 
 // ───────── Paneles ─────────
-function panel(id) { for (const p of document.querySelectorAll('.panel:not(.rules)')) p.hidden = p.id !== id; game.dataset.panel = id ?? ''; }
+function panel(id) {
+  for (const p of document.querySelectorAll('.panel:not(.rules)')) p.hidden = p.id !== id; game.dataset.panel = id ?? '';
+  if (id === 'home') homeDeco(); homeK?.setAnimationsEnabled(id === 'home' && effects); lobbyK?.setAnimationsEnabled(id === 'lobby' && effects);
+}
+// ───────── Inicio vivo: escalera real de Herz en abanico, Klaus repartiendo, fichas y palos que suben ─────────
+let homeK = null, lobbyK = null;
+function homeDeco() {
+  const F = $('homeFan'), H = $('home');
+  if (!F.dataset.on) {
+    F.dataset.on = '1';
+    F.innerHTML = [[10, 'herz'], [11, 'herz'], [12, 'herz'], [13, 'herz'], [14, 'herz']].map(([v, s], i) => `<span class="hslot" style="--i:${i - 2}">${staticCard(v, s)}</span>`).join('');
+    const SU = Object.keys(SUITS), COL = ['#FF3832', '#3E9A63', '#E9B949', '#F2F1EE'];
+    $('homeSuits').innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 61 + 7) % 100}%;--d:-${((i * 1.7) % 11).toFixed(1)}s;--t:${10 + ((i * 7) % 9)}s;--s:${14 + ((i * 11) % 28)}px;color:${COL[i % 4]}">${svgUse(SU[i % 4])}</i>`).join('');
+    $('homeChips').innerHTML = [50, 25, 10, 50, 25, 5, 10].map((v, i) => `<span class="chip" data-v="${v}" style="--s:52px;--i:${i}">${v}</span>`).join('');
+    H.addEventListener('pointermove', (e) => { if (!effects || e.pointerType !== 'mouse') return; H.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); H.style.setProperty('--my', (e.clientY / innerHeight - .5).toFixed(3)); });
+  }
+  try { homeK ??= KlausWeb.create($('homeK'), { skin: 'royal', state: 'waving', fps: 24, animations: effects }); homeK.setState('waving'); } catch { /* sin Klaus, el inicio sigue */ }
+  if (!effects) return;
+  [...F.children].forEach((c, i) => anim(c, [{ translate: '0 70vh', rotate: `${(i - 2) * 34}deg` }, { translate: '0 0', rotate: '0deg' }], { duration: 950, delay: 200 + i * 95, easing: SPRING, fill: 'backwards' }));
+  [...$('homeChips').children].forEach((c, i) => anim(c, [{ translate: '0 -60vh' }, { translate: '0 0' }], { duration: 700, delay: 500 + i * 70, easing: SPRING, fill: 'backwards' }));
+  const [a, b] = $('homeT').children; if (a && b) { slam(a, 'Deutsch', { gap: 42, hit: .05 }); setTimeout(() => !H.hidden && slam(b, 'Deck', { gap: 85, hit: .16 }), 360); }
+}
 function rules(on = true) { $('rules').hidden = !on; if (on) $('rules').querySelector('.key').focus({ preventScroll: true }); }
 let homeMode = 'solo';
 function homeView(which) {
@@ -84,11 +105,12 @@ function enterRoom(code, me) {
   if (v.status === 'live') return playRoom();
   if (v.status === 'ended') return finalView();
   panel('lobby'); $('lobbyCode').textContent = code; $('lobbyName').textContent = me.name; lobbyDraw();
+  try { lobbyK ??= KlausWeb.create($('lobbyK'), { skin: 'default', state: 'thinking', fps: 24, animations: effects }); lobbyK.setAnimationsEnabled(effects); } catch { /* sin Klaus */ }
   stopRoom(); ROOM.loop = setInterval(async () => { try { await api(`room/${code}`); } catch (e) { if (e.gone) roomGone(); return; } if (ROOM.code !== code) return; if (ROOM.view.status === 'live') playRoom(); else if (ROOM.view.status === 'ended') finalView(); else lobbyDraw(); }, 2000);
 }
 function lobbyDraw() {
   const ps = ROOM.view.players; $('lobbyP').textContent = `Esperando a que el profe dé la salida… ${ps.length} ${ps.length === 1 ? 'persona' : 'personas'} en la sala.`;
-  $('lobbyPeople').innerHTML = ps.map((p) => `<li class="${p.id === ROOM.me.id ? 'me' : ''}">${esc(p.name)}</li>`).join('');
+  liveList($('lobbyPeople'), ps.map((p) => `<li data-id="${esc(p.id)}" class="${p.id === ROOM.me.id ? 'me' : ''}">${esc(p.name)}</li>`).join(''));
 }
 function playRoom() {
   stopRoom(); const v = ROOM.view, mine = v.players.find((p) => p.id === ROOM.me.id);
@@ -143,7 +165,7 @@ function finalView() {
   stopRoom(); panel('final'); $('roomPill').hidden = true; const v = ROOM.view, r = rankOf(v), me = v.players.find((p) => p.id === ROOM.me?.id);
   slam($('finalT'), 'Zeit um!'); snd.win();
   $('finalP').innerHTML = me ? `Has quedado <b>${ord(r)}</b> de ${v.players.length} con <b>${num(me.best)}</b> puntos (ronda ${me.bestStage || 1}) · ${me.correct}/${me.answered} aciertos.` : 'La sala ha terminado.';
-  $('finalRank').innerHTML = rankRows(v.players.slice(0, 8), ROOM.me?.id);
+  liveList($('finalRank'), rankRows(v.players.slice(0, 8), ROOM.me?.id));
   finalK ??= KlausWeb.create($('finalKlaus'), { skin: 'royal', state: 'celebrating', fps: 30, animations: effects });
   finalK.setSkin(r && r <= 3 ? 'royal' : 'default'); finalK.setState(r && r <= 3 ? 'celebrating' : 'happy');
   if (!ROOM.me) return;
@@ -152,13 +174,28 @@ function finalView() {
     try { await api(`room/${code}`); } catch (e) { if (e.gone) { stopRoom(); $('finalWait').hidden = true; } return; }
     if (ROOM.code !== code) return;
     if (ROOM.view.status === 'live') { $('finalWait').hidden = true; playRoom(); }
-    else $('finalRank').innerHTML = rankRows(ROOM.view.players.slice(0, 8), ROOM.me?.id);
+    else liveList($('finalRank'), rankRows(ROOM.view.players.slice(0, 8), ROOM.me?.id));
   }, 3000);
 }
 /** La sala ya no existe (caducó): de vuelta al inicio, con el aviso en el formulario de entrada. */
 function roomGone() { LS.set('dd:last', null); goHome(); homeView('join'); $('joinErr').textContent = 'Esa sala ya no existe. Pide el código nuevo al profe.'; }
 function stopRoom() { clearInterval(ROOM.loop); clearInterval(ROOM.beat); ROOM.loop = ROOM.beat = 0; }
-const rankRows = (ps, meId) => ps.map((p, i) => `<li class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output></li>`).join('');
+const rankRows = (ps, meId, dots) => ps.map((p, i) => `<li data-id="${esc(p.id)}" class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output>${dots ? `<i class="dot${p.live ? ' on' : ''}" title="${p.live ? 'Jugando ahora' : 'Sin conexión'}"></i>` : ''}</li>`).join('');
+/**
+ * Redibuja una lista solo si ha cambiado. Las filas que ya estaban no vuelven a entrar: se deslizan de su sitio antiguo
+ * al nuevo (FLIP) y, si su número sube, dan un golpe. Las nuevas entran con su animación.
+ */
+function liveList(el, html) {
+  if (el.dataset.h === html) return; const old = new Map(), vals = new Map();
+  for (const li of el.children) if (li.dataset.id) { old.set(li.dataset.id, li.getBoundingClientRect().top); vals.set(li.dataset.id, li.querySelector('output')?.textContent); }
+  el.dataset.h = html; el.innerHTML = html;
+  for (const li of el.children) {
+    const id = li.dataset.id; if (!old.has(id)) continue; const o = li.querySelector('output'), up = o && vals.get(id) !== o.textContent;
+    li.style.animation = up && effects ? 'flash 1s var(--out) both' : 'none'; if (up) punch(o, 1.35, -3, 520);
+    const dy = old.get(id) - li.getBoundingClientRect().top;
+    if (effects && Math.abs(dy) > 2) { anim(li, [{ transform: `translateY(${dy}px)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: 620, easing: SPRING }); if (dy > 0) { li.classList.add('climb'); setTimeout(() => li.classList.remove('climb'), 1400); } }
+  }
+}
 
 // ───────── Profesor: pantalla para el proyector ─────────
 function openScreen(code, key) {
@@ -171,12 +208,14 @@ function openScreen(code, key) {
     $('screenTopics').textContent = `Temas: ${v.topics.map((t) => GROUPS[t]?.de ?? t).join(' · ')}`;
     $('screenStart').hidden = live; $('screenStart').textContent = ended ? 'Otra partida' : 'Dar la salida'; $('screenMinutes').hidden = live;
     $('screenMore').hidden = !live; $('screenEnd').hidden = !live;
-    $('screenEmpty').hidden = v.players.length > 0; $('ranking').innerHTML = rankRows(v.players);
-    $('ranking').querySelectorAll('li').forEach((li, i) => { li.insertAdjacentHTML('beforeend', `<i class="dot${v.players[i].live ? ' on' : ''}" title="${v.players[i].live ? 'Jugando ahora' : 'Sin conexión'}"></i>`); });
+    $('screenEmpty').hidden = v.players.length > 0; liveList($('ranking'), rankRows(v.players, null, true));
     if (v.players.length > seen) { if (seen) snd.chip(); seen = v.players.length; }
+    // Últimos 10 segundos: el reloj late en grande
+    const fin = live && left > 0 && left <= 10_500, sec = Math.ceil(left / 1000); $('screenClock').classList.toggle('final', fin);
+    if (fin && $('screenClock').dataset.s !== String(sec)) { $('screenClock').dataset.s = sec; snd.heart(); punch($('screenClock'), 1.3, 0, 600); }
     const g = v.goal; $('screenGoal').hidden = !g || !v.players.length;
     if (g) { $('screenGoalFill').style.width = `${Math.round(((g.total % g.step) / g.step) * 100)}%`; $('screenGoalTxt').textContent = `${num(g.total % g.step)} / ${num(g.step)} puntos para el próximo premio común · ${g.reached} conseguidos (+15 fichas a todos cada uno)`; }
-    $('feed').innerHTML = (v.feed ?? []).slice().reverse().map((f) => `<li><i class="ico">${ICON[f.kind] ?? ''}</i><b>${esc(f.from)}</b> → ${esc(f.to)}: <span lang="de">${INTERACT[f.kind]?.de ?? f.kind}</span></li>`).join('');
+    liveList($('feed'), (v.feed ?? []).slice().reverse().map((f) => `<li data-id="${f.at}${esc(f.from)}"><i class="ico">${ICON[f.kind] ?? ''}</i><b>${esc(f.from)}</b> → ${esc(f.to)}: <span lang="de">${INTERACT[f.kind]?.de ?? f.kind}</span></li>`).join(''));
     const TS = $('tstats'), st = Object.entries(v.stats ?? {}).filter(([, [, n]]) => n > 0).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
     TS.hidden = !ended || !st.length;
     if (!TS.hidden) TS.innerHTML = `<h3>Lo que más ha costado</h3>${st.map(([t, [ok, n]]) => { const p = Math.round((ok / n) * 100); return `<div class="ts${p < 60 ? ' bad' : p < 80 ? ' mid' : ''}"><b lang="de">${esc(GROUPS[t]?.de ?? t)}</b><i style="--p:${p}%"></i><span>${p}% · ${ok}/${n}</span></div>`; }).join('')}`;

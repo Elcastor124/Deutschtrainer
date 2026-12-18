@@ -43,11 +43,17 @@ function middle(c) {
   if (c.v > 10) {
     const half = `<g clip-path="url(#klausTop)"><g transform="translate(50 9) scale(1.18) translate(-50 0)">${HATS[c.v](k)}<image href="${klausInk(k)}" x="2" y="14" width="96" height="80"/></g></g>`;
     return `<svg class="mid mid-court" viewBox="0 0 100 196" aria-hidden="true" style="color:${k}">
-      <rect x="-5" y="1" width="110" height="194" rx="8" fill="${k}" fill-opacity=".07" stroke="${k}" stroke-width="2.400"/><path d="M-5 98h110" stroke="${k}" stroke-width="1.600" stroke-dasharray="3 4" opacity=".6"/><g>${half}</g><g transform="rotate(180 50 98)">${half}</g></svg>`;
+      <rect x="-5" y="1" width="110" height="194" rx="8" fill="${k}" fill-opacity=".07" stroke="${k}" stroke-width="2.400"/><rect x="-1" y="5" width="102" height="186" rx="5" fill="none" stroke="#E9B949" stroke-width="1.100" stroke-dasharray="1 2.600"/><path d="M-5 14 8 1M92 1l13 13M-5 182l13 13M92 195l13-13" stroke="#E9B949" stroke-width="2"/><path d="M-5 98h110" stroke="${k}" stroke-width="1.600" stroke-dasharray="3 4" opacity=".6"/><g>${half}</g><g transform="rotate(180 50 98)">${half}</g></svg>`;
   }
   return `<svg class="mid mid-pips" viewBox="0 0 100 140" aria-hidden="true" style="color:${k}">${PIPS[c.v].map(([x, y]) => `<g transform="translate(${x} ${y})${y > 75 ? ' rotate(180)' : ''}"><use href="#s-${c.s}" x="-14" y="-14" width="28" height="28"/></g>`).join('')}</svg>`;
 }
 
+
+/** Carta quieta para decorados (inicio): la misma cara que en la mesa, sin física. */
+function staticCard(v, s) {
+  const ix = `<b>${FACE[v]?.[0] ?? v}</b>${svgUse(s)}`;
+  return `<span class="card hcard" data-s="${s}" data-v="${v}" style="--sd:${(v * 1.1) % 5.5}"><span class="card-in"><span class="face"><span class="ix">${ix}</span>${v < 11 ? svgUse(s, 'solo') : ''}${middle({ v, s })}<span class="ix ix-b">${ix}</span><span class="glare"></span></span></span></span>`;
+}
 
 // ───────── Jugada de póker (con el nivel que hayas comprado en la tienda) ─────────
 function evaluate(cs) {

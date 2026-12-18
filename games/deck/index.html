@@ -15,6 +15,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="klausTop"><path d="M-6-8h112V98H-6Z"/></clipPath>
+    <!-- Halo de neón para los iconos de la tienda -->
+    <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <!-- Separa rojo y azul durante una interferencia -->
     <filter id="rgbSplit" x="-2%" y="0" width="104%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feOffset in="r" dx="7" result="r2"/><feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="gb"/><feOffset in="gb" dx="-5" result="gb2"/><feBlend in="r2" in2="gb2" mode="screen"/></filter>
   </defs>
@@ -116,8 +118,11 @@
     <div class="end-in">
       <canvas class="end-klaus" id="endKlaus" aria-hidden="true"></canvas>
       <div class="barman" id="barman" hidden>
+        <p class="bar-sign" aria-hidden="true"><span>Klaus</span><i>★</i><span>Bar</span></p>
         <div class="barman-k" aria-hidden="true"><canvas id="barK"></canvas>
-          <svg class="barman-fit" viewBox="0 0 120 44"><path d="M18 44c4-16 20-24 42-24s38 8 42 24Z" fill="#151514" stroke="#E9B949" stroke-width="1.6"/><path d="M46 21 60 42l14-21Z" fill="#F2F1EE"/><path d="M50 22h20l-10 7Z" fill="#cfcac0"/><path d="M60 26 46 19v14Zm0 0 14-7v14Z" fill="#D3261F" stroke="#7d1712" stroke-width="1.4" stroke-linejoin="round"/><circle cx="60" cy="26" r="2.6" fill="#B3201B"/><circle cx="60" cy="35" r="1.6" fill="#E9B949"/><circle cx="60" cy="40" r="1.6" fill="#E9B949"/></svg>
+          <!-- Pajarita y cuello en neón, como la firma de Klaus: solo trazo, nada relleno -->
+          <svg class="barman-fit" viewBox="0 0 120 40"><path class="cl" d="M30 4c9 7 19 10 30 11 11-1 21-4 30-11"/><g class="bt"><path d="M60 15 41 5v20Zm0 0 19-10v20Z"/><circle cx="60" cy="15" r="3.6"/></g></svg>
+          <svg class="barman-glass" viewBox="0 0 40 56"><path d="M4 6h32L20 26Z"/><path d="M20 26v22M10 50h20"/><path class="olive" d="M25 4 31 0"/><circle class="olive" cx="24" cy="13" r="3.2"/></svg>
         </div>
         <div class="barman-say"><b>Barkeeper Klaus</b><p id="barSay" aria-live="polite"></p></div>
       </div>
@@ -149,14 +154,16 @@
 
   <!-- Inicio: jugar solo, entrar en una sala de clase o crearla -->
   <section class="panel home" id="home" role="dialog" aria-modal="true" aria-labelledby="homeT">
+    <!-- Decorado vivo: escalera real en abanico, Klaus repartiendo y palos que flotan -->
+    <div class="home-deco" aria-hidden="true"><div class="home-suits" id="homeSuits"></div><div class="home-fan" id="homeFan"></div><div class="home-k"><canvas id="homeK"></canvas><div class="home-chips" id="homeChips"></div></div></div>
     <div class="panel-in">
       <p class="kicker">Deutschtrainer · Spiel</p>
       <h1 class="home-t" id="homeT"><span>Deutsch</span> <span>Deck</span></h1>
       <p class="lead">Póker alemán con preguntas. Acierta, juega más cartas y supera cada ronda.</p>
       <div class="home-main" id="homeMain">
-        <button class="key key-red" type="button" data-h="solo">Jugar</button>
-        <button class="key" type="button" data-h="join">Entrar en una sala</button>
-        <button class="key key-ghost" type="button" data-h="create">Crear sala de clase</button>
+        <button class="key key-red" type="button" data-h="solo"><svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5Z"/></svg>Jugar</button>
+        <button class="key" type="button" data-h="join"><svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M3 12h11M10 8l4 4-4 4"/></svg>Entrar en una sala</button>
+        <button class="key key-ghost" type="button" data-h="create"><svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3ZM8 20h8M12 16v4M7 12l3-3 3 2 4-4"/></svg>Crear sala de clase</button>
         <button class="link" type="button" data-h="rules">Cómo se juega</button>
       </div>
       <form class="home-form" id="joinF" hidden autocomplete="off">
@@ -178,9 +185,11 @@
   <!-- Sala de espera del alumno -->
   <section class="panel lobby" id="lobby" role="dialog" aria-modal="true" aria-labelledby="lobbyT" hidden>
     <div class="panel-in">
+      <canvas class="lobby-k" id="lobbyK" aria-hidden="true"></canvas>
       <p class="kicker">Sala <b id="lobbyCode"></b></p>
       <h2 id="lobbyT">Hola, <span id="lobbyName"></span></h2>
       <p class="lead" id="lobbyP">Esperando a que el profe dé la salida…</p>
+      <p class="wait-dots" aria-hidden="true"><i></i><i></i><i></i></p>
       <ul class="people" id="lobbyPeople" aria-label="Quién está en la sala"></ul>
       <button class="link" type="button" data-h="rules">Mientras tanto: cómo se juega</button>
     </div>

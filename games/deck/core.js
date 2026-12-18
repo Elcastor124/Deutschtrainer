@@ -238,6 +238,24 @@ async function proj(html, a, b, { ms = 420, arc = 90, spin = 360, s0 = .6, s1 = 
   if (trail) fx.emit(() => { const r = box(e); trail(r.cx, r.cy); }, ms);
   await ended(an, ms); if (!keep) e.remove(); return e;
 }
+/** Destello de toda la pantalla (golpes grandes). */
+function flash(col = '#fff', a = .5, ms = 380) {
+  if (!effects) return; const e = document.createElement('div'); e.className = 'flash'; e.style.background = col; game.append(e);
+  ended(anim(e, [{ opacity: a }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }), ms).then(() => e.remove());
+}
+/** Rótulo que entra de golpe, aguanta y se va (jugada, «Stark!», «Ziel!»…). */
+function callout(html, { at, cls = '', ms = 1100, size = 1 } = {}) {
+  if (!effects) return; const e = document.createElement('div'); e.className = `callout ${cls}`; e.setAttribute('aria-hidden', 'true'); e.innerHTML = html; e.style.setProperty('--z', size);
+  const g = gr(); e.style.left = `${at?.x ?? g.width / 2}px`; e.style.top = `${at?.y ?? g.height / 2}px`; game.append(e);
+  ended(anim(e, [{ opacity: 0, scale: 2.6, rotate: '-8deg' }, { opacity: 1, scale: .94, rotate: '-3deg', offset: .14 }, { opacity: 1, scale: 1, rotate: '-3deg', offset: .24 }, { opacity: 1, scale: 1.04, rotate: '-3deg', offset: .78 }, { opacity: 0, scale: 1.3, rotate: '-3deg' }], { duration: ms, easing: 'ease-out', fill: 'forwards' }), ms).then(() => e.remove());
+  return e;
+}
+/** Cuenta un número hacia arriba con su tic de máquina tragaperras. */
+function countUp(el, to, ms = 520, from = 0) {
+  if (!effects || !el) { if (el) el.textContent = num(to); return Promise.resolve(); }
+  const t0 = performance.now(); let tk = 0;
+  return new Promise((done) => { const f = (dt, now) => { if (!el.isConnected) { loops.delete(f); return done(); } const p = clamp((now - t0) / ms, 0, 1), v = from + (to - from) * (1 - (1 - p) ** 3); el.textContent = num(Math.round(v)); if (now - tk > 50 && p < 1) { tk = now; snd.count(p); } if (p >= 1) { loops.delete(f); done(); } }; loops.add(f); });
+}
 /** Letras que caen una a una como sellos. */
 function slam(el, text, { gap = 60, hit = .16 } = {}) {
   el.setAttribute('aria-label', text); if (!effects) { el.textContent = text; return; }

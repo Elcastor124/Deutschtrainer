@@ -51,7 +51,7 @@ function freshDeck(first = []) {
 }
 const rankName = (v) => FACE[v]?.[1] ?? String(v);
 function mount(c) {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.s = c.s; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${rankName(c.v)} de ${SUITS[c.s]}`);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.s = c.s; b.dataset.v = c.v; b.style.setProperty('--sd', (c.id * 1.37) % 5.5); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${rankName(c.v)} de ${SUITS[c.s]}`);
   const ix = `<b>${FACE[c.v]?.[0] ?? c.v}</b>${svgUse(c.s)}`;
   b.innerHTML = `<span class="card-sh"></span><span class="card-in"><span class="face"><span class="ix">${ix}</span>${c.v < 11 ? svgUse(c.s, 'solo') : ''}${middle(c)}<span class="ix ix-b">${ix}</span><span class="glare"></span></span><span class="back"></span></span><span class="pop"></span>`;
   c.el = b; cardsEl.append(b); c.b = body(b);
@@ -117,7 +117,9 @@ function readout(h = evaluate(chosen())) {
 }
 const setScore = (v) => { S.score = v; $('score').textContent = num(Math.round(v)); $('fill').style.setProperty('--p', `${Math.min(100, (v / S.goal) * 100)}%`); $('bar').setAttribute('aria-valuenow', Math.round(v)); const hot = v >= S.goal, b = document.querySelector('.board'); if (hot && !b.classList.contains('hot')) ignite(); b.classList.toggle('hot', hot); };
 /** Al pasar el objetivo, el marcador empieza a arder. */
-function ignite() { snd.match(); shake(.3); const run = S.run; fx.emit(() => { const r = box(document.querySelector('.board')); fx.flame(r.cx, r.y + r.h - 2, r.w * .94, 4, 1.35); if (Math.random() < .3) fx.spark(r.x + rnd(0, r.w), r.y + r.h, 1); }, 60000, () => run === S.run && S.score >= S.goal); }
+function ignite() {
+  snd.match(); shake(.3); const run = S.run, bb = box(document.querySelector('.board')); flash('#E9B949', .22, 520); fx.ring(bb.cx, bb.cy, '#E9B949', 260, 10, 1.8); fx.burst(bb.cx, bb.y + bb.h, ['#FFE3A0', '#E9B949', '#FF7A2A'], 40, 1.3);
+  callout('<b lang="de">Ziel!</b><small>objetivo superado</small>', { at: { x: bb.cx, y: bb.y + bb.h + 44 }, cls: 'goal-call', ms: 1300 }); [0, 7, 12, 19].forEach((n, i) => snd.tone(392 * 2 ** (n / 12), .26, .06, { at: .05 + i * .07 })); fx.emit(() => { const r = box(document.querySelector('.board')); fx.flame(r.cx, r.y + r.h - 2, r.w * .94, 4, 1.35); if (Math.random() < .3) fx.spark(r.x + rnd(0, r.w), r.y + r.h, 1); }, 60000, () => run === S.run && S.score >= S.goal); }
 let bankShown = 110, bankTo = 110;
 loops.add((dt) => { if (bankShown === bankTo) return; const d = bankTo - bankShown; bankShown = Math.abs(d) < 1 || !effects ? bankTo : bankShown + d * Math.min(1, dt * 11); $('bankv').textContent = num(Math.round(bankShown)); });
 function hud() {
@@ -153,7 +155,12 @@ function fly(v, from, to, ms = 420) {
 let ROWK = [];
 function renderKlaus(fresh) {
   ROWK.forEach((k) => k.ctl?.destroy()); const box_ = $('klauses'); box_.innerHTML = '';
-  ROWK = S.jokers.map((id) => { const el = klausCard(id); box_.append(el); const ctl = KlausWeb.create(el.querySelector('canvas'), { skin: id, state: 'idle', fps: 24, animations: effects }); el.onclick = () => swapAt?.(id); return { id, el, ctl, ...KLAUS[id] }; });
+  ROWK = S.jokers.map((id) => {
+    const el = klausCard(id); box_.append(el); const ctl = KlausWeb.create(el.querySelector('canvas'), { skin: id, state: 'idle', fps: 24, animations: effects });
+    // Tocar un Klaus enseña lo que hace (en el móvil no hay ratón encima); con la fila llena en la tienda, lo cambia
+    el.onclick = () => { if (swapAt) return swapAt(id); document.querySelectorAll('.joker.peek').forEach((x) => x !== el && x.classList.remove('peek')); el.classList.toggle('peek'); clearTimeout(el.peekT); el.peekT = setTimeout(() => el.classList.remove('peek'), 3200); ctl.playState('happy', 900); snd.flick(2); };
+    return { id, el, ctl, ...KLAUS[id] };
+  });
   for (let i = S.jokers.length; i < ROW; i++) { const e = document.createElement('span'); e.className = 'joker-empty'; e.setAttribute('aria-label', 'Hueco libre para otro Klaus'); box_.append(e); }
   if (fresh && effects) ROWK.forEach((k, i) => (fresh === true || fresh === k.id) && anim(k.el, [{ translate: '0 -160px', rotate: '-16deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 560, delay: fresh === true ? i * 70 : 0, easing: SPRING, fill: 'backwards' }));
 }
@@ -225,16 +232,20 @@ async function answer(btn) {
   if (!fuse || fuse.done || btn?.disabled) return; fuse.done = true; calm();
   // Engel: una vez por ronda un fallo cuenta como acierto · Null: si fallas, juegas 2 cartas. Las estadísticas usan la respuesta real.
   const run = S.run, l = LEVELS[S.level], real = !!btn?.ok, angel = !real && S.jokers.includes('engel') && !S.engelUsed, ok = real || angel, F = $('fuse'), fcs = [...F.querySelectorAll('.fc')];
-  if (angel) S.engelUsed = true; S.angel = angel; S.ok = ok; S.answered++; if (real) { S.correct++; S.runOk++; } { const tq = (S.tq[S.q.t] ??= [0, 0]); tq[1]++; if (real) tq[0]++; }
+  if (angel) S.engelUsed = true; S.angel = angel; S.ok = ok; S.answered++; S.runAns = (S.runAns ?? 0) + 1; if (real) { S.correct++; S.runOk++; } { const tq = (S.tq[S.q.t] ??= [0, 0]); tq[1]++; if (real) tq[0]++; }
   S.late = !btn; S.intact = real && fuse.left === l.max; S.max = ok ? Math.max(angel ? 2 : 1, fuse.left) : (S.jokers.includes('null') ? 2 : 1); S.busy = true; S.streak = real ? S.streak + 1 : 0; hud();
   [...$('opts').children].forEach((b) => { b.disabled = true; if (b.dataset.state !== 'out') b.dataset.state = b.ok ? 'correct' : b === btn ? 'wrong' : 'off'; });
   ROWK.forEach((k) => k.ctl.playState(ok ? 'happy' : 'confused', 1400));
   if (ok) {
     const r = box(btn ?? $('opts')); if (angel) { const j = ROWK.find((x) => x.id === 'engel'); if (j) { jolt(j); pop(j.el, '¡salvado!'); } } hitstop(70); shake(.34); vib(20); snd.good(); snd.slam(.16); bg.pulse = 1.3; fx.ring(r.cx, r.cy, '#5fd38d', 190, 10); fx.burst(r.cx, r.cy, ['#5fd38d', '#fff'], 26, 1.2); punch(btn, 1.16, -1.5, 620);
+    // «Richtig!» encima de la respuesta; con racha, la racha se canta
+    callout(`<b lang="de">${angel ? 'Engel!' : S.intact ? 'Blitzschnell!' : 'Richtig!'}</b>${S.streak >= 3 ? `<small>${S.streak} seguidas</small>` : ''}`, { at: { x: r.cx, y: r.y - 12 }, cls: 'ok-call', ms: 900, size: .8 });
+    if (S.streak >= 3 && S.streak % 2 === 1) { const t = box($('stageBox')); fx.emit(() => fx.flame(r.cx, r.y, r.w * .6, 1, 1.1), 700); fx.burst(t.cx, r.y, ['#FF7A2A', '#E9B949'], 20, 1); }
     if (effects) [...$('opts').children].filter((b) => b !== btn).forEach((b, i) => b.animate([{ translate: '0 0', rotate: '0deg', opacity: .5 }, { translate: `${rnd(-30, 30)}px 60vh`, rotate: `${rnd(-30, 30)}deg`, opacity: 0 }], { duration: 560, delay: 60 + i * 50, easing: 'cubic-bezier(.5,-.3,.9,.6)', fill: 'forwards' }));
     await sleep(effects ? 260 : 60); for (let i = 0; i < S.max; i++) { if (run !== S.run) return; const r2 = box(fcs[i]); punch(fcs[i], 1.3, -5); snd.hit(i); fx.burst(r2.cx, r2.cy, '#E9B949', 6, .7); await sleep(effects ? 78 : 5); } await sleep(effects ? 280 : 200);
   } else {
     snd.bad(); crt.tear(340, .17); shake(.75); vib([40, 30, 60]); bg.heat = 1; bg.pulse = .6; if (btn) anim(btn, [{ translate: '-12px 0' }, { translate: '11px 0' }, { translate: '-8px 0' }, { translate: '5px 0' }, { translate: '0 0' }], { duration: 330 });
+    { const r = box(btn ?? $('opts')); flash('#FF3832', .2, 360); callout(`<b lang="de">${S.late ? 'Zeit um!' : 'Falsch!'}</b>`, { at: { x: r.cx, y: r.y - 12 }, cls: 'ko-call', ms: 1000, size: .8 }); }
     fcs.slice(1).forEach((c, i) => { const r = box(c); setTimeout(() => { if (run !== S.run) return; if (!c.classList.contains('out')) { fx.embers(r.cx, r.cy, 12); fx.smoke(r.cx, r.cy, 3); } c.animate?.([{ opacity: 1, translate: '0 0', rotate: '0deg' }, { opacity: 0, translate: `${rnd(-20, 20)}px 80px`, rotate: `${rnd(-60, 60)}deg` }], { duration: 460, easing: 'ease-in', fill: 'forwards' }); }, i * 55); }); await sleep(1150);
   }
   if (run !== S.run) return; const from = fcs.slice(0, S.max).map(box), bet = S.bet, a = box($('spot')), to = box($('bankv')), vis = $('bet').offsetParent !== null; // la apuesta vuelve multiplicada o se quema
@@ -264,6 +275,9 @@ function makeCtx(j, run, cards, h) {
 async function play() {
   const cs = S.hand.filter((c) => S.sel.has(c.id)); if (S.busy || !cs.length || cs.length > S.max) return; endDrag();
   const run = S.run, h = evaluate(cs), alive = () => run === S.run; S.busy = true; S.hands--; phase('puntuar'); S.hand = S.hand.filter((c) => !cs.includes(c)); S.sel.clear(); hud(); readout(h); layoutHand(); snd.whoosh(.28, .08);
+  { // La jugada se canta en grande mientras las cartas caen; cuanto mejor es, más fuerte
+    const r = ORDER.indexOf(h.id), sb = box($('slots')); callout(`<b lang="de">${h.de}</b><small>${h.es}${h.lv ? ` · nivel ${h.lv + 1}` : ''}</small>`, { at: { x: sb.cx, y: sb.y - 6 }, cls: `hand-call r${r}`, ms: 1000 + r * 60, size: 1 + r * .07 });
+    if (r >= 3) { shake(.12 + r * .03); bg.pulse = .5 + r * .12; fx.burst(sb.cx, sb.y, ['#E9B949', '#FF3832', '#fff'], 10 + r * 4, .9 + r * .08); } if (r >= 5) flash('#E9B949', .18 + r * .02); }
   const lst = [...$('slots').children].slice(0, S.max), off = Math.max(0, Math.floor((lst.length - cs.length) / 2));
   for (const [i, c] of cs.entries()) { // cada carta cae en su hueco con peso
     c.el.disabled = true; c.b.hov = c.b.tx = c.b.ty = c.b.idle = 0; c.el.setAttribute('aria-pressed', 'false'); const b = box(lst[i + off]); aim(c.b, { x: b.cx - c.el.offsetWidth / 2, y: b.cy - c.el.offsetHeight / 2, r: 0, s: b.w / c.el.offsetWidth, h: 0, f: 0 }); c.b.vh = 11; c.el.style.zIndex = 40 + i;
@@ -278,6 +292,10 @@ async function play() {
   if (!alive()) return clean(ctxs); await beat(160);
   const gain = Math.round(M.pts * M.mult), from = S.score, won = from + gain >= S.goal; await clash(gain, run); clean(ctxs); if (!alive()) return;
   S.total += gain; $('total').textContent = num(Math.round(S.total)); punch($('total'), 1.3, -3, 520); void roomReport();
+  { // Según lo que pesa la mano frente al objetivo de la ronda: Gut! · Stark! · Wahnsinn!
+    const q = gain / S.goal, tier = q >= 1 ? ['Wahnsinn!', 't3'] : q >= .6 ? ['Stark!', 't2'] : q >= .3 ? ['Gut!', 't1'] : null;
+    if (tier) { const sb = box($('score')); callout(`<b lang="de">${tier[0]}</b>`, { at: { x: sb.cx + sb.w * .9, y: sb.cy + 46 }, cls: `tier ${tier[1]}`, ms: 1300 }); if (tier[1] === 't3') { flash('#fff', .35, 420); crt.noise(200, .14); [0, 4, 7, 12, 16].forEach((n, i) => snd.tone(523 * 2 ** (n / 12), .3, .05, { at: i * .05 })); } else snd.up(tier[1] === 't2' ? 9 : 6); }
+  }
   // El total vuela al marcador y el marcador sube a golpes
   const D = effects ? clamp(380 + gain * .7, 420, 1150) : 40, t0 = performance.now(); let tk = 0;
   await new Promise((done) => { const f = (dt, now) => { if (!alive()) { loops.delete(f); return done(); } const p = clamp((now - t0) / D, 0, 1), e = 1 - (1 - p) ** 2.4; setScore(from + gain * e); if (now - tk > 42 && p < 1) { tk = now; snd.count(Math.min(1, S.score / S.goal)); shove(0, 1.2); } if (p >= 1) { loops.delete(f); done(); } }; loops.add(f); });
@@ -307,17 +325,27 @@ function end(won) {
   phase(won ? 'gana' : 'pierde'); bg.want = won ? [.91, .66, .22] : [.4, .06, .05]; bg.pulse = 1.4;
   endK ??= KlausWeb.create($('endKlaus'), { skin: 'royal', state: 'celebrating', fps: 30, animations: effects }); endK.setSkin(won ? 'royal' : 'default'); endK.setState(won ? 'celebrating' : 'motivating'); punch($('endKlaus'), .2, won ? -30 : 0, 760);
   if (won) {
-    const left = S.hands, perHand = 10 * left, interest = Math.min(5, Math.floor(S.bank / 25)), exam = boss() ? 15 : 0, gift = S.jokers.includes('bescherung') ? 15 : 0, gain = 20 + perHand + interest + exam + gift; S.bank += gain; S.rerolls = 0; bankTo = S.bank;
-    $('endP').innerHTML = `Ronda ${S.stage} superada con <b>${num(Math.round(S.score))}</b> puntos. Cobras <b>+${gain} fichas</b>: 20 por ganar${left ? ` · ${perHand} por ${left} ${left === 1 ? 'mano' : 'manos'} sin usar` : ''}${interest ? ` · ${interest} de interés por ahorrar` : ''}${exam ? ` · ${exam} por aprobar la Prüfung` : ''}${gift ? ` · ${gift} de Bescherung` : ''}.`;
+    const left = S.hands, perHand = 10 * left, interest = Math.min(5, Math.floor(S.bank / 25)), exam = boss() ? 15 : 0, gift = S.jokers.includes('bescherung') ? 15 : 0, gain = 20 + perHand + interest + exam + gift; S.bank += gain; S.rerolls = 0;
+    // Cuenta del bar: cada línea entra con su tintineo y al final las fichas vuelan a tu montón
+    const lines = [['Ronda superada', 20], left && [`${left} ${left === 1 ? 'mano' : 'manos'} sin usar`, perHand], interest && ['Interés por ahorrar', interest], exam && ['Prüfung aprobada', exam], gift && ['Bescherung', gift]].filter(Boolean);
+    $('endP').innerHTML = `<span class="sum-head">Ronda ${S.stage} · <b>${num(Math.round(S.score))}</b> de ${num(S.goal)} puntos</span><span class="receipt" role="list">${lines.map(([t, v]) => `<span class="rc" role="listitem"><span>${t}</span><i></i><b>+${v}</b></span>`).join('')}<span class="rc rc-total" role="listitem"><span>Cobras</span><i></i><b>+${gain}</b></span></span>`;
     $('endB').textContent = 'Ir a la tienda'; $('endB').className = 'key key-red'; $('endB').onclick = () => shop(run);
     slam($('endT'), 'Geschafft!'); snd.win(); void roomReport();
-    if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => run === S.run && !$('end').hidden && fx.suits(g.width * rnd(.1, .9), -20, 16), i * 260); }
+    if (effects) {
+      bankTo = S.bank - gain; const rows = [...$('endP').querySelectorAll('.rc')];
+      rows.forEach((r, i) => { r.style.opacity = 0; setTimeout(() => { if (run !== S.run || !r.isConnected) return; r.style.opacity = ''; anim(r, [{ translate: '-40px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 360, easing: SPRING }); const b = r.querySelector('b'), v = Number(b.textContent.slice(1)); const last = i === rows.length - 1;
+        if (last) { snd.slam(.22); shake(.22); punch(b, 1.5, -4, 560); const p = box(b), to = box($('bankv')); fx.ring(p.cx, p.cy, '#E9B949', 90, 6); chipsFor(gain).slice(0, 10).forEach((c, k) => setTimeout(() => run === S.run && fly(c, p, to, 460).then(() => { if (run === S.run) { bankTo = S.bank - Math.round(gain * (1 - (k + 1) / Math.min(10, chipsFor(gain).length))); } }), 260 + k * 60)); setTimeout(() => { if (run === S.run) bankTo = S.bank; }, 1200); }
+        else { snd.chip(); snd.up(i); countUp(b, v, 300).then(() => { if (b.isConnected) b.textContent = `+${v}`; }); } }, 700 + i * 260); });
+    } else bankTo = S.bank;
+    if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => run === S.run && !$('end').hidden && $('end').dataset.shop !== 'true' && fx.suits(g.width * rnd(.1, .9), -20, 16), i * 260); }
     setTimeout(() => run === S.run && $('endB').focus({ preventScroll: true }), 400);
   } else {
-    S.over = true; S.best = Math.max(S.best, S.total); void roomReport();
-    $('endP').innerHTML = `Te has quedado a ${num(Math.max(1, Math.round(S.goal - S.score)))} puntos de superar la ronda ${S.stage}. Esta partida: <b>${num(Math.round(S.total))}</b> puntos${S.best > S.total ? ` · tu mejor: <b>${num(Math.round(S.best))}</b>` : ''}.${S.mode === 'room' ? ' En el ranking cuenta tu mejor partida: ¡a por otra!' : ''}`;
+    const record = S.total > S.best; S.over = true; S.best = Math.max(S.best, S.total); void roomReport();
+    // Resumen de la partida: tres cifras que cuentan hacia arriba
+    $('endP').innerHTML = `<span class="sum-head">Te faltaron <b>${num(Math.max(1, Math.round(S.goal - S.score)))}</b> puntos en la ronda ${S.stage}</span><span class="stats"><span><b data-n="${S.stage - 1}">${S.stage - 1}</b>${S.stage - 1 === 1 ? 'ronda superada' : 'rondas superadas'}</span><span><b data-n="${Math.round(S.total)}">${num(Math.round(S.total))}</b>puntos${record && S.runs > 1 ? ' · ¡récord!' : ''}</span><span><b data-n="${S.runOk}">${S.runOk}</b>${S.runOk === 1 ? 'acierto' : 'aciertos'}${S.runAns ? ` de ${S.runAns}` : ''}</span></span><span class="sum-foot">${S.best > S.total ? `Tu mejor partida: <b>${num(Math.round(S.best))}</b>. ` : ''}${S.mode === 'room' ? 'En el ranking cuenta tu mejor partida: ¡a por otra!' : '¡A por otra!'}</span>`;
     $('endB').textContent = 'Otra partida'; $('endB').className = 'key key-red'; $('endB').onclick = () => next(false);
     slam($('endT'), 'Fast!'); snd.lose(); crt.tear(360, .2); $('endB').focus({ preventScroll: true });
+    if (effects) { throwAway(S.hand.filter((c) => c.el?.isConnected), 0); $('endP').querySelectorAll('.stats b').forEach((b, i) => setTimeout(() => run === S.run && countUp(b, Number(b.dataset.n), 700).then(() => b.isConnected && punch(b, 1.3, -3, 420)), 500 + i * 220)); }
   }
 }
 // La tienda (Klaus-Laden y su barman) vive en shop.js.
@@ -331,11 +359,18 @@ function clear(first) { S.run++; if (fuse) fuse.done = true; calm(); endDrag(); 
 function reset() {
   clear(); S.score = 0; S.engelUsed = false; const b = boss(); S.handsMax = BASE_HANDS + S.plusH; S.discMax = b?.id === 'descarte' ? 0 : BASE_DISC + S.plusD; S.hands = S.handsMax; S.discards = S.discMax;
   S.plusH = 0; if (b?.id !== 'descarte') S.plusD = 0; // el descarte comprado no se pierde en la Prüfung sin descartes
-  toBet(); if (b) setTimeout(() => announceBoss(b), effects ? 900 : 100);
+  toBet(); const run = S.run; if (b) setTimeout(() => run === S.run && announceBoss(b), effects ? 900 : 100); else if (effects) setTimeout(() => run === S.run && announceRound(), 650);
+}
+/** Cada ronda se presenta: «Runde 2» y el objetivo que cae como un sello. */
+function announceRound() {
+  const e = document.createElement('div'); e.className = 'boss-banner round-banner'; e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = `<b></b><span>Objetivo <strong>${num(S.goal)}</strong> puntos</span>`; game.append(e); slam(e.firstChild, `Runde ${S.stage}`, { gap: 45, hit: .1 });
+  const s = e.querySelector('span'); anim(s, [{ opacity: 0, scale: .6 }, { opacity: 1, scale: 1 }], { duration: 420, delay: 420, easing: SPRING, fill: 'backwards' }); setTimeout(() => { snd.slam(.16); bg.pulse = .7; }, 440);
+  setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 500); }, 1500);
 }
 /** Partida nueva: ronda 1, fichas y Klaus de salida. En una sala, la semilla de cada partida es la misma para toda la clase. */
 function newRun() {
-  S.runs++; S.seed = `${S.base}:${S.runs}`; S.stage = 1; S.goal = goalFor(1); S.total = 0; S.bank = START_BANK; bankShown = bankTo = START_BANK; S.streak = 0; S.lv = {}; S.plusH = S.plusD = 0; S.over = false; S.runOk = 0; S.shield = 0; S.hex = {};
+  S.runs++; S.seed = `${S.base}:${S.runs}`; S.stage = 1; S.goal = goalFor(1); S.total = 0; S.bank = START_BANK; bankShown = bankTo = START_BANK; S.streak = 0; S.lv = {}; S.plusH = S.plusD = 0; S.over = false; S.runOk = 0; S.runAns = 0; S.shield = 0; S.hex = {};
   S.jokers = [START_KLAUS]; buildQueues(); renderKlaus(true); reset();
 }
 function startGame({ base, topics, mode, best = 0, runs = 0, correct = 0, answered = 0, tq = {} }) {

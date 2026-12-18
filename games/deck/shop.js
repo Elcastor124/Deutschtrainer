@@ -6,28 +6,30 @@ const UPG = { high: [5, 1], pair: [10, 1], two: [15, 1], three: [20, 2], straigh
 const HAND_WEIGHT = { high: 1, pair: 3, two: 3, three: 3, straight: 2, flush: 2, full: 2, four: 1, sf: .5 };
 
 // ───────── Iconos: uno distinto para cada objeto de la tienda ─────────
+// Dibujados en neón, como la firma de Klaus: solo trazo con halo, sin rellenos (el fondo oscuro de las cartas solo tapa la de detrás).
 const ICON = (() => {
-  const C = (x, y, r = 0, mark = '', col = '#D3261F') => `<g transform="rotate(${r} ${x + 8} ${y + 12})"><rect x="${x}" y="${y}" width="16" height="24" rx="2.6" fill="#F7F4EC" stroke="#151514" stroke-width="1.6"/>${mark ? `<text x="${x + 8}" y="${y + 16.5}" text-anchor="middle" font-size="11" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${col}">${mark}</text>` : ''}</g>`;
-  const heart = (x, y, s = 1, f = '#D3261F') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 3C-3 0-7 1-7 5c0 3 4 6 7 8 3-2 7-5 7-8 0-4-4-5-7-2Z" fill="${f}"/>`;
-  const wrap = (body) => `<svg viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
+  const R = '#FF3832', G = '#E9B949', P = '#F2F1EE', V = '#5fd38d', B = '#64d2ff', O = '#FF7A2A';
+  const C = (x, y, r = 0, mark = '', col = P) => `<g transform="rotate(${r} ${x + 8} ${y + 12})"><rect x="${x}" y="${y}" width="16" height="24" rx="2.6" fill="#121211" stroke="${col}" stroke-width="1.7"/>${mark ? `<text x="${x + 8}" y="${y + 16.5}" text-anchor="middle" font-size="11" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${col}" stroke="none">${mark}</text>` : ''}</g>`;
+  const heart = (x, y, s = 1, c = R) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 3C-3 0-7 1-7 5c0 3 4 6 7 8 3-2 7-5 7-8 0-4-4-5-7-2Z" stroke="${c}" stroke-width="${(2 / s).toFixed(1)}"/>`;
+  const wrap = (body) => `<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#neon)" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
   return {
-    high: wrap(C(16, 12, 0, 'A')),
-    pair: wrap(C(9, 12, -10, '7', '#1A1916') + C(23, 12, 10, '7')),
-    two: wrap(C(5, 14, -8, '5', '#1F7A46') + C(13, 12, 4, '5') + C(21, 14, -4, '9', '#1A1916') + C(28, 12, 8, '9')),
-    three: wrap(C(6, 14, -18, 'K', '#1A1916') + C(16, 10, 0, 'K') + C(26, 14, 18, 'K', '#B97A08')),
-    straight: wrap(C(2, 20, 0, '4') + C(10, 15, 0, '5', '#1A1916') + C(18, 10, 0, '6') + C(26, 5, 0, '7', '#1F7A46') + '<path d="M4 46h40" stroke="#E9B949" stroke-width="3" stroke-linecap="round"/>'),
-    flush: wrap(C(6, 13, -16) + C(16, 10, 0) + C(26, 13, 16) + heart(14, 20, .8) + heart(24, 17, .8) + heart(34, 20, .8)),
-    full: wrap('<path d="M7 24 24 9l17 15v17H7Z" fill="#E9B949" stroke="#151514" stroke-width="2.2" stroke-linejoin="round"/><rect x="19" y="29" width="10" height="12" fill="#151514"/><rect x="11" y="27" width="6" height="6" fill="#F7F4EC" stroke="#151514"/><rect x="31" y="27" width="6" height="6" fill="#F7F4EC" stroke="#151514"/>'),
-    four: wrap(C(3, 14, -20, 'B', '#1A1916') + C(11, 11, -7, 'B') + C(20, 11, 7, 'B', '#1F7A46') + C(28, 14, 20, 'B', '#B97A08')),
-    sf: wrap(C(4, 20, 0) + C(14, 13, 0) + C(24, 6, 0) + heart(12, 26, .7) + heart(22, 19, .7) + heart(32, 12, .7) + '<path d="M30 3l3 4 3-4 3 4 3-4-1 7h-10Z" fill="#E9B949" stroke="#151514" stroke-width="1.2"/>'),
-    hand: wrap('<path d="M14 40c-4-5-7-12-7-16 0-2 3-3 5-1l4 5V11c0-2 4-2 4 0v11-15c0-2 4-2 4 0v15-13c0-2 4-2 4 0v13-9c0-2 4-2 4 0v17c0 6-3 10-6 13Z" fill="#F2C69A" stroke="#151514" stroke-width="2" stroke-linejoin="round"/><circle cx="38" cy="10" r="8" fill="#3E9A63" stroke="#151514" stroke-width="1.6"/><path d="M38 6v8M34 10h8" stroke="#fff" stroke-width="2.4"/>'),
-    disc: wrap('<path d="M24 8a16 16 0 0 1 14 8" fill="none" stroke="#3E9A63" stroke-width="5" stroke-linecap="round"/><path d="m39 9 0 8-8-1" fill="none" stroke="#3E9A63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40a16 16 0 0 1-14-8" fill="none" stroke="#3E9A63" stroke-width="5" stroke-linecap="round"/><path d="m9 39 0-8 8 1" fill="none" stroke="#3E9A63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' + C(16, 12, 12)),
-    bomb: wrap('<circle cx="21" cy="29" r="14" fill="#1A1916" stroke="#000" stroke-width="2"/><path d="M15 23a8 8 0 0 1 6-4" stroke="#6b6963" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M30 18l5-6" stroke="#B97A08" stroke-width="4" stroke-linecap="round"/><path d="M38 9l-3 3M41 13h-4M37 5v4" stroke="#FF7A2A" stroke-width="2.6" stroke-linecap="round"/>'),
-    thief: wrap('<path d="M14 18c-5 5-8 11-8 16 0 7 7 10 18 10s18-3 18-10c0-5-3-11-8-16Z" fill="#B97A08" stroke="#151514" stroke-width="2"/><path d="M15 18h18l-4-7h-10Z" fill="#8f5a06" stroke="#151514" stroke-width="2"/><circle cx="24" cy="32" r="6" fill="#E9B949" stroke="#151514" stroke-width="1.6"/><path d="M9 6l10 7M14 4l6 8" stroke="#1A1916" stroke-width="2.4" stroke-linecap="round"/>'),
-    fog: wrap('<path d="M12 34c-6 0-8-8-2-10 0-7 9-10 13-5 3-6 14-5 14 3 6 0 8 9 1 12Z" fill="#C9C7C1" stroke="#6b6963" stroke-width="2"/><path d="M8 40h20M16 44h24" stroke="#9a9892" stroke-width="2.6" stroke-linecap="round"/>'),
-    shield: wrap('<path d="M24 5 39 10v12c0 10-7 17-15 21C16 39 9 32 9 22V10Z" fill="#6DA8FF" stroke="#151514" stroke-width="2.2" stroke-linejoin="round"/><path d="m17 23 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'),
-    gift: wrap('<rect x="8" y="20" width="32" height="22" rx="2" fill="#D3261F" stroke="#151514" stroke-width="2"/><rect x="6" y="14" width="36" height="8" rx="2" fill="#FF3832" stroke="#151514" stroke-width="2"/><path d="M24 14v28" stroke="#E9B949" stroke-width="5"/><path d="M24 14c-6-9-14-6-11-1 2 2 7 2 11 1Zm0 0c6-9 14-6 11-1-2 2-7 2-11 1Z" fill="#E9B949" stroke="#151514" stroke-width="1.6"/>'),
-    reroll: wrap('<rect x="9" y="9" width="30" height="30" rx="6" fill="#F7F4EC" stroke="#151514" stroke-width="2.2"/><circle cx="17" cy="17" r="3" fill="#151514"/><circle cx="31" cy="31" r="3" fill="#151514"/><circle cx="24" cy="24" r="3" fill="#D3261F"/>'),
+    high: wrap(C(16, 12, 0, 'A', G) + `<path d="M12 9l2-4M36 9l-2-4M24 6V2" stroke="${G}"/>`),
+    pair: wrap(C(9, 12, -10, '7', P) + C(23, 12, 10, '7', R)),
+    two: wrap(C(5, 14, -8, '5', V) + C(13, 12, 4, '5', P) + C(21, 14, -4, '9', B) + C(28, 12, 8, '9', R)),
+    three: wrap(C(6, 14, -18, 'K', P) + C(16, 10, 0, 'K', G) + C(26, 14, 18, 'K', R)),
+    straight: wrap(C(2, 20, 0, '4', P) + C(10, 15, 0, '5', B) + C(18, 10, 0, '6', V) + C(26, 5, 0, '7', R) + `<path d="M4 46h40M38 42l6 4-6 4" stroke="${G}"/>`),
+    flush: wrap(C(6, 13, -16, '', R) + C(16, 10, 0, '', R) + C(26, 13, 16, '', R) + heart(24, 17, .9)),
+    full: wrap(`<path d="M7 24 24 9l17 15v17H7Z" stroke="${G}"/><path d="M20 41V31h8v10" stroke="${P}"/><path d="M11 27h6v6h-6ZM31 27h6v6h-6Z" stroke="${B}"/>`),
+    four: wrap(C(3, 14, -20, 'B', P) + C(11, 11, -7, 'B', R) + C(20, 11, 7, 'B', V) + C(28, 14, 20, 'B', G)),
+    sf: wrap(C(4, 20, 0, '', R) + C(14, 13, 0, '', R) + C(24, 6, 0, '', R) + heart(32, 14, .7) + `<path d="M30 3l3 4 3-4 3 4 3-4-1 7h-10Z" stroke="${G}" stroke-width="1.8"/>`),
+    hand: wrap(`<path d="M14 40c-4-5-7-12-7-16 0-2 3-3 5-1l4 5V11c0-2 4-2 4 0v11-15c0-2 4-2 4 0v15-13c0-2 4-2 4 0v13-9c0-2 4-2 4 0v17c0 6-3 10-6 13Z" stroke="${P}"/><circle cx="38" cy="10" r="7" stroke="${V}"/><path d="M38 6.500v7M34.500 10h7" stroke="${V}"/>`),
+    disc: wrap(C(16, 12, 12, '', P) + `<path d="M24 6a17 17 0 0 1 15 9M39 7v8h-8" stroke="${V}" stroke-width="3"/><path d="M24 42a17 17 0 0 1-15-9M9 41v-8h8" stroke="${V}" stroke-width="3"/>`),
+    bomb: wrap(`<circle cx="21" cy="29" r="13" stroke="${P}"/><path d="M14 24a8 8 0 0 1 6-5" stroke="${P}" opacity=".6"/><path d="M30 19l5-6" stroke="${G}" stroke-width="3"/><path d="M39 8l-2 2M42 13h-3M37 4v3" stroke="${O}" stroke-width="2.6"/>`),
+    thief: wrap(`<path d="M14 18c-5 5-8 11-8 16 0 7 7 10 18 10s18-3 18-10c0-5-3-11-8-16Z" stroke="${G}"/><path d="M15 18h18l-4-7h-10Z" stroke="${G}"/><circle cx="24" cy="32" r="5.500" stroke="${P}"/><path d="M24 29v6" stroke="${P}"/><path d="M8 6l10 7M14 3l6 8" stroke="${R}"/>`),
+    fog: wrap(`<path d="M12 33c-6 0-8-8-2-10 0-7 9-10 13-5 3-6 14-5 14 3 6 0 8 9 1 12Z" stroke="${B}"/><path d="M8 40h20M16 45h24" stroke="${P}" opacity=".7"/>`),
+    shield: wrap(`<path d="M24 5 39 10v12c0 10-7 17-15 21C16 39 9 32 9 22V10Z" stroke="${B}"/><path d="m17 23 5 5 9-10" stroke="${P}" stroke-width="3"/>`),
+    gift: wrap(`<path d="M8 21h32v20H8Z" stroke="${R}"/><path d="M6 15h36v6H6Z" stroke="${R}"/><path d="M24 15v26" stroke="${G}" stroke-width="3"/><path d="M24 15c-6-9-14-6-11-1 2 2 7 2 11 1Zm0 0c6-9 14-6 11-1-2 2-7 2-11 1Z" stroke="${G}"/>`),
+    reroll: wrap(`<rect x="9" y="9" width="30" height="30" rx="6" stroke="${P}"/><circle cx="17" cy="17" r="2.400" stroke="${P}"/><circle cx="31" cy="31" r="2.400" stroke="${P}"/><circle cx="24" cy="24" r="2.400" stroke="${R}"/>`),
   };
 })();
 
@@ -63,7 +65,8 @@ function shopLine() {
   $('endPick').querySelectorAll('[data-price]').forEach((b) => { if (!b.classList.contains('done') && !b.dataset.blocked) b.disabled = S.bank < Number(b.dataset.price); });
 }
 function shop(run) {
-  if (run !== S.run) return; $('end').dataset.shop = 'true'; slam($('endT'), 'Klaus-Laden', { gap: 40 }); S.acted = false;
+  if (run !== S.run) return; fx.clear(); $('end').dataset.shop = 'true'; slam($('endT'), 'Klaus-Laden', { gap: 40 }); S.acted = false; snd.whoosh(.4, .08);
+  if (effects) { anim($('barman'), [{ translate: '-60vw 0', rotate: '-8deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 760, easing: SPRING, fill: 'backwards' }); setTimeout(() => { if (run !== S.run) return; const b = box($('barman')); fx.ring(b.cx, b.cy, '#E9B949', 150, 6); snd.slam(.14); }, 420); }
   $('barman').hidden = false; barK ??= KlausWeb.create($('barK'), { skin: 'maestro', state: 'waving', fps: 24, animations: effects }); barK.setState('waving');
   $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. Lo que compres te sirve para el resto de la partida.`;
   $('endB').textContent = `Ronda ${S.stage + 1}: ${num(goalFor(S.stage + 1))} puntos →`; $('endB').onclick = () => { say('bye'); next(true); };
@@ -93,7 +96,7 @@ function stock(run) {
     const w = document.createElement('div'); w.className = `ware${it.sale ? ' sale' : ''}`; let card;
     if (it.kind === 'klaus') { card = klausCard(it.id, true); card.tabIndex = -1; picks.push(KlausWeb.create(card.querySelector('canvas'), { skin: it.id, state: 'idle', fps: 24, animations: effects })); }
     else {
-      card = document.createElement('div'); card.className = `lern lern-${it.kind}`;
+      card = document.createElement('div'); card.className = `lern lern-${it.kind}${it.kind === 'act' && (INTERACT[it.id].friendly || INTERACT[it.id].self) ? ' friendly' : ''}`;
       if (it.kind === 'lv') { const h = HANDS[it.id], lv = (S.lv[it.id] ?? 0) + 2; card.innerHTML = `<i class="ico">${ICON[it.id]}</i><em>Lernkarte</em><b lang="de">${h[0]}</b><span>${h[1]} · nivel ${lv}</span><p>+${UPG[it.id][0]} puntos y +${UPG[it.id][1]} mult cada vez que la juegues</p>`; }
       else if (it.kind === 'hand') card.innerHTML = `<i class="ico">${ICON.hand}</i><em>Bonus</em><b>+1 mano</b><span>solo la próxima ronda</span><p>Una jugada más para llegar al objetivo</p>`;
       else if (it.kind === 'disc') card.innerHTML = `<i class="ico">${ICON.disc}</i><em>Bonus</em><b>+1 descarte</b><span>solo la próxima ronda</span><p>Cambia cartas una vez más</p>`;
@@ -134,8 +137,15 @@ async function purchase(it, w, btn, run) {
   buyNow(it, w, btn, run, S.jokers.length);
 }
 async function buyNow(it, w, btn, run, slot) {
-  swapAt = null; $('klauses').classList.remove('swap'); S.bank -= it.price; bankTo = S.bank; btn.disabled = true; btn.classList.add('done'); btn.textContent = 'Comprado'; w.classList.add('sold'); snd.chip(); snd.slam(.18); shake(.15); vib(12);
-  const a = box(w); fx.burst(a.cx, a.cy, ['#E9B949', '#fff'], 22, 1); const line = (t) => { $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. ${t}`; };
+  const from = $('shopBank') ? box($('shopBank')) : null;
+  swapAt = null; $('klauses').classList.remove('swap'); S.bank -= it.price; bankTo = S.bank; btn.disabled = true; btn.classList.add('done'); btn.textContent = 'Comprado'; w.classList.add('sold'); snd.chip(); vib(12);
+  const a = box(w); const line = (t) => { $('endP').innerHTML = `Tienes <b id="shopBank">${num(S.bank)}</b> fichas. ${t}`; };
+  // Las fichas cruzan la barra hasta la oferta y cae el sello de vendido
+  if (effects && from) chipsFor(it.price).slice(0, 6).forEach((v, i) => setTimeout(() => run === S.run && fly(v, from, a, 380), i * 50));
+  setTimeout(() => {
+    if (run !== S.run || !w.isConnected) return; const st = document.createElement('span'); st.className = 'stamp'; st.textContent = 'Verkauft'; w.append(st); snd.slam(.24); shake(.2); fx.burst(a.cx, a.cy, ['#E9B949', '#fff', '#FF3832'], 26, 1.1); fx.ring(a.cx, a.cy, '#FF3832', 110, 6);
+    anim(st, [{ scale: 3, opacity: 0, rotate: '-30deg' }, { scale: 1, opacity: 1, rotate: '-14deg' }], { duration: 260, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'backwards' });
+  }, effects && from ? 330 : 0);
   if (it.kind === 'klaus') {
     say('buy'); const t = box($('klauses').children[slot] ?? $('klauses')), c = w.querySelector('.joker');
     if (effects && c) await ended(c.animate([{ translate: '0 0', scale: 1 }, { translate: '0 -24px', scale: 1.1, offset: .25 }, { translate: `${t.cx - a.cx}px ${t.cy - a.cy}px`, scale: t.w / a.w }], { duration: 460, easing: 'cubic-bezier(.5,0,.8,.7)', fill: 'forwards' }), 460);
