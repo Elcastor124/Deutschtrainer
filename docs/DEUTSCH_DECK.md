@@ -78,9 +78,18 @@ Klaus · net = inicio, salas y proyector · flow = la partida). Pruebas en naveg
   misma baraja para todos, ranking, fin, «Otra partida» y recarga.
 - `BASE=http://localhost:5183 node scripts/deck-bot.mjs`: barrido contra bloqueos (una muestra de Klaus acertando y
   fallando —`DECK_BOT_KLAUS=all` para los 56—, mecha agotada, Prüfungen, tienda con la fila llena).
+- `BASE=http://localhost:5183 node scripts/deck-shots.mjs [--only d|m] [--home]`: capturas de cada pantalla (inicio,
+  reglas, mesa, pregunta, mano, puntuación, premio, tienda, jugadas y derrota) en escritorio y móvil, en `shots/deck-look`.
+  Las capturas sin pantalla van con retraso: para ver un rótulo que dura un segundo, mejor comprobar el DOM.
 - `node scripts/deck-sim.mjs [partidas]`: simulador de equilibrio con tres perfiles de alumno (flojo, medio, bueno) y las
   mismas reglas de los Klaus. Da la ronda que alcanza cada perfil, los minutos por partida y qué Klaus se salen.
   Ajuste del 18-12-2026: mediana de ronda 6 / 6 / 7 y puntos 6.100 / 8.500 / 13.000 (flojo / medio / bueno), partidas de
   unos 9–10 min. Antes del ajuste, la mitad de los alumnos medios perdía en la ronda 1.
+
+Los grandes momentos (rótulos «Runde N», la jugada cantada, «Gut! / Stark! / Wahnsinn!», «Ziel!», la cuenta del bar al
+ganar, el resumen al perder, los avisos de ataques en el proyector) no esperan a nada: van a la vez que la partida, así
+que no alargan las manos. Con «Efectos: no» (o `prefers-reduced-motion`) desaparecen y el juego sigue igual. Los dibujos
+de la tienda y del Barkeeper son de neón, solo trazo y con halo (filtro `#neon` del SVG de `index.html`), como la firma de
+Klaus; nada de dibujos rellenos.
 
 Antes de una clase, no subas cambios: un despliegue reinicia el servidor (las salas se guardan en disco, pero mejor no).

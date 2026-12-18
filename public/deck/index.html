@@ -521,6 +521,11 @@ html.still :is(.home-suits i, .hcard.card, .home-t > span:last-child, .wait-dots
 .steps li { counter-increment: s; position: relative; padding-left: 2.9em; min-height: 2.2em; color: var(--dt-paper-2); line-height: 1.4; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: -.1em; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--dt-red); color: #fff; font: 800 1.1rem/1 var(--card); }
 .steps b { color: var(--dt-paper); }
+.steps li:has(.ico) { padding-left: 4em; min-height: 3.2em; }
+.steps .ico { position: absolute; left: 0; top: -.3em; width: 3.1em; }
+.steps li:has(.ico)::before { left: 2.05em; top: 1.75em; width: 1.5em; height: 1.5em; font-size: .78rem; box-shadow: 0 0 0 3px var(--dt-ink-0); z-index: 1; }
+.steps li { animation: riseT .5s var(--out) both; } .steps li:nth-child(2) { animation-delay: .06s; } .steps li:nth-child(3) { animation-delay: .12s; } .steps li:nth-child(4) { animation-delay: .18s; } .steps li:nth-child(5) { animation-delay: .24s; } .steps li:nth-child(6) { animation-delay: .3s; }
+html.still .steps li { animation: none; }
 .final .end-klaus { width: min(220px, 40vh); height: min(180px, 32vh); }
 
 /* ═════════ Tienda (Klaus-Laden) ═════════ */
@@ -552,6 +557,23 @@ html.still :is(.home-suits i, .hcard.card, .home-t > span:last-child, .wait-dots
 .screen-code b { font: 800 clamp(3rem, 8vw, 7rem)/.9 var(--card); letter-spacing: .14em; padding: 6px 10px 6px 22px; border-radius: 16px; background: #151514; box-shadow: 0 0 0 2px var(--dt-gold), 0 0 50px -10px var(--dt-gold); }
 .screen-clock b { font: 900 clamp(2.6rem, 6vw, 5.6rem)/1 var(--dot); font-variant-numeric: tabular-nums; }
 .screen-clock b.low { color: var(--dt-red); animation: blink 1s steps(2) infinite; }
+/* Proyector con vida: el fondo líquido se ve detrás, el código respira y cada fila lleva su barra de carrera */
+.screen { background: radial-gradient(80% 60% at 50% 0%, rgba(42, 13, 11, .35), transparent 70%), rgba(7, 7, 7, .8); }
+#game[data-mode='screen'] #fx { z-index: 76; } #game[data-mode='screen'] .flash { z-index: 75; }
+.screen-code b { animation: codeglow 2.6s ease-in-out infinite; }
+@keyframes codeglow { 50% { box-shadow: 0 0 0 2px #FFE3A0, 0 0 80px -6px var(--dt-gold); } }
+.screen-k { display: block; width: min(260px, 30vh); aspect-ratio: 1.2; margin: 0 auto 12px; }
+.ranking li { position: relative; overflow: hidden; }
+.race { position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, var(--dt-red), var(--dt-gold)); box-shadow: 0 0 10px rgba(233, 185, 73, .8); transform-origin: 0 50%; animation: grow 1s var(--out) both; pointer-events: none; }
+.top1 .race { height: 5px; background: linear-gradient(90deg, var(--dt-gold), #FFE3A0); }
+@keyframes grow { from { transform: scaleX(0); } }
+.callout.scr-call { z-index: 77; gap: 8px; }
+.callout.scr-call .ico { width: clamp(70px, 9vw, 130px); }
+.callout.scr-call b { font-size: clamp(3rem, 8vw, 7rem); }
+.callout.scr-call small { font-size: clamp(1.1rem, 2.4vw, 2rem); padding: 6px 18px; border-radius: 12px; color: var(--dt-paper); }
+.callout.scr-call.bad b { color: #ffd0ce; text-shadow: 0 0 16px #FF3832, 0 0 50px rgba(255, 56, 50, .7), 0 6px 0 rgba(0, 0, 0, .5); }
+.callout.scr-call.good b { color: #c9ffd9; text-shadow: 0 0 16px #5fd38d, 0 0 50px rgba(95, 211, 141, .6), 0 6px 0 rgba(0, 0, 0, .5); }
+html.still .screen-code b { animation: none; }
 .screen-clock b.final { animation: none; font-size: clamp(4rem, 10vw, 9rem); text-shadow: 0 0 .2em var(--dt-red), 0 0 .6em rgba(255, 56, 50, .6); }
 .ranking li.climb { box-shadow: 0 0 0 2px var(--dt-ok), 0 0 30px -6px var(--dt-ok); }
 @keyframes flash { from { background: rgba(233, 185, 73, .45); } }
@@ -604,9 +626,9 @@ html.still .panel, html.still .panel-in, html.still .ranking li, html.still .pod
 .boss-banner > span { font-weight: 700; font-size: clamp(1.1rem, 3vh, 1.6rem); color: var(--dt-paper); background: #121211; padding: 8px 16px; border-radius: 10px; box-shadow: 0 0 0 1px var(--dt-hair-2); }
 
 /* ═════════ Grandes momentos ═════════ */
-.flash { position: absolute; inset: 0; z-index: 58; pointer-events: none; mix-blend-mode: screen; }
-.callout { position: absolute; z-index: 47; translate: -50% -50%; display: grid; justify-items: center; pointer-events: none; white-space: nowrap; text-align: center; }
-.callout b { font: 800 calc(clamp(2.2rem, 7vh, 4.2rem) * var(--z, 1))/.9 var(--card); text-transform: uppercase; letter-spacing: .02em; color: #fff;
+.flash { position: absolute; inset: 0; z-index: 58; pointer-events: none; }
+.callout { position: absolute; z-index: 47; translate: -50% -50%; display: grid; justify-items: center; pointer-events: none; text-align: center; width: max-content; max-width: 94vw; }
+.callout b { text-wrap: balance; font: 800 calc(min(clamp(2.2rem, 7vh, 4.2rem), 12vw) * var(--z, 1))/.9 var(--card); text-transform: uppercase; letter-spacing: .02em; color: #fff;
   -webkit-text-stroke: 2px rgba(18, 18, 17, .9); paint-order: stroke fill; text-shadow: 0 0 18px rgba(233, 185, 73, .9), 0 6px 0 rgba(0, 0, 0, .45); }
 .callout small { margin-top: 4px; padding: 3px 10px; border-radius: 7px; background: rgba(18, 18, 17, .85); font: 700 .9rem/1.1 var(--sans); color: var(--dt-paper-2); }
 .hand-call b { color: #FFE3A0; } .hand-call.r5 b, .hand-call.r6 b, .hand-call.r7 b, .hand-call.r8 b { color: #fff; text-shadow: 0 0 14px #E9B949, 0 0 40px #FF3832, 0 6px 0 rgba(0, 0, 0, .45); }
@@ -953,7 +975,7 @@ html.still .lern .ico { animation: none; }
     <div class="podium" id="podium" hidden></div>
     <div class="tstats" id="tstats" hidden></div>
     <ol class="ranking" id="ranking"></ol>
-    <p class="screen-empty" id="screenEmpty">Aún no ha entrado nadie. Abrid <b>/deck</b>, «Entrar en una sala» y escribid el código.</p>
+    <p class="screen-empty" id="screenEmpty"><canvas class="screen-k" id="screenK" aria-hidden="true"></canvas>Aún no ha entrado nadie. Abrid <b>/deck</b>, «Entrar en una sala» y escribid el código.</p>
   </section>
 
   <!-- Fin de la sala (alumno) -->
@@ -7602,7 +7624,7 @@ function flash(col = '#fff', a = .5, ms = 380) {
 /** Rótulo que entra de golpe, aguanta y se va (jugada, «Stark!», «Ziel!»…). */
 function callout(html, { at, cls = '', ms = 1100, size = 1 } = {}) {
   if (!effects) return; const e = document.createElement('div'); e.className = `callout ${cls}`; e.setAttribute('aria-hidden', 'true'); e.innerHTML = html; e.style.setProperty('--z', size);
-  const g = gr(); e.style.left = `${at?.x ?? g.width / 2}px`; e.style.top = `${at?.y ?? g.height / 2}px`; game.append(e);
+  const g = gr(); e.style.left = `${clamp(at?.x ?? g.width / 2, g.width * .2, g.width * .8)}px`; e.style.top = `${clamp(at?.y ?? g.height / 2, 60, g.height - 60)}px`; game.append(e);
   ended(anim(e, [{ opacity: 0, scale: 2.6, rotate: '-8deg' }, { opacity: 1, scale: .94, rotate: '-3deg', offset: .14 }, { opacity: 1, scale: 1, rotate: '-3deg', offset: .24 }, { opacity: 1, scale: 1.04, rotate: '-3deg', offset: .78 }, { opacity: 0, scale: 1.3, rotate: '-3deg' }], { duration: ms, easing: 'ease-out', fill: 'forwards' }), ms).then(() => e.remove());
   return e;
 }
@@ -7950,7 +7972,7 @@ function panel(id) {
   if (id === 'home') homeDeco(); homeK?.setAnimationsEnabled(id === 'home' && effects); lobbyK?.setAnimationsEnabled(id === 'lobby' && effects);
 }
 // ───────── Inicio vivo: escalera real de Herz en abanico, Klaus repartiendo, fichas y palos que suben ─────────
-let homeK = null, lobbyK = null;
+let homeK = null, lobbyK = null, screenK = null;
 function homeDeco() {
   const F = $('homeFan'), H = $('home');
   if (!F.dataset.on) {
@@ -8069,7 +8091,8 @@ function toast(icon, html, tone = '') {
 function hexIn(h) {
   if (S.mode !== 'room' || S.over === 'room') return; const who = esc(h.from), A = INTERACT[h.kind];
   if (h.kind !== 'gift' && S.shield > 0) { S.shield--; toast('shield', `Tu Schutzschild para la <b lang="de">${A.de}</b> de ${who}<small>¡Rebotada!</small>`, 'good'); snd.slam(.2); return; }
-  if (h.kind === 'gift') { S.bank += 25; bankTo = S.bank - S.bet; toast('gift', `${who} te regala <b>25 fichas</b><small lang="de">Geschenk!</small>`, 'good'); snd.good(); }
+  flash(h.kind === 'gift' ? '#5fd38d' : '#FF3832', .28, 520); shake(.3);
+  if (h.kind === 'gift') { S.bank += 25; bankTo = S.bank - S.bet; toast('gift', `${who} te regala <b>25 fichas</b><small lang="de">Geschenk!</small>`, 'good'); snd.good(); punch($('bankv'), 1.4, -4, 520); }
   else if (h.kind === 'thief') { const n = Math.min(20, S.bank); S.bank -= n; bankTo = S.bank - S.bet; toast('thief', `${who} te ha robado <b>${n} fichas</b><small lang="de">Taschendieb!</small>`, 'bad'); snd.bad(); shake(.3); }
   else { S.hex[h.kind] = (S.hex[h.kind] ?? 0) + 1; toast(h.kind, `${who} te manda <b lang="de">${A.de}</b><small>${A.es.replace('su próxima', 'tu próxima')}</small>`, 'bad'); snd.glitch(); crt.tear(220, .12); }
   hud();
@@ -8105,17 +8128,18 @@ function finalView() {
 /** La sala ya no existe (caducó): de vuelta al inicio, con el aviso en el formulario de entrada. */
 function roomGone() { LS.set('dd:last', null); goHome(); homeView('join'); $('joinErr').textContent = 'Esa sala ya no existe. Pide el código nuevo al profe.'; }
 function stopRoom() { clearInterval(ROOM.loop); clearInterval(ROOM.beat); ROOM.loop = ROOM.beat = 0; }
-const rankRows = (ps, meId, dots) => ps.map((p, i) => `<li data-id="${esc(p.id)}" class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output>${dots ? `<i class="dot${p.live ? ' on' : ''}" title="${p.live ? 'Jugando ahora' : 'Sin conexión'}"></i>` : ''}</li>`).join('');
+const rankRows = (ps, meId, dots) => { const top = Math.max(1, ...ps.map((p) => p.best)); return ps.map((p, i) => `<li data-id="${esc(p.id)}" class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output>${dots ? `<i class="dot${p.live ? ' on' : ''}" title="${p.live ? 'Jugando ahora' : 'Sin conexión'}"></i><i class="race" style="width:${((p.best / top) * 100).toFixed(1)}%"></i>` : ''}</li>`).join(''); };
 /**
  * Redibuja una lista solo si ha cambiado. Las filas que ya estaban no vuelven a entrar: se deslizan de su sitio antiguo
  * al nuevo (FLIP) y, si su número sube, dan un golpe. Las nuevas entran con su animación.
  */
 function liveList(el, html) {
-  if (el.dataset.h === html) return; const old = new Map(), vals = new Map();
-  for (const li of el.children) if (li.dataset.id) { old.set(li.dataset.id, li.getBoundingClientRect().top); vals.set(li.dataset.id, li.querySelector('output')?.textContent); }
+  if (el.dataset.h === html) return; const old = new Map(), vals = new Map(), race = new Map();
+  for (const li of el.children) if (li.dataset.id) { old.set(li.dataset.id, li.getBoundingClientRect().top); vals.set(li.dataset.id, li.querySelector('output')?.textContent); race.set(li.dataset.id, li.querySelector('.race')?.style.width); }
   el.dataset.h = html; el.innerHTML = html;
   for (const li of el.children) {
-    const id = li.dataset.id; if (!old.has(id)) continue; const o = li.querySelector('output'), up = o && vals.get(id) !== o.textContent;
+    const id = li.dataset.id; if (!old.has(id)) continue; const o = li.querySelector('output'), up = o && vals.get(id) !== o.textContent, bar = li.querySelector('.race');
+    if (bar) { bar.style.animation = 'none'; if (effects && race.get(id) && race.get(id) !== bar.style.width) anim(bar, [{ width: race.get(id) }, { width: bar.style.width }], { duration: 900, easing: 'cubic-bezier(.22,1,.36,1)' }); }
     li.style.animation = up && effects ? 'flash 1s var(--out) both' : 'none'; if (up) punch(o, 1.35, -3, 520);
     const dy = old.get(id) - li.getBoundingClientRect().top;
     if (effects && Math.abs(dy) > 2) { anim(li, [{ transform: `translateY(${dy}px)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: 620, easing: SPRING }); if (dy > 0) { li.classList.add('climb'); setTimeout(() => li.classList.remove('climb'), 1400); } }
@@ -8126,8 +8150,18 @@ function liveList(el, html) {
 function openScreen(code, key) {
   stopRoom(); ROOM.code = code; ROOM.key = key ?? LS.get(`dd:key:${code}`); ROOM.me = null; setUrl(`pantalla=${code}`); panel('screen'); game.dataset.mode = 'screen';
   $('screenUrl').textContent = `${location.host}/deck`; $('screenCode').textContent = code; $('screenTools').hidden = !ROOM.key;
-  let seen = 0; const draw = () => {
+  try { screenK ??= KlausWeb.create($('screenK'), { skin: 'royal', state: 'waving', fps: 24, animations: effects }); } catch { /* sin Klaus */ }
+  let seen = 0, feedAt = null, goalSeen = null; const draw = () => {
     const v = ROOM.view; if (!v) return; const live = v.status === 'live', ended = v.status === 'ended', left = (v.endsAt ?? 0) - nowSrv();
+    // Lo que pasa en la sala se ve en grande en el proyector: cada ataque o regalo y cada objetivo común conseguido
+    const fd = v.feed ?? [], last = fd.reduce((m, f) => Math.max(m, f.at), 0);
+    if (feedAt !== null && last > feedAt) fd.filter((f) => f.at > feedAt).slice(-3).forEach((f, i) => setTimeout(() => {
+      const bad = !INTERACT[f.kind]?.friendly; callout(`<i class="ico">${ICON[f.kind] ?? ''}</i><b lang="de">${INTERACT[f.kind]?.de ?? f.kind}!</b><small>${esc(f.from)} → ${esc(f.to)}</small>`, { cls: `scr-call ${bad ? 'bad' : 'good'}`, ms: 1900, size: 1.3 });
+      bad ? (snd.glitch(), crt.tear(200, .1)) : snd.good(); shake(.25); }, i * 1300));
+    feedAt = last;
+    const reached = v.goal?.reached ?? 0;
+    if (goalSeen !== null && reached > goalSeen) { callout('<b>¡Objetivo de la clase!</b><small>+15 fichas para todos · Gemeinsam sind wir stark</small>', { cls: 'scr-call good', ms: 2600, size: 1.3 }); snd.win(); flash('#5fd38d', .25, 600); if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => fx.suits(g.width * rnd(.1, .9), -20, 16), i * 220); } }
+    goalSeen = reached;
     $('screenState').textContent = live ? 'Quedan' : ended ? 'Terminado' : 'Esperando'; $('screenClock').textContent = live ? clock(left) : ended ? '0:00' : `${v.minutes}:00`;
     $('screenClock').classList.toggle('low', live && left < 60_000);
     $('screenTopics').textContent = `Temas: ${v.topics.map((t) => GROUPS[t]?.de ?? t).join(' · ')}`;
@@ -8168,6 +8202,8 @@ document.addEventListener('click', (e) => {
   else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome(); else if (h === 'close-hands') handsPanel(false);
 });
 async function boot() {
+  // Cada paso de «Cómo se juega» lleva su dibujo en neón
+  document.querySelectorAll('#rules .steps li').forEach((li, i) => { const k = ['chip', 'bomb', 'pair', 'target', 'mug', 'gift'][i]; if (k && ICON[k] && !li.querySelector('.ico')) li.insertAdjacentHTML('afterbegin', `<i class="ico">${ICON[k]}</i>`); });
   const q = new URLSearchParams(location.search), screen = q.get('pantalla')?.toUpperCase(), sala = q.get('sala')?.toUpperCase(), last = LS.get('dd:last');
   game.dataset.mode = 'home'; phase('inicio');
   if (screen && /^[A-Z2-9]{4}$/.test(screen)) { try { await api(`room/${screen}`); return openScreen(screen); } catch { /* sala caducada: al inicio */ } }
@@ -8215,6 +8251,7 @@ const boss = () => (S.stage % 3 === 0 ? BOSSES[(S.stage / 3 - 1) % BOSSES.length
 function announceBoss(b) {
   const e = document.createElement('div'); e.className = 'boss-banner'; e.setAttribute('role', 'status');
   e.innerHTML = `<b></b><span>${b.rule}</span>`; game.append(e); slam(e.firstChild, 'PRÜFUNG', { gap: 70, hit: .22 }); snd.slam(.3); crt.tear(260, .14); bg.pulse = 1.2;
+  flash('#FF3832', .3, 700); setTimeout(() => { if (!e.isConnected) return; const g = gr(); fx.ring(g.width / 2, g.height / 2, '#FF3832', 320, 12, 1.6); fx.embers(g.width / 2, g.height / 2, 40); snd.heart(); }, 560);
   setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 500); }, effects ? 2600 : 2000);
 }
 const peekQ = (lvl) => S.qq[lvl][S.qn[lvl] % S.qq[lvl].length];
@@ -8456,7 +8493,7 @@ async function play() {
   const cs = S.hand.filter((c) => S.sel.has(c.id)); if (S.busy || !cs.length || cs.length > S.max) return; endDrag();
   const run = S.run, h = evaluate(cs), alive = () => run === S.run; S.busy = true; S.hands--; phase('puntuar'); S.hand = S.hand.filter((c) => !cs.includes(c)); S.sel.clear(); hud(); readout(h); layoutHand(); snd.whoosh(.28, .08);
   { // La jugada se canta en grande mientras las cartas caen; cuanto mejor es, más fuerte
-    const r = ORDER.indexOf(h.id), sb = box($('slots')); callout(`<b lang="de">${h.de}</b><small>${h.es}${h.lv ? ` · nivel ${h.lv + 1}` : ''}</small>`, { at: { x: sb.cx, y: sb.y - 6 }, cls: `hand-call r${r}`, ms: 1000 + r * 60, size: 1 + r * .07 });
+    const r = ORDER.indexOf(h.id), sb = box($('slots')); if (r > 0) callout(`<b lang="de">${h.de}</b><small>${h.es}${h.lv ? ` · nivel ${h.lv + 1}` : ''}</small>`, { at: { x: sb.cx, y: sb.y - 6 }, cls: `hand-call r${r}`, ms: 1000 + r * 60, size: 1 + r * .07 });
     if (r >= 3) { shake(.12 + r * .03); bg.pulse = .5 + r * .12; fx.burst(sb.cx, sb.y, ['#E9B949', '#FF3832', '#fff'], 10 + r * 4, .9 + r * .08); } if (r >= 5) flash('#E9B949', .18 + r * .02); }
   const lst = [...$('slots').children].slice(0, S.max), off = Math.max(0, Math.floor((lst.length - cs.length) / 2));
   for (const [i, c] of cs.entries()) { // cada carta cae en su hueco con peso
@@ -8629,6 +8666,9 @@ const ICON = (() => {
     fog: wrap(`<path d="M12 33c-6 0-8-8-2-10 0-7 9-10 13-5 3-6 14-5 14 3 6 0 8 9 1 12Z" stroke="${B}"/><path d="M8 40h20M16 45h24" stroke="${P}" opacity=".7"/>`),
     shield: wrap(`<path d="M24 5 39 10v12c0 10-7 17-15 21C16 39 9 32 9 22V10Z" stroke="${B}"/><path d="m17 23 5 5 9-10" stroke="${P}" stroke-width="3"/>`),
     gift: wrap(`<path d="M8 21h32v20H8Z" stroke="${R}"/><path d="M6 15h36v6H6Z" stroke="${R}"/><path d="M24 15v26" stroke="${G}" stroke-width="3"/><path d="M24 15c-6-9-14-6-11-1 2 2 7 2 11 1Zm0 0c6-9 14-6 11-1-2 2-7 2-11 1Z" stroke="${G}"/>`),
+    chip: wrap(`<circle cx="24" cy="24" r="17" stroke="${G}"/><circle cx="24" cy="24" r="10" stroke="${P}"/><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.500 3.500M32.500 32.500 36 36M36 12l-3.500 3.500M15.500 32.500 12 36" stroke="${G}"/>`),
+    target: wrap(`<circle cx="22" cy="26" r="16" stroke="${R}"/><circle cx="22" cy="26" r="9" stroke="${P}"/><circle cx="22" cy="26" r="2.500" stroke="${R}"/><path d="M22 26 40 8M34 8h6v6" stroke="${G}"/>`),
+    mug: wrap(`<path d="M10 16h24v24a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4Z" stroke="${G}"/><path d="M34 21h5a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5" stroke="${G}"/><path d="M9 15c-2-6 5-9 8-6 2-5 10-5 12 0 4-2 9 1 7 6" stroke="${P}"/><path d="M17 23v14M24 23v14" stroke="${G}" opacity=".6"/>`),
     reroll: wrap(`<rect x="9" y="9" width="30" height="30" rx="6" stroke="${P}"/><circle cx="17" cy="17" r="2.400" stroke="${P}"/><circle cx="31" cy="31" r="2.400" stroke="${P}"/><circle cx="24" cy="24" r="2.400" stroke="${R}"/>`),
   };
 })();

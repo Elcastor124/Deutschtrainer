@@ -14,6 +14,8 @@ try {
     await P.eval(`localStorage.setItem('dd:rules', '1'); true`); await P.reload();
     await P.until(`!document.querySelector('#home').hidden && !!window.__deck`, 'inicio', 15000);
     await sleep(700); await P.shot(`${tag}-00-home-entra`); await sleep(1600); await P.shot(`${tag}-01-home`);
+    await P.eval(`document.querySelector('#homeMain [data-h=rules]').click(); true`); await sleep(900); await P.shot(`${tag}-01b-reglas`);
+    await P.eval(`document.querySelector('[data-h=close-rules]').click(); true`); await sleep(300);
     if (process.argv.includes('--home')) continue;
     const tap = (sel, i = 0) => P.eval(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${i}]; if (!e) throw new Error('no encuentro ${sel}'); e.click(); return true })()`);
     await tap('[data-h=solo]'); await sleep(700); await P.shot(`${tag}-02-temas`);

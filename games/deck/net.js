@@ -25,7 +25,7 @@ function panel(id) {
   if (id === 'home') homeDeco(); homeK?.setAnimationsEnabled(id === 'home' && effects); lobbyK?.setAnimationsEnabled(id === 'lobby' && effects);
 }
 // ───────── Inicio vivo: escalera real de Herz en abanico, Klaus repartiendo, fichas y palos que suben ─────────
-let homeK = null, lobbyK = null;
+let homeK = null, lobbyK = null, screenK = null;
 function homeDeco() {
   const F = $('homeFan'), H = $('home');
   if (!F.dataset.on) {
@@ -144,7 +144,8 @@ function toast(icon, html, tone = '') {
 function hexIn(h) {
   if (S.mode !== 'room' || S.over === 'room') return; const who = esc(h.from), A = INTERACT[h.kind];
   if (h.kind !== 'gift' && S.shield > 0) { S.shield--; toast('shield', `Tu Schutzschild para la <b lang="de">${A.de}</b> de ${who}<small>¡Rebotada!</small>`, 'good'); snd.slam(.2); return; }
-  if (h.kind === 'gift') { S.bank += 25; bankTo = S.bank - S.bet; toast('gift', `${who} te regala <b>25 fichas</b><small lang="de">Geschenk!</small>`, 'good'); snd.good(); }
+  flash(h.kind === 'gift' ? '#5fd38d' : '#FF3832', .28, 520); shake(.3);
+  if (h.kind === 'gift') { S.bank += 25; bankTo = S.bank - S.bet; toast('gift', `${who} te regala <b>25 fichas</b><small lang="de">Geschenk!</small>`, 'good'); snd.good(); punch($('bankv'), 1.4, -4, 520); }
   else if (h.kind === 'thief') { const n = Math.min(20, S.bank); S.bank -= n; bankTo = S.bank - S.bet; toast('thief', `${who} te ha robado <b>${n} fichas</b><small lang="de">Taschendieb!</small>`, 'bad'); snd.bad(); shake(.3); }
   else { S.hex[h.kind] = (S.hex[h.kind] ?? 0) + 1; toast(h.kind, `${who} te manda <b lang="de">${A.de}</b><small>${A.es.replace('su próxima', 'tu próxima')}</small>`, 'bad'); snd.glitch(); crt.tear(220, .12); }
   hud();
@@ -180,17 +181,18 @@ function finalView() {
 /** La sala ya no existe (caducó): de vuelta al inicio, con el aviso en el formulario de entrada. */
 function roomGone() { LS.set('dd:last', null); goHome(); homeView('join'); $('joinErr').textContent = 'Esa sala ya no existe. Pide el código nuevo al profe.'; }
 function stopRoom() { clearInterval(ROOM.loop); clearInterval(ROOM.beat); ROOM.loop = ROOM.beat = 0; }
-const rankRows = (ps, meId, dots) => ps.map((p, i) => `<li data-id="${esc(p.id)}" class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output>${dots ? `<i class="dot${p.live ? ' on' : ''}" title="${p.live ? 'Jugando ahora' : 'Sin conexión'}"></i>` : ''}</li>`).join('');
+const rankRows = (ps, meId, dots) => { const top = Math.max(1, ...ps.map((p) => p.best)); return ps.map((p, i) => `<li data-id="${esc(p.id)}" class="${p.id === meId ? 'me' : ''}${i < 3 ? ` top top${i + 1}` : ''}"><span class="rk">${i + 1}</span><b class="nm">${esc(p.name)}</b><span class="st">Ronda ${p.bestStage || 1}</span><span class="ac">${p.answered ? Math.round((p.correct / p.answered) * 100) : 0}%</span><output>${num(p.best)}</output>${dots ? `<i class="dot${p.live ? ' on' : ''}" title="${p.live ? 'Jugando ahora' : 'Sin conexión'}"></i><i class="race" style="width:${((p.best / top) * 100).toFixed(1)}%"></i>` : ''}</li>`).join(''); };
 /**
  * Redibuja una lista solo si ha cambiado. Las filas que ya estaban no vuelven a entrar: se deslizan de su sitio antiguo
  * al nuevo (FLIP) y, si su número sube, dan un golpe. Las nuevas entran con su animación.
  */
 function liveList(el, html) {
-  if (el.dataset.h === html) return; const old = new Map(), vals = new Map();
-  for (const li of el.children) if (li.dataset.id) { old.set(li.dataset.id, li.getBoundingClientRect().top); vals.set(li.dataset.id, li.querySelector('output')?.textContent); }
+  if (el.dataset.h === html) return; const old = new Map(), vals = new Map(), race = new Map();
+  for (const li of el.children) if (li.dataset.id) { old.set(li.dataset.id, li.getBoundingClientRect().top); vals.set(li.dataset.id, li.querySelector('output')?.textContent); race.set(li.dataset.id, li.querySelector('.race')?.style.width); }
   el.dataset.h = html; el.innerHTML = html;
   for (const li of el.children) {
-    const id = li.dataset.id; if (!old.has(id)) continue; const o = li.querySelector('output'), up = o && vals.get(id) !== o.textContent;
+    const id = li.dataset.id; if (!old.has(id)) continue; const o = li.querySelector('output'), up = o && vals.get(id) !== o.textContent, bar = li.querySelector('.race');
+    if (bar) { bar.style.animation = 'none'; if (effects && race.get(id) && race.get(id) !== bar.style.width) anim(bar, [{ width: race.get(id) }, { width: bar.style.width }], { duration: 900, easing: 'cubic-bezier(.22,1,.36,1)' }); }
     li.style.animation = up && effects ? 'flash 1s var(--out) both' : 'none'; if (up) punch(o, 1.35, -3, 520);
     const dy = old.get(id) - li.getBoundingClientRect().top;
     if (effects && Math.abs(dy) > 2) { anim(li, [{ transform: `translateY(${dy}px)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: 620, easing: SPRING }); if (dy > 0) { li.classList.add('climb'); setTimeout(() => li.classList.remove('climb'), 1400); } }
@@ -201,8 +203,18 @@ function liveList(el, html) {
 function openScreen(code, key) {
   stopRoom(); ROOM.code = code; ROOM.key = key ?? LS.get(`dd:key:${code}`); ROOM.me = null; setUrl(`pantalla=${code}`); panel('screen'); game.dataset.mode = 'screen';
   $('screenUrl').textContent = `${location.host}/deck`; $('screenCode').textContent = code; $('screenTools').hidden = !ROOM.key;
-  let seen = 0; const draw = () => {
+  try { screenK ??= KlausWeb.create($('screenK'), { skin: 'royal', state: 'waving', fps: 24, animations: effects }); } catch { /* sin Klaus */ }
+  let seen = 0, feedAt = null, goalSeen = null; const draw = () => {
     const v = ROOM.view; if (!v) return; const live = v.status === 'live', ended = v.status === 'ended', left = (v.endsAt ?? 0) - nowSrv();
+    // Lo que pasa en la sala se ve en grande en el proyector: cada ataque o regalo y cada objetivo común conseguido
+    const fd = v.feed ?? [], last = fd.reduce((m, f) => Math.max(m, f.at), 0);
+    if (feedAt !== null && last > feedAt) fd.filter((f) => f.at > feedAt).slice(-3).forEach((f, i) => setTimeout(() => {
+      const bad = !INTERACT[f.kind]?.friendly; callout(`<i class="ico">${ICON[f.kind] ?? ''}</i><b lang="de">${INTERACT[f.kind]?.de ?? f.kind}!</b><small>${esc(f.from)} → ${esc(f.to)}</small>`, { cls: `scr-call ${bad ? 'bad' : 'good'}`, ms: 1900, size: 1.3 });
+      bad ? (snd.glitch(), crt.tear(200, .1)) : snd.good(); shake(.25); }, i * 1300));
+    feedAt = last;
+    const reached = v.goal?.reached ?? 0;
+    if (goalSeen !== null && reached > goalSeen) { callout('<b>¡Objetivo de la clase!</b><small>+15 fichas para todos · Gemeinsam sind wir stark</small>', { cls: 'scr-call good', ms: 2600, size: 1.3 }); snd.win(); flash('#5fd38d', .25, 600); if (effects) { const g = gr(); for (let i = 0; i < 6; i++) setTimeout(() => fx.suits(g.width * rnd(.1, .9), -20, 16), i * 220); } }
+    goalSeen = reached;
     $('screenState').textContent = live ? 'Quedan' : ended ? 'Terminado' : 'Esperando'; $('screenClock').textContent = live ? clock(left) : ended ? '0:00' : `${v.minutes}:00`;
     $('screenClock').classList.toggle('low', live && left < 60_000);
     $('screenTopics').textContent = `Temas: ${v.topics.map((t) => GROUPS[t]?.de ?? t).join(' · ')}`;
@@ -243,6 +255,8 @@ document.addEventListener('click', (e) => {
   else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome(); else if (h === 'close-hands') handsPanel(false);
 });
 async function boot() {
+  // Cada paso de «Cómo se juega» lleva su dibujo en neón
+  document.querySelectorAll('#rules .steps li').forEach((li, i) => { const k = ['chip', 'bomb', 'pair', 'target', 'mug', 'gift'][i]; if (k && ICON[k] && !li.querySelector('.ico')) li.insertAdjacentHTML('afterbegin', `<i class="ico">${ICON[k]}</i>`); });
   const q = new URLSearchParams(location.search), screen = q.get('pantalla')?.toUpperCase(), sala = q.get('sala')?.toUpperCase(), last = LS.get('dd:last');
   game.dataset.mode = 'home'; phase('inicio');
   if (screen && /^[A-Z2-9]{4}$/.test(screen)) { try { await api(`room/${screen}`); return openScreen(screen); } catch { /* sala caducada: al inicio */ } }

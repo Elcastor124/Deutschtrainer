@@ -35,6 +35,7 @@ const boss = () => (S.stage % 3 === 0 ? BOSSES[(S.stage / 3 - 1) % BOSSES.length
 function announceBoss(b) {
   const e = document.createElement('div'); e.className = 'boss-banner'; e.setAttribute('role', 'status');
   e.innerHTML = `<b></b><span>${b.rule}</span>`; game.append(e); slam(e.firstChild, 'PRÜFUNG', { gap: 70, hit: .22 }); snd.slam(.3); crt.tear(260, .14); bg.pulse = 1.2;
+  flash('#FF3832', .3, 700); setTimeout(() => { if (!e.isConnected) return; const g = gr(); fx.ring(g.width / 2, g.height / 2, '#FF3832', 320, 12, 1.6); fx.embers(g.width / 2, g.height / 2, 40); snd.heart(); }, 560);
   setTimeout(() => { e.classList.add('out'); setTimeout(() => e.remove(), 500); }, effects ? 2600 : 2000);
 }
 const peekQ = (lvl) => S.qq[lvl][S.qn[lvl] % S.qq[lvl].length];
@@ -276,7 +277,7 @@ async function play() {
   const cs = S.hand.filter((c) => S.sel.has(c.id)); if (S.busy || !cs.length || cs.length > S.max) return; endDrag();
   const run = S.run, h = evaluate(cs), alive = () => run === S.run; S.busy = true; S.hands--; phase('puntuar'); S.hand = S.hand.filter((c) => !cs.includes(c)); S.sel.clear(); hud(); readout(h); layoutHand(); snd.whoosh(.28, .08);
   { // La jugada se canta en grande mientras las cartas caen; cuanto mejor es, más fuerte
-    const r = ORDER.indexOf(h.id), sb = box($('slots')); callout(`<b lang="de">${h.de}</b><small>${h.es}${h.lv ? ` · nivel ${h.lv + 1}` : ''}</small>`, { at: { x: sb.cx, y: sb.y - 6 }, cls: `hand-call r${r}`, ms: 1000 + r * 60, size: 1 + r * .07 });
+    const r = ORDER.indexOf(h.id), sb = box($('slots')); if (r > 0) callout(`<b lang="de">${h.de}</b><small>${h.es}${h.lv ? ` · nivel ${h.lv + 1}` : ''}</small>`, { at: { x: sb.cx, y: sb.y - 6 }, cls: `hand-call r${r}`, ms: 1000 + r * 60, size: 1 + r * .07 });
     if (r >= 3) { shake(.12 + r * .03); bg.pulse = .5 + r * .12; fx.burst(sb.cx, sb.y, ['#E9B949', '#FF3832', '#fff'], 10 + r * 4, .9 + r * .08); } if (r >= 5) flash('#E9B949', .18 + r * .02); }
   const lst = [...$('slots').children].slice(0, S.max), off = Math.max(0, Math.floor((lst.length - cs.length) / 2));
   for (const [i, c] of cs.entries()) { // cada carta cae en su hueco con peso

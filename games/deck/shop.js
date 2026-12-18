@@ -29,6 +29,9 @@ const ICON = (() => {
     fog: wrap(`<path d="M12 33c-6 0-8-8-2-10 0-7 9-10 13-5 3-6 14-5 14 3 6 0 8 9 1 12Z" stroke="${B}"/><path d="M8 40h20M16 45h24" stroke="${P}" opacity=".7"/>`),
     shield: wrap(`<path d="M24 5 39 10v12c0 10-7 17-15 21C16 39 9 32 9 22V10Z" stroke="${B}"/><path d="m17 23 5 5 9-10" stroke="${P}" stroke-width="3"/>`),
     gift: wrap(`<path d="M8 21h32v20H8Z" stroke="${R}"/><path d="M6 15h36v6H6Z" stroke="${R}"/><path d="M24 15v26" stroke="${G}" stroke-width="3"/><path d="M24 15c-6-9-14-6-11-1 2 2 7 2 11 1Zm0 0c6-9 14-6 11-1-2 2-7 2-11 1Z" stroke="${G}"/>`),
+    chip: wrap(`<circle cx="24" cy="24" r="17" stroke="${G}"/><circle cx="24" cy="24" r="10" stroke="${P}"/><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.500 3.500M32.500 32.500 36 36M36 12l-3.500 3.500M15.500 32.500 12 36" stroke="${G}"/>`),
+    target: wrap(`<circle cx="22" cy="26" r="16" stroke="${R}"/><circle cx="22" cy="26" r="9" stroke="${P}"/><circle cx="22" cy="26" r="2.500" stroke="${R}"/><path d="M22 26 40 8M34 8h6v6" stroke="${G}"/>`),
+    mug: wrap(`<path d="M10 16h24v24a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4Z" stroke="${G}"/><path d="M34 21h5a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5" stroke="${G}"/><path d="M9 15c-2-6 5-9 8-6 2-5 10-5 12 0 4-2 9 1 7 6" stroke="${P}"/><path d="M17 23v14M24 23v14" stroke="${G}" opacity=".6"/>`),
     reroll: wrap(`<rect x="9" y="9" width="30" height="30" rx="6" stroke="${P}"/><circle cx="17" cy="17" r="2.400" stroke="${P}"/><circle cx="31" cy="31" r="2.400" stroke="${P}"/><circle cx="24" cy="24" r="2.400" stroke="${R}"/>`),
   };
 })();
