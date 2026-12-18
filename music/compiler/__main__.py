@@ -112,6 +112,30 @@ def cmd_render(args) -> int:
     return 0
 
 
+def cmd_web(args) -> int:
+    """Bucle ya renderizado (WAV) → MP3 para la web, con medio segundo del final por delante y medio del principio por
+    detrás. El MP3 mete un relleno de duración incierta al empezar; como lo que rodea al bucle es el propio bucle, el
+    reproductor puede repetir de `pre` a `pre + loop` y la vuelta es exacta caiga donde caiga ese relleno."""
+    import tempfile
+
+    from scipy.io import wavfile
+    sr, raw = wavfile.read(args.file)
+    x = raw.astype(np.float64) / (32768.0 if raw.dtype == np.int16 else 1.0)
+    pre = int(0.5 * sr)
+    ext = np.concatenate([x[-pre:], x, x[:pre]])
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        w = Path(tmp) / 'web.wav'
+        wavfile.write(str(w), sr, np.clip(ext * 32767, -32768, 32767).astype(np.int16))
+        import subprocess
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(w), '-c:a', 'libmp3lame', '-q:a', '5', str(out / f'{args.name}.mp3')], check=True)
+    manifest = {'title': args.title or args.name, 'src': f'{args.url.rstrip("/")}/{args.name}.mp3', 'pre': pre / sr, 'loop': len(x) / sr}
+    (out / 'music.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(f'{out / (args.name + ".mp3")} · {(out / (args.name + ".mp3")).stat().st_size // 1024} KB · bucle de {manifest["loop"]:.3f} s desde {manifest["pre"]} s')
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog='python -m music.compiler', description='Compilador MintScore: partitura en texto → MIDI, audio y stems.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -125,6 +149,9 @@ def main(argv=None) -> int:
         r.add_argument('--out', help='carpeta de salida'); r.add_argument('--name', help='nombre de los archivos'); r.add_argument('--formats', default='wav,mp3,ogg')
         r.add_argument('--twice', action='store_true', help='añade un MP3 con el bucle dos veces seguidas'); r.add_argument('--stems', action='store_true', help='exporta también los stems')
         r.set_defaults(fn=cmd_render, only_stems=cmd == 'stems')
+    w = sub.add_parser('web', help='prepara un bucle renderizado (WAV) para la web: MP3 con márgenes y music.json')
+    w.add_argument('file', help='WAV del bucle, p. ej. music/renders/pieza.wav'); w.add_argument('--name', required=True); w.add_argument('--title')
+    w.add_argument('--out', default='public/deck/music'); w.add_argument('--url', default='/deck/music'); w.set_defaults(fn=cmd_web)
     args = ap.parse_args(argv)
     try:
         return args.fn(args)

@@ -5,8 +5,13 @@ compilador en Python que la valida, la interpreta y la convierte en MIDI y en au
 samples ni soundfonts: todo lo que suena se calcula en `compiler/synthesizer.py`, así que no hay nada que licenciar.
 
 Estado: **boceto de 16 compases** (`compositions/midnight_vocabulary_demo.txt`) para escuchar y decidir antes de
-desarrollar la pieza completa (80–112 compases) y de integrarla en el juego. Nada de esto está conectado todavía a
-`games/deck`.
+desarrollar la pieza completa (80–112 compases).
+
+**En el juego** suena ya el boceto en bucle (`public/deck/music/`): un solo MP3, a volumen bajo y con un filtro suave que
+baja todo menos los graves («como al otro lado de una pared»). Se enciende y se apaga con «Música: sí/no» en el inicio,
+en el menú de la partida y en el proyector, y se recuerda. Las capas por estado del juego llegarán con la pieza completa.
+El MP3 lleva medio segundo del final por delante y medio del principio por detrás: el relleno que el formato añade al
+empezar no rompe el bucle, porque el reproductor repite de `pre` a `pre + loop` (ver `music.json`).
 
 ## Escuchar
 
@@ -25,6 +30,7 @@ python -m music.compiler render   music/compositions/midnight_vocabulary_demo.tx
 python -m music.compiler render   …/pieza.txt --twice --stems                          # + bucle ×2 y un stem por instrumento
 python -m music.compiler render   …/pieza.txt --section B                              # solo una sección (o --bars 9-16)
 python -m music.compiler stems    …/pieza.txt                                          # solo los stems → stems/<nombre>/
+python -m music.compiler web      music/renders/<nombre>.wav --name mitternachtsvokabeln  # → public/deck/music: MP3 del bucle + music.json para el juego
 python -m pytest music/tests -q                                                        # pruebas del compilador
 python music/tests/inspect_render.py <nombre>                                          # niveles y bandas por stem + espectrograma
 ```

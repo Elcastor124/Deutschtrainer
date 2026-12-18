@@ -565,7 +565,7 @@ html.still .screen-code b { animation: none; }
 .ranking li.climb { box-shadow: 0 0 0 2px var(--dt-ok), 0 0 30px -6px var(--dt-ok); }
 @keyframes flash { from { background: rgba(233, 185, 73, .45); } }
 .screen-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.screen-topics { color: var(--dt-paper-2); font-size: .95rem; }
+.screen-topics { color: var(--dt-paper-2); font-size: .95rem; } .screen-topics .link { font-size: .9rem; padding: 2px 8px; }
 .screen-empty { color: var(--dt-muted); text-align: center; font-size: clamp(1rem, 2vw, 1.4rem); align-self: center; }
 .screen-empty b { color: var(--dt-paper); }
 .ranking { flex: 0 0 auto; list-style: none; margin: 0; padding: 0 2px 2px; display: grid; gap: 7px; align-content: start; overflow: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); }

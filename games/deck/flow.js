@@ -409,7 +409,7 @@ addEventListener('keydown', (e) => { if (S.phase === 'pregunta' && /^[1-4]$/.tes
 addEventListener('resize', () => { layoutHand(); spot(); });
 const setFx = (v) => { effects = v; game.classList.toggle('calm', !v); document.documentElement.classList.toggle('still', !v); $('fxToggle').textContent = `Efectos: ${v ? 'sí' : 'no'}`; $('fxToggle').setAttribute('aria-pressed', v); ROWK.forEach((k) => k.ctl.setAnimationsEnabled(v)); endK?.setAnimationsEnabled(v); };
 $('menu').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b) return; if (b.id === 'fxToggle') return setFx(!effects);
+  const b = e.target.closest('button'); if (!b) return; if (b.id === 'fxToggle') return setFx(!effects); if (b.hasAttribute('data-music')) return;
   if (b.id === 'crtToggle') { crt.set(!crtOn); b.textContent = `Pantalla CRT: ${crtOn ? 'sí' : 'no'}`; b.setAttribute('aria-pressed', crtOn); return; }
   if (b.id === 'sndToggle') { soundOn = !soundOn; snd.mute(); b.textContent = `Sonido: ${soundOn ? 'sí' : 'no'}`; b.setAttribute('aria-pressed', soundOn); return; }
   $('menu').open = false; if (b.dataset.go === 'klaus') return gallery(); if (b.dataset.go === 'rules') return rules(true); if (b.dataset.go === 'hands') return handsPanel(true);
@@ -417,5 +417,5 @@ $('menu').addEventListener('click', (e) => {
 });
 document.addEventListener('pointerdown', (e) => { if ($('menu').open && !e.target.closest?.('#menu')) $('menu').open = false; });
 if (!effects) setFx(false);
-window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS };
+window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS, music };
 document.fonts.ready.then(async () => { await boot(); await crt.on(); });

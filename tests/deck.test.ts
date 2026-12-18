@@ -235,4 +235,18 @@ describe('bolsa de preguntas del juego', () => {
     expect(html).toContain('const POOL =');
     expect(html).toContain('/api/deck/');
   });
+  it('la música del juego está publicada: el MP3, su ficha y los interruptores', () => {
+    const dir = join('public', 'deck', 'music');
+    const info = JSON.parse(readFileSync(join(dir, 'music.json'), 'utf8')) as { src: string; pre: number; loop: number };
+    expect(info.src).toMatch(/^\/deck\/music\/[\w-]+\.mp3$/);
+    expect(info.pre).toBeGreaterThan(0.2);                    // margen para el relleno inicial del MP3
+    expect(info.loop).toBeGreaterThan(10);
+    const mp3 = readFileSync(join('public', info.src));
+    expect(mp3.length).toBeGreaterThan(200_000);
+    expect(mp3.length).toBeLessThan(1_500_000);               // se descarga en el móvil de un alumno: que no pese
+    const html = readFileSync(join('public', 'deck', 'index.html'), 'utf8');
+    expect(html).toContain(`const MUSIC = {`);
+    expect(html).toContain(info.src);
+    expect(html.match(/data-music/g)?.length).toBeGreaterThanOrEqual(3);   // menú, inicio y proyector
+  });
 });

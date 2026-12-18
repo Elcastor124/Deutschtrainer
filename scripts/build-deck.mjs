@@ -4,7 +4,7 @@
 //    hard/special → Schwer.
 //  - Schwer se completa con «Fehlerjagd» (¿qué palabra está mal?) y «ordena la frase» convertidas en opción múltiple.
 //  - Más las preguntas propias del juego (games/deck/extra-questions.mjs).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadBank } from '../server/bank/index.ts';
@@ -105,7 +105,10 @@ function build() {
   ].join('\n');
   const klaus = readFileSync(join(ROOT, 'public/klaus/klaus-renderer.js'), 'utf8').replaceAll('</script', '<\\/script');
   const skins = Object.fromEntries(KLAUS_SKINS.map((k) => [k.id, { label: k.label, rarity: k.rarity, accent: k.accent }]));
-  const data = `const SKINDEF = ${JSON.stringify(skins)};\nconst POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\n`;
+  // Música: la prepara «python -m music.compiler web …» en public/deck/music (MP3 + music.json). Sin ella, el juego va en silencio.
+  const musicFile = join(ROOT, 'public', 'deck', 'music', 'music.json');
+  const music = existsSync(musicFile) ? JSON.parse(readFileSync(musicFile, 'utf8')) : null;
+  const data = `const MUSIC = ${JSON.stringify(music)};\nconst SKINDEF = ${JSON.stringify(skins)};\nconst POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\n`;
   const js = ['core.js', 'cards.js', 'jokers.js', 'klaus.js', 'net.js', 'flow.js', 'shop.js'].map(read).join('\n');
   const html = read('index.html')
     .replace('/*FONTS*/', () => fonts)

@@ -300,6 +300,7 @@ function openScreen(code, key) {
 
 // ───────── Arranque y botones del inicio ─────────
 document.addEventListener('click', (e) => {
+  if (e.target.closest?.('[data-music]')) { music.set(!music.on); snd.key(); return; }
   const b = e.target.closest?.('[data-h]'); if (!b) return; const h = b.dataset.h;
   if (h === 'solo') topicsView('solo'); else if (h === 'create') topicsView('create'); else if (h === 'join') homeView('join'); else if (h === 'back') homeView('main');
   else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome(); else if (h === 'close-hands') handsPanel(false);
@@ -308,7 +309,7 @@ async function boot() {
   // Cada paso de «Cómo se juega» lleva su dibujo en neón
   document.querySelectorAll('#rules .steps li').forEach((li, i) => { const k = ['chip', 'bomb', 'pair', 'target', 'mug', 'gift'][i]; if (k && ICON[k] && !li.querySelector('.ico')) li.insertAdjacentHTML('afterbegin', `<i class="ico">${ICON[k]}</i>`); });
   const q = new URLSearchParams(location.search), screen = q.get('pantalla')?.toUpperCase(), sala = q.get('sala')?.toUpperCase(), last = LS.get('dd:last');
-  game.dataset.mode = 'home'; phase('inicio');
+  game.dataset.mode = 'home'; phase('inicio'); music.paint();
   if (screen && /^[A-Z2-9]{4}$/.test(screen)) { try { await api(`room/${screen}`); return openScreen(screen); } catch { /* sala caducada: al inicio */ } }
   panel('home'); homeView(sala ? 'join' : 'main');
   if (sala && last?.code === sala && last.token) {

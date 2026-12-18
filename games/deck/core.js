@@ -24,8 +24,9 @@ const punch = (el, s = 1.35, r = 0, ms = 520) => effects && el && anim(el, [{ sc
 const snd = (() => {
   let ac = null, out = null, buf = null, siz = null;
   const boot = () => {
-    if (!soundOn) return; if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (!soundOn && !music.on) return; if (ac) { if (ac.state === 'suspended') ac.resume(); music.start(ac); return; }
     try { ac = new AudioContext(); } catch { return; }
+    music.start(ac);
     const c = ac.createDynamicsCompressor(); c.threshold.value = -16; c.ratio.value = 5; out = ac.createGain(); out.gain.value = 1.2; out.connect(c).connect(ac.destination);
     buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   };
@@ -37,7 +38,7 @@ const snd = (() => {
   const thump = (v = .25, f = 140, to = 42, d = .24, at = 0) => tone(f, d, v, { type: 'sine', to, at, a: .002 });
   const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28], hz = (n, base = 392) => base * 2 ** (n / 12);
   return {
-    tone, noise, thump,
+    wake: boot, tone, noise, thump,
     flick: (i = 0) => { noise(.05, .09, { f: 2400 + i * 120, to: 900, q: .8 }); tone(300 + i * 16, .03, .02, { type: 'square' }); },
     land: () => { thump(.13, 150, 60, .1); noise(.04, .05, { f: 900, q: .7 }); },
     up: (n = 0) => { tone(hz(PENTA[n] ?? 12), .09, .05); noise(.02, .04, { f: 3600, q: 2 }); },
@@ -67,6 +68,36 @@ const snd = (() => {
       siz.gain.setTargetAtTime(v * (.7 + Math.random() * .6), ac.currentTime, .04);
     },
     mute: () => { siz?.gain.setTargetAtTime(0, ac.currentTime, .02); },
+  };
+})();
+
+// ───────── Música: «Mitternachtsvokabeln», de la casa. Suena bajita y un poco apagada, como al otro lado de una pared ─────────
+const music = (() => {
+  const VOL = 0.4;                                  // un poquito bajita frente a los efectos del juego
+  let ac = null, gain = null, src = null, loading = false, on = true;
+  try { on = localStorage.getItem('dd:music') !== '0'; } catch { /* sin almacenamiento: encendida */ }
+  const level = () => (on && !document.hidden ? VOL : 0);
+  const paint = () => document.querySelectorAll('[data-music]').forEach((b) => { b.textContent = `Música: ${on ? 'sí' : 'no'}`; b.setAttribute('aria-pressed', on); });
+  const fade = () => gain?.gain.setTargetAtTime(level(), ac.currentTime, 0.25);
+  async function start(ctx) {
+    if (!MUSIC || !on || src || loading) return; ac = ctx; loading = true;
+    try {
+      const data = await (await fetch(MUSIC.src)).arrayBuffer();
+      const audio = await new Promise((ok, ko) => ac.decodeAudioData(data, ok, ko));
+      // La «pared»: todo lo que no son graves baja unos 3 dB y los agudos un poco más. Muy poquito: se nota, no tapa.
+      const wall = ac.createBiquadFilter(); wall.type = 'highshelf'; wall.frequency.value = 300; wall.gain.value = -3.5;
+      const air = ac.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 3000; air.gain.value = -2.5;
+      gain = ac.createGain(); gain.gain.value = 0;
+      // El MP3 trae medio segundo del final por delante y medio del principio por detrás: el bucle va de `pre` a `pre + loop`
+      src = ac.createBufferSource(); src.buffer = audio; src.loop = true; src.loopStart = MUSIC.pre; src.loopEnd = MUSIC.pre + MUSIC.loop;
+      src.connect(wall).connect(air).connect(gain).connect(ac.destination);
+      src.start(0, MUSIC.pre); gain.gain.setTargetAtTime(level(), ac.currentTime, 0.9);          // entra poco a poco
+    } catch { /* sin música (sin red o formato no admitido): el juego sigue igual */ } finally { loading = false; }
+  }
+  document.addEventListener('visibilitychange', fade);                                            // con la pestaña oculta, calla
+  return {
+    get on() { return on; }, get playing() { return !!src; }, start, paint,
+    set(v) { on = v; try { localStorage.setItem('dd:music', v ? '1' : '0'); } catch { /* no se recuerda */ } paint(); if (on) snd.wake(); fade(); },
   };
 })();
 

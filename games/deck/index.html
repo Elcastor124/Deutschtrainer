@@ -151,6 +151,7 @@
       <p>Ajustes:</p>
       <button type="button" id="crtToggle" aria-pressed="true">Pantalla CRT: sí</button>
       <button type="button" id="sndToggle" aria-pressed="true">Sonido: sí</button>
+      <button type="button" data-music aria-pressed="true">Música: sí</button>
       <button type="button" id="fxToggle" aria-pressed="true">Efectos: sí</button>
     </div>
   </details>
@@ -168,6 +169,7 @@
         <button class="key" type="button" data-h="join"><svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M3 12h11M10 8l4 4-4 4"/></svg>Entrar en una sala</button>
         <button class="key key-ghost" type="button" data-h="create"><svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3ZM8 20h8M12 16v4M7 12l3-3 3 2 4-4"/></svg>Crear sala de clase</button>
         <button class="link" type="button" data-h="rules">Cómo se juega</button>
+        <button class="link" type="button" data-music aria-pressed="true">Música: sí</button>
       </div>
       <form class="home-form" id="joinF" hidden autocomplete="off">
         <label>Código de la sala<input id="joinCode" name="code" maxlength="4" inputmode="text" autocapitalize="characters" spellcheck="false" required></label>
@@ -211,7 +213,7 @@
       <button class="key" type="button" id="screenMore" hidden>+3 min</button>
       <button class="key key-ghost" type="button" id="screenEnd" hidden>Terminar ya</button>
     </div>
-    <p class="screen-topics" id="screenTopics"></p>
+    <p class="screen-topics"><span id="screenTopics"></span> <button class="link" type="button" data-music aria-pressed="true">Música: sí</button></p>
     <div class="screen-goal" id="screenGoal" hidden><span>Objetivo de la clase</span><i><b id="screenGoalFill"></b></i><em id="screenGoalTxt"></em></div>
     <ul class="feed" id="feed" aria-live="polite"></ul>
     <div class="podium" id="podium" hidden></div>
