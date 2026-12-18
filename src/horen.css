@@ -20,6 +20,9 @@
 .hv-teile { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .hv-teile li { display: flex; gap: 12px; align-items: baseline; color: var(--dt-paper-2); }
 .hv-teile .hv-dot { color: var(--dt-red); min-width: 1.2em; }
+/* Many short Teile (004: fifteen): two columns so the card stays short. */
+.hv-teile.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; font-size: .92rem; }
+@media (max-width: 560px) { .hv-teile.is-many { grid-template-columns: 1fr; } }
 .hv-choose .hv-error { grid-column: 1 / -1; }
 
 /* LEDs */

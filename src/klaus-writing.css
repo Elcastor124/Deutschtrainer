@@ -20,6 +20,31 @@
 .kw-edit textarea:focus-visible, .kw-controls select:focus-visible, .kw-controls input:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 2px; }
 .kw-task { padding: 12px 14px; border-radius: 12px; background: var(--dt-ink-1); border-left: 3px solid var(--dt-gold); font-size: .92rem; color: var(--dt-paper-2); }
 .kw-task ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+/* Tarea de examen (/escribir?tarea=a2-p004-…): situación, puntos, estructura y lista de lo que hace bueno el texto. */
+.kw-exam { display: grid; gap: 12px; padding: 16px 18px; }
+.kw-exam h3 { margin: 0 0 6px; font: 600 .78rem var(--dt-mono); color: var(--dt-gold); }
+.kw-exam-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; font: 500 .78rem var(--dt-mono); color: var(--dt-muted); }
+.kw-exam-nav { display: flex; gap: 6px; }
+.kw-exam-nav button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--dt-hair-2); background: none; color: var(--dt-paper-2); font: 600 .8rem inherit; cursor: pointer; }
+.kw-exam-nav button small { font: 400 .72rem var(--dt-mono); color: var(--dt-muted); margin-left: 4px; }
+.kw-exam-nav button.is-on { background: var(--dt-gold); border-color: var(--dt-gold); color: #111; }
+.kw-exam-nav button.is-on small { color: #111; }
+.kw-exam-nav button:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 2px; }
+.kw-exam-sit { margin: 0; font-size: 1.08rem; line-height: 1.45; color: var(--dt-paper); }
+.kw-exam .kw-dim { margin: 0; }
+.kw-exam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px; }
+.kw-exam-points { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--dt-paper); }
+.kw-exam-struct { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.kw-exam-struct li { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: baseline; }
+.kw-exam-struct b { font: 600 .74rem var(--dt-mono); color: var(--dt-muted); }
+.kw-exam-struct span { color: var(--dt-paper); }
+.kw-exam-check { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.kw-exam-check li { display: flex; gap: 8px; align-items: baseline; color: var(--dt-paper-2); }
+.kw-exam-check li > span { width: 1.1em; flex: none; text-align: center; font-weight: 700; color: var(--dt-muted); }
+.kw-exam-check li small { font: 400 .72rem var(--dt-mono); color: var(--dt-muted); }
+.kw-exam-check li.ok { color: var(--dt-paper); }
+.kw-exam-check li.ok > span, .kw-exam-check li.ok small { color: var(--dt-ok, #3ecf8e); }
+.kw-exam-check li.todo > span { color: var(--dt-gold); }
 .kw-count { font: 500 .82rem var(--dt-mono); color: var(--dt-muted); }
 .kw-count.off { color: var(--dt-gold); }
 .kw-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--dt-ink-1); border: 1px dashed var(--dt-hair-2); font-size: .86rem; color: var(--dt-paper-2); }

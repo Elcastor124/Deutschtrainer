@@ -1,8 +1,9 @@
 // /escribir — Schreibt mit Klaus. Escribes tu texto, Klaus lo revisa y las correcciones aparecen en un panel lateral (nunca tapan el texto).
 // El servidor decide cuota, valida la salida del modelo y calcula las posiciones; aquí solo se muestra y se edita.
+// /escribir?tarea=<id> abre directamente esa tarea guiada (los exámenes de /examenes enlazan así su parte de Schreiben).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORY_LABEL, KIND_LABEL, type AiLevel, type WritingCorrection } from '../../shared/klaus-ai.ts';
-import type { WritingTask } from '../../shared/klaus-content.ts';
+import type { WritingExam, WritingTask } from '../../shared/klaus-content.ts';
 import { deleteDraft, klausStatus, newRequestId, quotaLeft, resolveCorrection, reviewWriting, saveDraft, writingDrafts, writingTasks, type DraftView, type DraftReviewView, type KlausStatus } from '../klaus-ai-client.ts';
 import { studentSession } from '../util.ts';
 import { KlausFigure } from '../klaus/KlausFigure.tsx';
@@ -32,6 +33,35 @@ const FREE_IDEAS = [
   { title: 'Ein Brief an einen Freund', de: 'Lieber Max, wie geht es dir?' }, { title: 'Mein Lieblingsessen', de: 'Mein Lieblingsessen ist' },
 ];
 
+/** Comprobaciones automáticas de las tareas de examen: saludo al principio y despedida al final. */
+const OPENS = /^\s*(hallo|hi|hey|liebe|lieber|liebes|sehr geehrte[rs]?|guten (tag|morgen|abend))\b/i;
+const CLOSES = /(grüße|gruß|bis bald|bis dann|bis morgen|bis samstag|tschüss|ciao|dein|deine)[\s,.!]*(\p{L}[\p{L}-]*)?[\s.!]*$/iu; // + el nombre, si lo hay
+const entryTask = () => { const v = new URLSearchParams(location.search).get('tarea'); return v && /^[\w-]{1,40}$/.test(v) ? v : null; };
+
+/** Tarea de examen: situación, los tres puntos, la estructura con frases para empezar y lo que hace falta para que el texto sea bueno. */
+function ExamTask({ task, exam, siblings, text, wc, klausDone, onPick }: { task: WritingTask; exam: WritingExam; siblings: WritingTask[]; text: string; wc: number; klausDone: boolean; onPick: (id: string) => void }) {
+  const auto = (a: WritingExam['criteria'][number]['auto']) => a === 'words' ? wc >= task.minWords && wc <= task.maxWords
+    : a === 'open-close' ? OPENS.test(text) && CLOSES.test(text) : a === 'klaus' ? klausDone : null;
+  return (
+    <aside className="kw-task kw-exam" aria-label="Tarea del examen" data-exam-task={task.id}>
+      <div className="kw-exam-top">
+        <span>{exam.label}</span>
+        {siblings.length > 1 && <nav className="kw-exam-nav" aria-label="Aufgaben">{siblings.map((t) => (
+          <button key={t.id} type="button" className={t.id === task.id ? 'is-on' : ''} aria-current={t.id === task.id ? 'step' : undefined} onClick={() => { if (t.id !== task.id) onPick(t.id); }}>
+            Aufgabe {t.exam!.step} <small>≈ {t.exam!.minutes} min</small></button>))}</nav>}
+      </div>
+      <p className="kw-exam-sit" lang="de">{exam.situation}</p>
+      <p className="kw-dim">{task.prompt} <b>{task.minWords}–{task.maxWords} palabras.</b></p>
+      <div className="kw-exam-grid">
+        <section><h3>Schreib zu diesen drei Punkten</h3><ol className="kw-exam-points" lang="de">{task.points.map((p) => <li key={p}>{p}</li>)}</ol></section>
+        <section><h3>Aufbau · así se construye</h3><ol className="kw-exam-struct">{exam.structure.map((s) => <li key={s.part + s.de}><b>{s.part}</b><span lang="de">{s.de}</span></li>)}</ol></section>
+      </div>
+      <section><h3>Un texto bueno…</h3><ul className="kw-exam-check">{exam.criteria.map((c) => { const ok = auto(c.auto); return (
+        <li key={c.es} className={ok === null ? '' : ok ? 'ok' : 'todo'} data-check={c.auto ?? 'tú'}><span aria-hidden="true">{ok === null ? '·' : ok ? '✓' : '○'}</span>{c.es}{ok !== null && <small>{ok ? ' cumplido' : ' se comprueba solo'}</small>}</li>); })}</ul></section>
+    </aside>
+  );
+}
+
 export function Schreibt() {
   const loggedIn = !!studentSession();
   const look = useKlausSkin();
@@ -56,6 +86,8 @@ export function Schreibt() {
   const attempt = useRef<{ key: string; id: string } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
+  const [entry] = useState(entryTask); // ?tarea=… con la que se abrió la página (se aplica cuando llegan las tareas)
+  const applied = useRef(false);
 
   const refresh = useCallback(async () => {
     const s = await klausStatus(); setStatus(s);
@@ -89,6 +121,17 @@ export function Schreibt() {
     setReview(last); setLocalReview(last?.review ?? null); setResolved(new Set(last?.resolved ?? [])); setActive(null); setShown(new Set());
   };
   const fresh = () => { setDraftId(null); setTitle(''); setText(''); setTaskId(null); setMode('libre'); setReview(null); setLocalReview(null); setResolved(new Set()); setActive(null); setDirty(false); setMsg(null); };
+  /** Abre una tarea guiada: su último borrador si ya hay uno, si no una hoja en blanco con la tarea elegida. */
+  const openTask = (id: string, list: DraftView[] = drafts) => {
+    const t = tasks.find((x) => x.id === id); if (!t) return;
+    const d = list.find((x) => x.taskId === id);
+    if (d) load(d); else { fresh(); setMode('tarea'); setLevel(t.level); setTaskId(t.id); }
+    history.replaceState(null, '', `/escribir?tarea=${id}`);
+  };
+  // Enlace desde /examenes: en cuanto cargan tareas y borradores, se abre la tarea pedida.
+  useEffect(() => { if (applied.current || !entry || !tasks.length) return; applied.current = true; openTask(entry, drafts); });
+  /** Cambiar de Aufgabe dentro del examen: guarda antes el texto si hay cambios. */
+  const switchTask = async (id: string) => { if (dirty && text.trim() && !(await save())) return; openTask(id); };
 
   const save = async (): Promise<string | null> => {
     setBusy('save');
@@ -136,7 +179,7 @@ export function Schreibt() {
   if (!loggedIn) return (
     <main className="dt-page kw-page">
       <header className="kw-head"><p className="dt-eyebrow">Schreibt mit Klaus</p><h1>Escribir<b className="dt-punkt">.</b></h1></header>
-      <KlausGate kind="escribir" className="kw-gate" back="/escribir" look={look}
+      <KlausGate kind="escribir" className="kw-gate" back={entry ? `/escribir?tarea=${entry}` : '/escribir'} look={look}
         title="Entra para que Klaus revise tus textos."
         lead="Correos, presentaciones y textos de examen. Klaus señala los errores en tu texto, te da una pista y, si la pides, la solución. Tu texto nunca se cambia solo."
         perks={[['5 tareas guiadas', 'Presentarte, tu familia, un correo, las vacaciones…'], ['Pista antes que solución', 'Modo guiado para pensar primero.'], ['Borradores guardados', 'Retoma donde lo dejaste, en cualquier dispositivo.']]} />
@@ -152,7 +195,7 @@ export function Schreibt() {
   if (status.plan !== 'plus') return (
     <main className="dt-page kw-page">
       <header className="kw-head"><p className="dt-eyebrow">Schreibt mit Klaus</p><h1>Escribir<b className="dt-punkt">.</b></h1></header>
-      <KlausGate kind="escribir" className="kw-gate" back="/escribir" look={look} plus {...PLUS_GATE}
+      <KlausGate kind="escribir" className="kw-gate" back={entry ? `/escribir?tarea=${entry}` : '/escribir'} look={look} plus {...PLUS_GATE}
         perks={[['Escritura libre y tareas guiadas', 'Correos, presentaciones, textos de examen.'], ['Pista antes que solución', 'Modo guiado para pensar primero.'], ['Borradores guardados', 'Retoma donde lo dejaste.']]} />
     </main>
   );
@@ -188,7 +231,10 @@ export function Schreibt() {
             <span className="kw-dim">¿Sin idea? Empieza por:</span>
             {FREE_IDEAS.map((i) => <button key={i.de} type="button" className="kw-idea" lang="de" onClick={() => { setText(`${i.de} `); if (!title.trim()) setTitle(i.title); setDirty(true); area.current?.focus(); }}>{i.de}…</button>)}
           </div>}
-          {task && <aside className="kw-task"><b>{task.title}.</b> {task.prompt} <span className="kw-dim">({task.minWords}–{task.maxWords} palabras)</span>
+          {task && task.exam && <ExamTask task={task} exam={task.exam} text={text} wc={wc} onPick={(id) => { void switchTask(id); }}
+            siblings={tasks.filter((t) => t.exam?.exam === task.exam!.exam).sort((a, b) => a.exam!.step - b.exam!.step)}
+            klausDone={!!shownReview && !stale && !corrections.some((c) => c.kind === 'error' && !resolved.has(c.id))} />}
+          {task && !task.exam && <aside className="kw-task"><b>{task.title}.</b> {task.prompt} <span className="kw-dim">({task.minWords}–{task.maxWords} palabras)</span>
             <ul>{task.points.map((p) => <li key={p}>{p}</li>)}</ul></aside>}
           <label className="sr" htmlFor="kw-text">Tu texto en alemán</label>
           <textarea id="kw-text" ref={area} lang="de" value={text} maxLength={4000} rows={12} spellCheck={false} placeholder="Schreib hier deinen Text…" onChange={(e) => { setText(e.target.value); setDirty(true); }} />

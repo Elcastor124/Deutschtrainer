@@ -3,6 +3,7 @@
 python scripts/horen-build-content.py          # Hörverstehen 001
 python scripts/horen-build-content.py 002      # Hörverstehen 002
 python scripts/horen-build-content.py 003      # Hörverstehen 003
+python scripts/horen-build-content.py 004      # Hörverstehen 004 (15 Teile, one short track each)
 
 The spec is the single source of truth: questions, options, transcripts and the answer key are
 parsed verbatim, never retyped. Evidence sentences (shown only after the exam) must appear
@@ -184,6 +185,71 @@ SPOKEN_INSTRUCTIONS_003 = {
     5: 'Du hörst einen längeren Bericht von Valentin. Er erzählt von einer Reise nach Wien. Lies die Fragen zuerst.',
 }
 
+# ---- Hörverstehen 004 · Freizeit, Essen und Feste (A2) · 15 kurze Texte, jeder unter einer Minute ----
+VOICES_004 = {
+    'Kellnerin': ('de-DE-KatjaNeural', '+0Hz'), 'Mia': ('de-DE-AmalaNeural', '+0Hz'),
+    'Jonas': ('de-DE-KillianNeural', '+0Hz'), 'Sprecherin': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'),
+    'Sara': ('de-DE-AmalaNeural', '+0Hz'), 'Ben': ('de-DE-KillianNeural', '+0Hz'),
+    'Trainer': ('de-DE-ConradNeural', '+0Hz'), 'Tim': ('de-DE-KillianNeural', '+0Hz'),
+    'Mutter': ('de-DE-KatjaNeural', '+0Hz'), 'Emma': ('de-DE-AmalaNeural', '+0Hz'),
+    'Verkäufer': ('de-DE-ConradNeural', '+0Hz'), 'Moderatorin': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'),
+    'Kellner': ('de-DE-ConradNeural', '+0Hz'), 'Paul': ('de-DE-KillianNeural', '+0Hz'),
+    'Bademeister': ('de-DE-FlorianMultilingualNeural', '+0Hz'), 'Max': ('de-DE-KillianNeural', '+0Hz'),
+    'Lea': ('de-DE-SeraphinaMultilingualNeural', '+0Hz'), 'Nora': ('de-DE-AmalaNeural', '+0Hz'),
+    'Felix': ('de-DE-KillianNeural', '+0Hz'), 'Herr Braun': ('de-DE-FlorianMultilingualNeural', '+0Hz'),
+    'Herr Krämer': ('de-DE-ConradNeural', '+0Hz'), 'Selin': ('de-DE-AmalaNeural', '+0Hz'),
+    'Hanna': ('de-DE-AmalaNeural', '+0Hz'),
+}
+EVIDENCE_004 = {
+    1: ['Tut mir leid, die heiße Schokolade ist heute aus.', 'Hm, dann nehme ich einen Tee mit Zitrone.'],
+    2: ['Der Tee kostet zwei Euro fünfzig, der Kuchen drei Euro. Das macht fünf Euro fünfzig.'],
+    3: ['Eigentlich wollte ich am Freitag feiern, aber am Freitag habe ich noch Basketballtraining.', 'Also: Samstag ab sieben Uhr bei mir zu Hause.'],
+    4: ['Du musst nichts kaufen, es gibt genug Getränke und Pizza.'],
+    5: ['Liebe Kundinnen und Kunden, unser Supermarkt ist heute nur bis achtzehn Uhr geöffnet.'],
+    6: ['In der Obstabteilung gibt es heute ein Sonderangebot: Ein Kilo Orangen kostet nur einen Euro neunundneunzig.'],
+    7: ['Aber im Odeon läuft ein Krimi.', 'Ein Krimi? Hm, okay.'],
+    8: ['Lieber an der Bushaltestelle am Rathaus.', 'Okay, um halb sechs an der Bushaltestelle.'],
+    9: ['Danach essen wir Pizza. Die bezahlt der Verein.'],
+    10: ['In der zweiten Woche trainieren wir wieder, aber nicht am Dienstag, sondern am Mittwoch, von zehn bis zwölf Uhr.'],
+    11: ['Oh, wir haben nur noch ein Ei.', 'Der verkauft auch Eier.'],
+    12: ['Ich gebe dir fünf Euro. Nimm sie aus meinem Geldbeutel.'],
+    13: ['Ich wollte eigentlich zwei kleine, aber ich habe nur zehn Euro. Dann nehme ich nur eine kleine.'],
+    14: ['Und weil bald Weihnachten ist, bekommst du noch einen Lebkuchen dazu.'],
+    15: ['Achtung: Die Eisbahn ist dieses Jahr nicht im Park, sondern auf dem Marktplatz.'],
+    16: ['Der Eintritt ist frei.'],
+    17: ['Das Schnitzel ist leider aus.', 'Dann nehme ich die Gemüsepfanne.'],
+    18: ['Aber ohne Zwiebeln, bitte.'],
+    19: ['Das Kinderbecken und die Sauna bleiben bis einundzwanzig Uhr geöffnet.'],
+    20: ['Dort trainiert dann der Schwimmverein.'],
+    21: ['Komm doch zu uns!', 'Das klingt toll! Ich komme gern.'],
+    22: ['Gut, dann mache ich einen Obstsalat.'],
+    23: ['Wie wäre es mit Karten fürs Theater?', 'Das geht! Dann kaufen wir die Karten.'],
+    24: ['Wir haben zusammen nur dreißig Euro.', 'Zwei Karten kosten achtundzwanzig Euro: eine für Mama und eine für mich. Das geht!'],
+    25: ['Der Bus fährt um sieben Uhr dreißig vor der Schule ab. Seid bitte zehn Minuten früher da.'],
+    26: ['Das Mittagessen in der Skihütte ist schon bezahlt. Ihr braucht dafür kein Geld.'],
+    27: ['Wir wollten zuerst Waffeln machen, aber die macht schon die Klasse sieben b. Jetzt verkaufen wir Obstspieße und Kakao.'],
+    28: ['Letztes Jahr haben wir das Geld dem Tierheim gegeben. Dieses Jahr sparen wir für unseren Ausflug in den Kletterpark im Sommer.'],
+    29: ['An Weihnachten bin ich oft ein bisschen traurig, weil meine Oma dann nicht da ist.', 'Aber an Ostern kommt sie immer zu uns.'],
+    30: ['Meine Mutter kocht meistens Lamm mit Kartoffeln, und meine Oma backt einen Kuchen nach einem spanischen Rezept.'],
+}
+SPOKEN_INSTRUCTIONS_004 = {
+    1: 'Du hörst ein Gespräch in einem Café. Lies jetzt die Aufgaben.',
+    2: 'Du hörst eine Nachricht auf einer Mailbox. Lies jetzt die Aufgaben.',
+    3: 'Du hörst eine Durchsage im Supermarkt. Lies jetzt die Aufgaben.',
+    4: 'Du hörst ein Gespräch zwischen Sara und Ben. Lies jetzt die Aufgaben.',
+    5: 'Du hörst einen Trainer. Er spricht über die Weihnachtsferien. Lies jetzt die Aufgaben.',
+    6: 'Du hörst ein Gespräch zwischen Tim und seiner Mutter. Lies jetzt die Aufgaben.',
+    7: 'Du hörst ein Gespräch auf dem Weihnachtsmarkt. Lies jetzt die Aufgaben.',
+    8: 'Du hörst Tipps fürs Wochenende im Radio. Lies jetzt die Aufgaben.',
+    9: 'Du hörst ein Gespräch im Restaurant. Lies jetzt die Aufgaben.',
+    10: 'Du hörst eine Durchsage im Schwimmbad. Lies jetzt die Aufgaben.',
+    11: 'Du hörst ein Gespräch zwischen Max und Lea. Lies jetzt die Aufgaben.',
+    12: 'Du hörst ein Gespräch zwischen Nora und ihrem Bruder Felix. Lies jetzt die Aufgaben.',
+    13: 'Du hörst einen Lehrer. Er spricht über den Skitag. Lies jetzt die Aufgaben.',
+    14: 'Du hörst ein Gespräch über ein Schulfest. Lies jetzt die Aufgaben.',
+    15: 'Du hörst Hanna. Sie erzählt von ihrem Lieblingsfest. Lies jetzt die Aufgaben.',
+}
+
 EXAMS = {
     '001': dict(voices=VOICES, evidence=EVIDENCE, spoken=SPOKEN_INSTRUCTIONS, meta={
         'id': 'horen-001', 'version': '1.0.0', 'title': 'Hörverstehen 001', 'subtitle': 'Prüfungssimulation · A1+/A2',
@@ -194,12 +260,18 @@ EXAMS = {
     '003': dict(voices=VOICES_003, evidence=EVIDENCE_003, spoken=SPOKEN_INSTRUCTIONS_003, meta={
         'id': 'horen-003', 'version': '1.0.0', 'title': 'Hörverstehen 003', 'subtitle': 'Prüfungssimulation · A2 · Reisen, Wohnen und Gesundheit',
         'disclaimer': 'Übung im Stil der Prüfungen A2, von Deutschtrainer geschrieben. Kein offizieller Test, keine Zertifizierung.'}),
+    # 004: fifteen Teile, one short track each (every track under one minute), two Aufgaben per Teil.
+    '004': dict(voices=VOICES_004, evidence=EVIDENCE_004, spoken=SPOKEN_INSTRUCTIONS_004, parts=15, long=None, meta={
+        'id': 'horen-004', 'version': '1.0.0', 'title': 'Hörverstehen 004', 'subtitle': 'Prüfungssimulation · A2 · Freizeit, Essen und Feste · 15 kurze Texte',
+        'disclaimer': 'Übung im Stil der Prüfungen A2, von Deutschtrainer geschrieben. Kein offizieller Test, keine Zertifizierung.'}),
 }
 EXAM = sys.argv[1] if len(sys.argv) > 1 else '001'
 if EXAM not in EXAMS: sys.exit(f'unknown exam {EXAM!r}; expected one of {sorted(EXAMS)}')
 SPEC = ROOT / 'server' / 'horen' / f'spec-{EXAM}.md'
 OUT = ROOT / 'server' / 'horen' / f'content-{EXAM}.ts'
 VOICES, EVIDENCE, SPOKEN_INSTRUCTIONS = EXAMS[EXAM]['voices'], EXAMS[EXAM]['evidence'], EXAMS[EXAM]['spoken']
+# Number of Teile (one audio track each) and the audio block that runs to the end of the section (001–003: the long report, AUDIO 5).
+COUNT, LONG = EXAMS[EXAM].get('parts', 5), EXAMS[EXAM].get('long', 5)
 
 
 def fail(msg):
@@ -215,7 +287,7 @@ def main():
     general = [l.strip() for l in re.search(r'### Allgemeine Anweisungen\n(.*?)---', qpart, re.S)[1].splitlines() if l.strip()]
 
     parts = []
-    for m in re.finditer(r'^# TEIL (\d) — (.+?)\n(.*?)(?=^# TEIL |\Z)', qpart, re.S | re.M):
+    for m in re.finditer(r'^# TEIL (\d+) — (.+?)\n(.*?)(?=^# TEIL |\Z)', qpart, re.S | re.M):
         n, title, body = int(m[1]), m[2].strip(), m[3]
         head = body.split('### Aufgabe')[0]
         meta = re.search(r'\*\*Aufgaben (\d+)–(\d+) · (\d+) Minuten\*\*', head)
@@ -241,9 +313,9 @@ def main():
         parts.append(part)
 
     scripts = {}
-    for m in re.finditer(r'^## AUDIO (\d) — (.+?)\n(.*?)(?=^## AUDIO |\Z)', audio_part, re.S | re.M):
+    for m in re.finditer(r'^## AUDIO (\d+) — (.+?)\n(.*?)(?=^## AUDIO |\Z)', audio_part, re.S | re.M):
         n, body = int(m[1]), m[3]
-        body = re.split(r'\n---\s*\n', body)[0] if n < 5 else body.split('\n---')[0]
+        body = body.split('\n---')[0] if n == LONG else re.split(r'\n---\s*\n', body)[0]
         segments, label, turns, who = [], None, [], None
         def flush():
             if turns: segments.append({'label': label, 'turns': list(turns)})
@@ -273,7 +345,8 @@ def main():
             for a, b in zip(s['turns'], s['turns'][1:]):
                 if a['speaker'] != b['speaker'] and a['voice'] == b['voice']: fail(f'Audio {n}: {a["speaker"]}/{b["speaker"]} share a voice')
         scripts[f'a{n}'] = segments
-    if sorted(scripts) != [f'a{i}' for i in range(1, 6)]: fail('expected five audio blocks')
+    if len(parts) != COUNT: fail(f'expected {COUNT} Teile, found {len(parts)}')
+    if sorted(scripts) != sorted(f'a{i}' for i in range(1, COUNT + 1)): fail(f'expected {COUNT} audio blocks')
 
     key = {int(a): b for a, b in re.findall(r'^\| (\d+) \| (\w+) \|$', key_part, re.M)}
     if sorted(key) != list(range(1, 31)): fail('answer key must list 1–30')

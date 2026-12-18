@@ -239,6 +239,25 @@ Detalles:
 - Cliente: `HOREN_CFG['003']` enlaza al terminar con Lesen 003 y `LESEN_CFG['003']` lleva los nombres de los Teile. En /examenes, el bloque 5 es este examen; B1 «Próximamente» pasa a ser el bloque 6.
 - Pruebas nuevas: `tests/horen-003.test.ts` y `tests/lesen-003.test.ts` (las del 002, más una que comprueba que ninguna pregunta ni texto se repite del 001 ni del 002).
 
+## Prüfung A2 · Freizeit, Essen und Feste (Hören 004 con 15 textos cortos + Schreiben con Klaus, 1 h 45)
+
+Petición del grupo: audios de menos de un minuto, pero más audios para que el examen dure lo mismo. Bloque 6 de /examenes: primero `/examenes/horen-004` (60 min) y después la escritura en `/escribir?tarea=a2-p004-nachricht` (45 min). B1 «Próximamente» pasa a ser el bloque 7.
+
+Hörverstehen 004:
+- 15 Teile con un solo texto cada uno: diálogos, un mensaje de buzón de voz, avisos por megafonía, radio, un monólogo. Cada texto dura entre 24 y 52 s y se oye dos veces. Hay 2 Aufgaben por Teil (30 en total): solo A/B/C y verdadero/falso, 4 de cada en R/F.
+- Tiempos: 12 Teile de 4 min y 3 de 3 min (los avisos), más 3 de revisión = 60 min. Con las duraciones reales no sale ningún aviso. Unos 10 min de texto distinto (20 con la repetición).
+- El motor no cambia: una pista por Teil, dos escuchas. `scripts/horen-build-content.py` ahora acepta N Teile (`parts`, `long` por examen); al reconstruir 001–003 el contenido sale igual.
+- Contenido: `python scripts/horen-build-content.py 004` y audio: `uv run --isolated --with edge-tts==7.3.1 python scripts/horen-audio-generate.py 004` (`server/horen/audio-004`, que hay que versionar). API `/api/horen-004/`, datos `horen-004.json`.
+- Al terminar, el Hören enlaza con la escritura (`HOREN_CFG['004'].next`).
+
+Schreiben (Teil 2), dentro de Schreibt mit Klaus:
+- Dos tareas nuevas en `WRITING_TASKS`: `a2-p004-nachricht` (mensaje a Ben, 20–35 palabras, ≈ 15 min) y `a2-p004-email` (respuesta a la invitación de Jonas, que es la fiesta del Teil 2 del Hören, 30–50 palabras, ≈ 30 min). Cada una tiene tres puntos.
+- `exam` en la tarea: situación en alemán, estructura con frases para empezar (Anrede → Punkt 1–3 → Gruß) y la lista «Un texto bueno…». Tres comprobaciones se hacen solas: saludo y despedida, número de palabras y revisión de Klaus sin errores pendientes.
+- `/escribir?tarea=<id>` abre esa tarea (con su borrador, si ya existe). Las dos Aufgaben se cambian desde la propia tarea; el texto se guarda antes de cambiar.
+- Hace falta cuenta y Plus (es Schreibt). Sin IA o con la IA saturada corrige el modo básico: ahora detecta «weil/dass» + verbo en segunda posición con los verbos más frecuentes, no solo «weil ich bin».
+- Revisión independiente sin clave: coinciden las 30 respuestas. Se corrigieron las pistas que se delataban entre preguntas (19/20, 9/10), la ambigüedad de «im Angebot», unas opciones que se adivinaban sin escuchar (28) y que la E-Mail chivara el día y la hora de la Aufgabe 3.
+- Pruebas nuevas: `tests/horen-004.test.ts` y `tests/pruefung-004.test.ts`.
+
 ## «Business-Deutsch · Verkaufen wie ein Profi» (venta, A1–A2, 75 min)
 
 Presentación nativa (`public/presentaciones/business-deutsch.html`, 20 diapositivas, minutaje continuo de 0 a 75 min) con el mismo motor que `deutsch-ohne-grenzen.html`. La primera versión («Kaufen und verkaufen») se rehízo desde el lado del vendedor. Los primeros 51 minutos cubren:
