@@ -585,6 +585,14 @@ html.still .screen-code b { animation: none; }
 .pod1 i { height: clamp(110px, 20vh, 190px); background: var(--dt-gold); box-shadow: 0 0 60px -10px var(--dt-gold); } .pod2 i { height: clamp(80px, 14vh, 130px); background: #CFCFCB; } .pod3 i { height: clamp(60px, 10vh, 96px); background: #C98A52; }
 .pod-n { font: 800 clamp(1.3rem, 2.4vw, 2.2rem)/1 var(--card); text-transform: uppercase; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pod b { font: 900 clamp(1.1rem, 2vw, 1.6rem)/1 var(--dot); color: var(--dt-gold); }
+.pod-crown { display: block; width: clamp(54px, 6vw, 90px); animation: crownIn .7s var(--spring) .9s both, crownBob 2.4s ease-in-out 1.6s infinite; filter: drop-shadow(0 0 14px rgba(233, 185, 73, .8)); }
+.pod-crown svg { display: block; width: 100%; height: auto; }
+@keyframes crownIn { from { opacity: 0; translate: 0 -140px; rotate: -24deg; } }
+@keyframes crownBob { 50% { translate: 0 -6px; rotate: -4deg; } }
+.pod1 i { position: relative; overflow: hidden; }
+.pod1 i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255, 255, 255, .6) 50%, transparent 60%); translate: -100% 0; animation: sheen 3.2s ease-in-out 1.2s infinite; }
+#game[data-panel='final'] #fx { z-index: 76; }
+html.still .pod-crown, html.still .pod1 i::after { animation: none; }
 #game[data-mode='screen'] .menu, #game[data-panel='home'] .menu, #game[data-panel='lobby'] .menu, #game[data-panel='final'] .menu { display: none; }
 
 @media (max-width: 759px), (max-aspect-ratio: 1/1) {

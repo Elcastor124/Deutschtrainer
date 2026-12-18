@@ -169,6 +169,8 @@ function finalView() {
   liveList($('finalRank'), rankRows(v.players.slice(0, 8), ROOM.me?.id));
   finalK ??= KlausWeb.create($('finalKlaus'), { skin: 'royal', state: 'celebrating', fps: 30, animations: effects });
   finalK.setSkin(r && r <= 3 ? 'royal' : 'default'); finalK.setState(r && r <= 3 ? 'celebrating' : 'happy');
+  // Los tres primeros se llevan su lluvia de palos y su destello
+  if (effects && r && r <= 3) { flash('#E9B949', .25, 600); const g = gr(); for (let i = 0; i < 7; i++) setTimeout(() => !$('final').hidden && fx.suits(g.width * rnd(.1, .9), -20, 14), 300 + i * 240); }
   if (!ROOM.me) return;
   const code = ROOM.code; $('finalWait').hidden = false;
   ROOM.loop = setInterval(async () => {
@@ -234,7 +236,8 @@ function openScreen(code, key) {
     const P = $('podium'); P.hidden = !ended || !v.players.length;
     if (ended && P.dataset.done !== String(v.endsAt)) {
       P.dataset.done = String(v.endsAt); const top = v.players.slice(0, 3);
-      P.innerHTML = [1, 0, 2].filter((i) => top[i]).map((i) => `<div class="pod pod${i + 1}"><span class="pod-n">${esc(top[i].name)}</span><b>${num(top[i].best)}</b><i>${i + 1}</i></div>`).join('');
+      P.innerHTML = [1, 0, 2].filter((i) => top[i]).map((i) => `<div class="pod pod${i + 1}">${i === 0 ? `<span class="pod-crown" aria-hidden="true">${ART.crown}</span>` : ''}<span class="pod-n">${esc(top[i].name)}</span><b>${num(top[i].best)}</b><i>${i + 1}</i></div>`).join('');
+      if (effects) setTimeout(() => { flash('#E9B949', .3, 700); const c = P.querySelector('.pod1'); if (c) { const b = box(c); fx.ring(b.cx, b.y, '#E9B949', 260, 10, 1.6); fx.burst(b.cx, b.y, ['#E9B949', '#FFE3A0', '#fff'], 60, 1.4); snd.slam(.3); shake(.3); } }, 900);
       snd.win(); if (effects) { const g = gr(); for (let i = 0; i < 8; i++) setTimeout(() => fx.suits(g.width * rnd(.1, .9), -20, 18), i * 240); }
     }
     if (live && left <= 0) void api(`room/${code}`).then(draw, () => {});
