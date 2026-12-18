@@ -45,7 +45,7 @@ function homeDeco() {
 function rules(on = true) { $('rules').hidden = !on; if (on) $('rules').querySelector('.key').focus({ preventScroll: true }); }
 let homeMode = 'solo';
 function homeView(which) {
-  $('homeMain').hidden = which !== 'main'; $('joinF').hidden = which !== 'join'; $('topicsF').hidden = which !== 'topics';
+  $('homeMain').hidden = which !== 'main'; $('joinF').hidden = which !== 'join'; $('topicsF').hidden = which !== 'topics'; $('home').dataset.view = which; $('home').scrollTop = 0;
   if (which === 'join') { const c = $('joinCode'); c.value ||= (new URLSearchParams(location.search).get('sala') ?? LS.get('dd:last')?.code ?? '').toUpperCase().slice(0, 4); $('joinName').value ||= LS.get('dd:name') ?? ''; (c.value ? $('joinName') : c).focus(); }
   if (which === 'main') $('homeMain').querySelector('.key').focus({ preventScroll: true });
 }
