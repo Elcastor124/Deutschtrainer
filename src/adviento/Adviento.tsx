@@ -66,7 +66,7 @@ function Reward({ day, st, fresh, onState }: { day: number; st: AdventState; fre
     <div className="adv-prize gold" data-adv-prize="goldbox">
       <p className="adv-prize-k">{fresh ? 'Te llevas' : 'Premio'}</p>
       <p className="adv-prize-t">Una caja dorada de Klaus</p>
-      <p className="adv-note">Trae muchas más opciones de Klaus épicos, legendarios y míticos. {st.gold > 0 ? `Tienes ${st.gold} ${st.gold === 1 ? 'caja dorada' : 'cajas doradas'} sin abrir: se abren antes que las normales.` : 'Ya la has abierto.'}</p>
+      <p className="adv-note">Trae muchas más opciones de Klaus épicos y legendarios (los míticos, solo en la Caja aleatoria de la tienda). {st.gold > 0 ? `Tienes ${st.gold} ${st.gold === 1 ? 'caja dorada' : 'cajas doradas'} sin abrir: se abren antes que las normales.` : 'Ya la has abierto.'}</p>
       {st.gold > 0 && <div className="adv-row"><a className="btn primary" href="/klaus" onClick={go('/klaus')} data-adv-boxes>Abrir mi caja dorada</a></div>}
     </div>
   );
@@ -258,7 +258,7 @@ export function Adviento() {
             <h2>Cajas doradas en las puertas {andList(reclosed)}</h2>
             {st.logged && goldAll
               ? <p className="adv-note">Ya te has llevado {reclosed.length === 1 ? 'la caja dorada' : `las ${reclosed.length} cajas doradas`}.{st.gold > 0 ? <> Te {st.gold === 1 ? 'queda 1 por abrir' : `quedan ${st.gold} por abrir`}.</> : null}</p>
-              : <p className="adv-note">Hemos vuelto a cerrar {goldLeft.length === 1 ? <>la puerta <b>{goldLeft[0]}</b></> : <>las puertas <b>{andList(goldLeft.length ? goldLeft : reclosed)}</b></>}: ahora {goldLeft.length === 1 ? 'esconde' : 'esconden'} una caja dorada, con muchas más opciones de sacar un Klaus épico, legendario o mítico. Aunque ya las abrieras, ábrelas otra vez.</p>}
+              : <p className="adv-note">Hemos vuelto a cerrar {goldLeft.length === 1 ? <>la puerta <b>{goldLeft[0]}</b></> : <>las puertas <b>{andList(goldLeft.length ? goldLeft : reclosed)}</b></>}: ahora {goldLeft.length === 1 ? 'esconde' : 'esconden'} una caja dorada, con muchas más opciones de sacar un Klaus épico o legendario. Aunque ya las abrieras, ábrelas otra vez.</p>}
             {st.logged && st.gold > 0 && <div className="adv-row"><a className="btn primary" href="/klaus" onClick={go('/klaus')} data-adv-gold-open="">Abrir mis cajas doradas</a></div>}
           </div>
         )}

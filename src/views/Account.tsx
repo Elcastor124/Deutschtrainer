@@ -2,13 +2,10 @@
 // alias sugerido, contraseña con indicador claro, ranking opcional explicado, y todo lo de la cuenta en un sitio.
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { PASSWORD_MIN, type AccountPub, type ProgressSummary } from '../../shared/play.ts';
-import { changePassword, deleteAccount, getAchievements, getProgress, refreshAccount, setRanking, signIn, signOut } from '../play-client.ts';
-import type { AchievementState } from '../../shared/play.ts';
-import { BadgeGrid } from '../components/Badges.tsx';
+import { changePassword, deleteAccount, setRanking, signIn, signOut } from '../play-client.ts';
 import { navigate, store } from '../util.ts';
 import '../libre.css';
 import '../account.css';
-import { LoginPage } from './Auth.tsx';
 
 const ANIMALS = ['Fuchs', 'Igel', 'Dachs', 'Eule', 'Luchs', 'Otter', 'Biber', 'Falke', 'Hase', 'Adler', 'Spatz', 'Möwe', 'Elch', 'Panda', 'Wal', 'Kauz'];
 /** Alias sugerido: un animal en alemán + dos cifras. Así nadie tiene que pensar en algo que no sea su nombre real. */
@@ -26,17 +23,18 @@ const STRENGTH = ['', 'Débil', 'Aceptable', 'Fuerte'];
 
 const back = () => { const v = new URLSearchParams(location.search).get('volver'); return v && /^\/[\w/-]*$/.test(v) ? v : null; };
 
+/** /cuenta ya no es una página aparte: todo está en /mi. Se conserva la dirección para enlaces viejos y marcadores. */
+export const ACCOUNT_HASH: Record<string, string> = { '#logros': '#logros', '#progreso': '#progreso', '#klaus': '#klaus', '': '#ajustes', '#ajustes': '#ajustes' };
 export function Account() {
-  const [account, setAccount] = useState<AccountPub | null | undefined>(undefined);
-  useEffect(() => { void refreshAccount().then(setAccount); }, []);
-  if (account === null) return <LoginPage />;
-  return (
-    <main className="libre account" data-account-page="">
-      {account === undefined ? <p className="libre-note">Comprobando tu sesión…</p>
-        : account ? <AccountHome account={account} onChange={setAccount} />
-        : <LoginPage />}
-    </main>
-  );
+  useEffect(() => {
+    // Un tick después: en la primera carga el enrutador de App aún no escucha el popstate cuando corre este efecto.
+    const t = setTimeout(() => {
+      history.replaceState(null, '', `/mi${ACCOUNT_HASH[location.hash] ?? '#ajustes'}`);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  return <main className="libre account" data-account-page=""><p className="libre-note">Abriendo tu espacio…</p></main>;
 }
 
 export function Check({ ok, children }: { ok: boolean; children: ReactNode }) {
@@ -135,41 +133,18 @@ export function AccountGate({ onSigned, compact = false, hideGuest = false }: { 
   );
 }
 
-function AccountHome({ account, onChange }: { account: AccountPub; onChange: (a: AccountPub | null) => void }) {
-  const [p, setP] = useState<ProgressSummary | null>(null);
+/** Ajustes de la cuenta (pestaña «Ajustes» de /mi). Al salir o borrar la cuenta se vuelve al inicio. */
+export function AccountSettings({ account, onChange }: { account: AccountPub; onChange: (a: AccountPub) => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [ach, setAch] = useState<AchievementState[] | null>(null);
-  useEffect(() => { void getProgress().then(setP).catch(() => setP(null)); void getAchievements().then((r) => setAch(r.achievements)).catch(() => setAch(null)); }, []);
-  useEffect(() => { if (ach && location.hash === '#logros') document.getElementById('logros')?.scrollIntoView({ block: 'start' }); }, [ach]);
   const toggleRanking = async (on: boolean) => {
     setError(null);
     try { onChange((await setRanking(on)).account); setMsg(on ? 'Ahora apareces en el ranking con tu alias.' : 'Ya no apareces en el ranking.'); } catch (cause) { setError((cause as Error).message); }
   };
   return (
     <>
-      <header className="acc-profile">
-        <span className="acc-avatar" aria-hidden="true">{account.alias.slice(0, 1).toUpperCase()}</span>
-        <div>
-          <p className="dt-eyebrow">Tu cuenta</p>
-          <h1>Hallo, {account.alias}!</h1>
-          <p className="libre-lead">Tu progreso se guarda solo cada vez que completas una actividad.</p>
-        </div>
-        <button className="btn primary lg" onClick={() => navigate('/libre')}>Jugar ahora →</button>
-      </header>
-      {p && (
-        <div className="libre-stats">
-          <div className="libre-stat"><span>Puntos esta semana</span><b>{p.weekPoints}</b></div>
-          <div className="libre-stat"><span>Días seguidos</span><b>{p.streak}</b></div>
-          <div className="libre-stat"><span>Logros</span><b>{ach ? ach.filter((a) => a.unlocked).length : '—'}</b></div>
-          <div className="libre-stat"><span>Ranking</span><b>{p.rank ?? '—'}</b></div>
-        </div>
-      )}
-      {ach && <div id="logros"><BadgeGrid list={ach} /></div>}
-      {p && <ProgressDetails p={p} />}
-      <section className="libre-card" aria-label="Ajustes">
-        <p className="libre-note"><a className="btn" href="/klaus">🐾 Tus Klaus y lootboxes</a></p>
-        <h2>Ajustes</h2>
+      <section className="libre-card" aria-labelledby="acc-set-t" data-account-settings="">
+        <h2 id="acc-set-t">Ajustes</h2>
         <label className="acc-switch">
           <input type="checkbox" role="switch" checked={account.rankingOptIn} onChange={(e) => void toggleRanking(e.target.checked)} />
           <span><b>Aparecer en el ranking semanal</b><small>Solo se muestra tu alias y tus puntos de la semana; nunca tus estadísticas ni a qué hora juegas.</small></span>
@@ -177,28 +152,28 @@ function AccountHome({ account, onChange }: { account: AccountPub; onChange: (a:
         {msg && <p className="libre-note" role="status">{msg}</p>}
         <ChangePassword alias={account.alias} />
         <div className="libre-row">
-          <button className="btn" onClick={async () => { await signOut(); onChange(null); }}>Cerrar sesión</button>
+          <button className="btn" onClick={async () => { await signOut(); navigate('/'); }}>Cerrar sesión</button>
         </div>
         {error && <p className="libre-err" role="alert">{error}</p>}
       </section>
-      <DangerZone onDeleted={() => onChange(null)} />
+      <DangerZone onDeleted={() => navigate('/')} />
     </>
   );
 }
 
 export function ProgressDetails({ p }: { p: ProgressSummary }) {
   return (
-    <section className="libre-card" aria-label="Tu progreso">
-      <h2>Tu progreso</h2>
+    <section className="libre-card" aria-label="Por tema y errores">
+      <h2>Por tema</h2>
       {p.advice.length > 0 && <div className="acc-advice"><b>Para tu próximo repaso</b><ul className="libre-list">{p.advice.map((a) => <li key={a}>{a}</li>)}</ul></div>}
-      {p.topics.length > 0 && <><h3>Por tema</h3>{p.topics.map((t) => (
+      {!p.topics.length && <p className="sh-empty">Cuando practiques, aquí verás tu acierto en cada tema.</p>}
+      {p.topics.length > 0 && <><h3>Acierto por tema</h3>{p.topics.map((t) => (
         <div key={t.topic} className="libre-bar"><span>{t.topic}</span><i style={{ width: `${Math.round(t.accuracy * 100)}%` }} /><span>{Math.round(t.accuracy * 100)} %</span></div>
       ))}</>}
       {p.accuracy.some((a) => a.accuracy !== null) && <><h3>Evolución semanal</h3>{p.accuracy.filter((a) => a.accuracy !== null).map((a) => (
         <div key={a.week} className="libre-bar"><span>{a.week.slice(5)}</span><i style={{ width: `${Math.round((a.accuracy ?? 0) * 100)}%` }} /><span>{Math.round((a.accuracy ?? 0) * 100)} %</span></div>
       ))}</>}
       {p.frequentErrors.length > 0 && <><h3>Lo que más fallas</h3><ul className="libre-list">{p.frequentErrors.map((e) => <li key={e.qid} lang="de">{e.prompt} <span className="libre-note">({e.wrong} fallos)</span></li>)}</ul></>}
-      {p.activities.length > 0 && <><h3>Últimas actividades</h3><ul className="libre-list">{p.activities.map((a) => <li key={a.at}>{({ blackcard: 'BlackCard', jenga: 'Wort-Jenga', boxing: 'Boxeo', deck: 'Deck', lesen: 'Leseverstehen' } as Record<string, string>)[a.game] ?? a.game} {a.level ?? ''} · {a.correct}/{a.total} bien · {new Date(a.at).toLocaleDateString()}</li>)}</ul></>}
     </section>
   );
 }
@@ -207,7 +182,8 @@ function ChangePassword({ alias }: { alias: string }) {
   const [open, setOpen] = useState(false);
   const [cur, setCur] = useState(''); const [next, setNext] = useState('');
   const [msg, setMsg] = useState<string | null>(null); const [error, setError] = useState<string | null>(null);
-  if (!open) return <div className="libre-row"><button className="btn" onClick={() => setOpen(true)}>Cambiar contraseña…</button></div>;
+  // El aviso de «contraseña cambiada» se ve también con el formulario ya cerrado.
+  if (!open) return <><div className="libre-row"><button className="btn" onClick={() => { setMsg(null); setOpen(true); }}>Cambiar contraseña…</button></div>{msg && <p className="libre-note" role="status" data-password-changed="">{msg}</p>}</>;
   return (
     <form className="acc-sub" onSubmit={async (e) => {
       e.preventDefault(); setError(null);

@@ -3,6 +3,7 @@ import { PageTransition } from './brand/PageTransition.tsx';
 import { AmbientField } from './brand/AmbientField.tsx';
 import './brand/gamefeel.css';
 const KlausShowcase = lazy(() => import('./klaus/KlausShowcase.tsx'));
+const NotebookPreview = lazy(() => import('./notebook/NotebookPreview.tsx'));
 import { Road } from './views/Road.tsx';
 import { Libre } from './views/Libre.tsx';
 import { FreeGame } from './views/FreeGame.tsx';
@@ -99,6 +100,7 @@ export function App() {
   else if (/^\/mision\/?$/.test(path)) screen = <Mission />;
   else if (/^\/libre\/jugar\/?$/.test(path)) screen = <FreeGame key={search} />;
   else if (path === '/preview/klaus') screen = <Suspense fallback={<p className="home">Cargando a Klaus…</p>}><KlausShowcase /></Suspense>;
+  else if (/^\/preview\/libreta\/?$/.test(path)) screen = <Suspense fallback={<p className="home">Abriendo la libreta…</p>}><NotebookPreview /></Suspense>;
   else if (/^\/curso\/?$/.test(path)) screen = <Course />;
   else if (/^\/(teacher|profesor)(\/|$)/.test(path)) screen = <Suspense fallback={<div className="tos-skel full" aria-busy="true" />}><TeacherOS /></Suspense>;
   else if (/^\/tema\/1\/taller\/?$/.test(path)) screen = <Workshop />;

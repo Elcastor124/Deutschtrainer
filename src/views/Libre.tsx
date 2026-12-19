@@ -137,13 +137,13 @@ function AccountStrip({ account }: { account: AccountPub | null }) {
     <section className="libre-card acc-strip" aria-label="Tu cuenta">
       <span className="acc-avatar small" aria-hidden="true">{account.alias.slice(0, 1).toUpperCase()}</span>
       <div><b>Juegas como {account.alias}</b><span className="libre-note">Tus resultados se guardan solos al completar cada actividad.</span></div>
-      <a className="btn" href="/cuenta" onClick={(e) => { e.preventDefault(); navigate('/cuenta'); }}>Ver mi progreso</a>
+      <a className="btn" href="/mi#progreso" onClick={(e) => { e.preventDefault(); navigate('/mi#progreso'); }}>Ver mi progreso</a>
     </section>
   ) : (
     <section className="libre-card acc-strip" aria-label="Cuenta">
       <span className="acc-avatar small guest" aria-hidden="true">?</span>
       <div><b>Juegas como invitado</b><span className="libre-note">Todo funciona, pero no se guarda tu progreso. Con una cuenta (solo alias y contraseña) sí.</span></div>
-      <a className="btn primary" href="/cuenta" onClick={go}>Crear cuenta</a>
+      <a className="btn primary" href="/registro?volver=/libre" onClick={go}>Crear cuenta</a>
     </section>
   );
 }

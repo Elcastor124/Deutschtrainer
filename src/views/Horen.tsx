@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyn
 import type { HorenAction, HorenExam, HorenPart, HorenQuestion, HorenReviewItem, HorenScore, HorenSegment, HorenStep, HorenView } from '../../shared/horen.ts';
 import { mmss, navigate, store, teacherKey } from '../util.ts';
 import '../horen.css';
+import { ExamNotebook } from '../notebook/ExamNotebook.tsx';
 
 type Mode = { kind: 'choose' } | { kind: 'practice' } | { kind: 'room'; code: string; token: string; role: 'teacher' | 'player' };
 /** Lo que cambia entre exámenes: ruta, API, claves de localStorage (una por examen: un intento de 001 no se carga en 002) y textos. */
@@ -231,6 +232,7 @@ function Practice({ onExit }: { onExit: () => void }) {
   const goPart = (i: number) => { stop(); setS((x) => ({ ...x, part: i })); };
   return (
     <div className="hv-layout" data-horen-practice-part={s.part}>
+      <ExamNotebook examId={`horen-${cfg.n}`} running={!done} back={`${cfg.base}?modo=practica`} />
       <nav className="hv-steps" aria-label="Teile">{exam.parts.map((p, i) => <button key={p.id} type="button" className={`${i === s.part ? 'on' : ''}${p.questions.every((q) => s.answers[q.id]) ? ' full' : ''}`} onClick={() => goPart(i)}><span className="hv-dot">{p.n}</span><small>{p.questions.filter((q) => s.answers[q.id]).length}/{p.questions.length}</small></button>)}</nav>
       <section className="hv-stage hv-enter" key={part.id}>
         <header className="hv-part-head" lang="de"><p className="hv-mono">Teil {part.n} · Aufgaben {part.questions[0].number}–{lastNumber(part)}</p><h2>{teilName(cfg, part)}</h2>{part.instruction.map((l) => <p key={l} className="hv-instr">{l}</p>)}</header>
@@ -339,6 +341,7 @@ function Room({ code, token, role, onLeave }: { code: string; token: string; rol
   const pick = (q: HorenQuestion, val: string | null) => { void client.act({ type: 'answer', questionId: q.id, value: val }); };
   return (
     <div className="hv-layout" data-horen-status={v.status} data-horen-step={step.kind}>
+      <ExamNotebook examId={`horen-${cfg.n}`} running={!teacher && (v.status === 'running' || v.status === 'paused')} back={`${cfg.base}?code=${code}`} />
       <section className="hv-hud" aria-live="polite">
         <div className="hv-hud-row">
           <span className={`hv-led${v.status === 'running' ? ' on' : v.status === 'paused' ? ' warn' : ''}`} aria-hidden="true" />

@@ -20,14 +20,15 @@ describe('skins de Klaus', () => {
     expect(new Set(KLAUS_SKINS.map((s) => s.id)).size).toBe(KLAUS_SKINS.length);
     expect(KLAUS_SKINS.length).toBeGreaterThan(40);
     const owned: string[] = [];
-    // Las exclusivas de evento (Adventskalender) nunca salen en las cajas.
-    const rollable = KLAUS_SKINS.filter((x) => !x.exclusive).length;
+    // Las exclusivas de evento (Adventskalender) nunca salen en las cajas, y las míticas solo en la Caja aleatoria de la tienda.
+    const rollable = KLAUS_SKINS.filter((x) => !x.exclusive && x.rarity !== 'mythic').length;
     for (let i = 0; i < rollable - 1; i++) { const s = rollSkin(owned, (i * 0.37) % 1)!; expect(owned).not.toContain(s.id); expect(s.exclusive).toBeUndefined(); owned.push(s.id); }
     expect(rollSkin(owned, 0.5)).toBeNull();
     expect(rollSkin(owned, 0.5, GOLD_RARITY_WEIGHT)).toBeNull();
   });
-  it('caja dorada: más probabilidad de épicas, legendarias y míticas, tengas los Klaus que tengas', () => {
-    for (const w of Object.values(GOLD_RARITY_WEIGHT)) expect(w).toBeGreaterThan(0);
+  it('caja dorada: más probabilidad de épicas y legendarias, tengas los Klaus que tengas (y ninguna da míticas)', () => {
+    for (const [r, w] of Object.entries(GOLD_RARITY_WEIGHT)) expect(w > 0).toBe(r !== 'mythic');
+    for (let i = 0; i < 2000; i++) { expect(rollSkin([], i / 2000)!.rarity).not.toBe('mythic'); expect(rollSkin([], i / 2000, GOLD_RARITY_WEIGHT)!.rarity).not.toBe('mythic'); }
     const of = (r: KlausRarity) => KLAUS_SKINS.filter((s) => s.rarity === r && !s.exclusive && s.id !== 'default').map((s) => s.id);
     const sets: string[][] = [[], of('common'), [...of('common'), ...of('rare')], of('common').slice(0, 5), of('epic'), [...of('common'), ...of('epic')], of('legendary')];
     for (const owned of sets) {
@@ -39,7 +40,7 @@ describe('skins de Klaus', () => {
       if (hi(n) > 1e-9 && hi(n) < 1 - 1e-9) expect(hi(g)).toBeGreaterThan(hi(n)); else expect(hi(g)).toBeCloseTo(hi(n), 9);
       if (top(n) > 1e-9 && top(n) < 1 - 1e-9) expect(top(g)).toBeGreaterThan(top(n)); else expect(top(g)).toBeCloseTo(top(n), 9);
     }
-    // Con la colección vacía: de ~3,5 % a más del 25 % de legendaria o mítica.
+    // Con la colección vacía: de ~3,5 % a más del 25 % de legendaria (las míticas, solo en la Caja aleatoria de la tienda).
     const n = rarityOdds([]), g = rarityOdds([], GOLD_RARITY_WEIGHT);
     expect(n.legendary + n.mythic).toBeLessThan(0.05);
     expect(g.legendary + g.mythic).toBeGreaterThan(0.25);
@@ -47,7 +48,10 @@ describe('skins de Klaus', () => {
     const N = 20_000; let best = 0;
     for (let i = 0; i < N; i++) { const s = rollSkin([], (i + 0.5) / N, GOLD_RARITY_WEIGHT)!; if (s.rarity === 'legendary' || s.rarity === 'mythic') best++; }
     expect(best / N).toBeCloseTo(g.legendary + g.mythic, 2);
-    expect(RARITY_WEIGHT).toEqual({ common: 50, rare: 28, epic: 15, legendary: 6, mythic: 1 });
+    expect(RARITY_WEIGHT).toEqual({ common: 50, rare: 28, epic: 15, legendary: 6, mythic: 0 });
+    // Si solo te faltan míticas, la caja de premio no da nada (y el servidor no la gasta).
+    const allButMythic = KLAUS_SKINS.filter((x) => !x.exclusive && x.rarity !== 'mythic').map((x) => x.id);
+    expect(rollSkin(allButMythic, 0.5)).toBeNull(); expect(rarityOdds(allButMythic).mythic).toBe(0);
   });
   it('las doradas nunca cuentan más que las cajas que quedan', () => {
     expect(goldBoxes(undefined)).toBe(0);

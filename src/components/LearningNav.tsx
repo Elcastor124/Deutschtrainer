@@ -3,6 +3,7 @@ import { navigate, store } from '../util.ts';
 import '../account.css';
 import { Logo } from '../brand/Logo.tsx';
 import { EffectsToggle } from '../brand/EffectsToggle.tsx';
+import { AccountMenu } from './AccountMenu.tsx';
 
 const plainClick = (e: MouseEvent<HTMLAnchorElement>) => !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
@@ -123,9 +124,7 @@ export function LearningNav({ path }: { path: string }) {
           ))}
           <EffectsToggle />
           {alias ? (
-            <a className="acc-chip" href="/mi" onClick={go} aria-current={active === 'account' ? 'page' : undefined} aria-label={`Mi espacio: ${alias}`} data-account-chip="">
-              <i aria-hidden="true">{alias.slice(0, 1).toUpperCase()}</i><span>{alias}</span>
-            </a>
+            <AccountMenu alias={alias} current={active === 'account'} onNavigate={() => setOpen(false)} />
           ) : (
             <>
               <a className="dt-nav-join" href="/jugar" onClick={go} data-nav-join="">Unirse a una clase</a>

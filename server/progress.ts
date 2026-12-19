@@ -100,10 +100,14 @@ export class ProgressLog {
   readonly file: string | null;
   private readonly saveDelay: number;
   private timer: NodeJS.Timeout | null = null;
+  /** Aviso justo antes de descartar eventos viejos (con TODOS los eventos aún presentes y los que se van a ir), para que
+   *  quien guarde totales a partir de ellos (el monedero de la tienda de Klaus) los anote antes de perderlos. */
+  private readonly beforePrune: ((all: readonly ProgressEvent[], dropped: readonly ProgressEvent[]) => void) | null;
 
   /** Sin dataDir el registro vive solo en memoria (tests/herramientas). */
-  constructor({ dataDir, now = Date.now, saveDelay = 1000 }: { dataDir?: string; now?: () => number; saveDelay?: number } = {}) {
+  constructor({ dataDir, now = Date.now, saveDelay = 1000, beforePrune = null }: { dataDir?: string; now?: () => number; saveDelay?: number; beforePrune?: ((all: readonly ProgressEvent[], dropped: readonly ProgressEvent[]) => void) | null } = {}) {
     this.now = now;
+    this.beforePrune = beforePrune;
     this.saveDelay = saveDelay;
     this.file = dataDir ? join(dataDir, 'progress.json') : null;
     if (this.file && existsSync(this.file)) {
@@ -121,7 +125,12 @@ export class ProgressLog {
   private prune() {
     const cutoff = this.now() - RETENTION_DAYS * 86_400_000;
     if (this.events.length && (this.events[0].at < cutoff || this.events.length > MAX_EVENTS)) {
-      this.events = this.events.filter((e) => e.at >= cutoff).slice(-MAX_EVENTS);
+      const kept = this.events.filter((e) => e.at >= cutoff).slice(-MAX_EVENTS);
+      if (this.beforePrune && kept.length < this.events.length) {
+        const keep = new Set(kept);
+        try { this.beforePrune(this.events, this.events.filter((e) => !keep.has(e))); } catch (e) { console.error('[progress] beforePrune:', (e as Error).message); }
+      }
+      this.events = kept;
     }
   }
 

@@ -8,6 +8,7 @@ import { matchingConflict } from '../../shared/lesen.ts';
 import { mmss, navigate, store, teacherKey } from '../util.ts';
 import '../horen.css';
 import '../lesen.css';
+import { ExamNotebook } from '../notebook/ExamNotebook.tsx';
 
 type Mode = { kind: 'choose' } | { kind: 'practice' } | { kind: 'room'; code: string; token: string; role: 'teacher' | 'player' };
 // Un examen = una configuración. 001 conserva rutas, claves de almacenamiento y textos de siempre.
@@ -254,6 +255,7 @@ function Practice({ onExit }: { onExit: () => void }) {
   const clock = !done && <p className={`lv-clock${over ? ' over' : ''}`} data-lesen-clock="" aria-live="off"><span className="hv-mono">En este Teil</span> <b className="hv-dot">{mmss(partSpent / 1000)}</b> <span className="hv-mono">/ {part.minutes}:00 recomendados{over ? ' · puedes seguir' : ''}</span></p>;
   return (
     <div className="hv-layout lv-layout" data-lesen-practice-part={s.part} data-lesen-done={done ? '1' : '0'}>
+      <ExamNotebook examId={`lesen-${cfg.n}`} running={!done} back={`${cfg.base}?modo=practica`} />
       <PartTabs exam={exam} part={s.part} answers={s.answers} review={review} onGo={goPart} />
       <div className="lv-main">
         <PartStage part={part} clock={clock}>
@@ -297,7 +299,7 @@ function useRoom(code: string, token: string) {
 
 function Room({ code, token, role, onLeave }: { code: string; token: string; role: 'teacher' | 'player'; onLeave: () => void }) {
   const { v, error, act } = useRoom(code, token);
-  const TOTAL = useContext(Cfg).total;
+  const cfg = useContext(Cfg); const TOTAL = cfg.total;
   const [part, setPart] = useState(0);
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(id); }, []);
@@ -322,6 +324,7 @@ function Room({ code, token, role, onLeave }: { code: string; token: string; rol
   };
   return (
     <div className="lv-room" data-lesen-status={v.status}>
+      <ExamNotebook examId={`lesen-${cfg.n}`} running={role === 'player' && v.status === 'running'} back={`${cfg.base}?code=${code}`} />
       {status}
       {v.status === 'lobby' && <section className="hv-card" lang="de"><h2>Gleich geht es los</h2><p>Ihr Lehrer startet die Prüfung. Danach können Sie die Texte lesen und antworten.</p><p className="hv-note" lang="es">No cierres esta pestaña.</p></section>}
       {v.status !== 'lobby' && <div className="hv-layout lv-layout" data-lesen-room-part={part}>

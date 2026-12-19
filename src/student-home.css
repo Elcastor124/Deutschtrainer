@@ -131,3 +131,34 @@
 
 /* Primer día: en vez de «0 · 0 días · 0», una frase que dice qué hacer. */
 .sh-stats-empty { max-width: 300px; padding: 14px 20px; color: var(--muted, #b9b6ae); font-size: .92rem; line-height: 1.4; }
+
+/* «Mi espacio» con pestañas: Hoy · Progreso · Logros · Klaus · Ajustes. Fijas bajo la barra para cambiar sin subir. */
+.sh-tabs { position: sticky; top: calc(var(--dt-nav-height, 64px) + 6px); z-index: 4; display: flex; gap: 4px; padding: 5px; margin-bottom: -14px; border-radius: var(--dt-r-pill); background: color-mix(in srgb, var(--dt-ink-1) 88%, transparent); border: 1px solid var(--dt-hair-2); backdrop-filter: blur(10px); overflow-x: auto; scrollbar-width: none; scroll-margin-top: calc(var(--dt-nav-height, 64px) + 6px); }
+.sh-tabs::-webkit-scrollbar { display: none; }
+.sh-tabs button { flex: 1 0 auto; display: inline-flex; align-items: baseline; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 16px; border: 0; border-radius: var(--dt-r-pill); background: none; color: var(--dt-paper-2); font: 600 0.95rem/1 var(--dt-display); cursor: pointer; white-space: nowrap; transition: background var(--dt-fast) var(--dt-ease), color var(--dt-fast); }
+.sh-tabs button small { font: 500 0.62rem/1 var(--dt-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dt-muted); }
+.sh-tabs button:hover { color: var(--dt-paper); background: var(--dt-ink-2); }
+.sh-tabs button[aria-selected='true'] { background: var(--dt-paper); color: var(--dt-black); }
+.sh-tabs button[aria-selected='true'] small { color: var(--dt-ink-3); }
+.sh-tabs button:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 2px; }
+.sh-tab-badge { align-self: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--dt-r-pill); display: inline-grid; place-items: center; background: var(--dt-red); color: var(--dt-paper); font: 700 0.72rem/1 var(--dt-mono); }
+.sh-panel { display: grid; gap: var(--dt-space-9); animation: sh-in var(--dt-med) var(--dt-ease) both; }
+@keyframes sh-in { from { opacity: 0; transform: translateY(6px); } }
+.sh-stat-link { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 2px; border-bottom: 2px solid transparent; transition: border-color var(--dt-fast), color var(--dt-fast); }
+.sh-stat-link:hover { color: var(--dt-gold); border-color: var(--dt-gold); }
+.sh-stat-link:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 3px; border-radius: 4px; }
+.sh-stat-link small { font-size: 0.9rem; color: var(--dt-muted); }
+.sh-klaus { display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr); align-items: center; gap: var(--dt-space-10); padding: var(--dt-space-10); border-radius: var(--dt-r-xl); background: radial-gradient(ellipse 50% 90% at 15% 50%, color-mix(in srgb, var(--dt-gold) 16%, transparent), transparent 70%), var(--dt-ink-2); border: 1px solid var(--dt-hair-2); }
+.sh-klaus-fig { height: 240px; }
+.sh-klaus-text { display: grid; gap: var(--dt-space-5); }
+.sh-klaus-text h2 { margin: 0; font-family: var(--dt-display); font-size: var(--dt-t-h2); letter-spacing: -0.02em; }
+.sh-tab-short { display: none; }
+@media (max-width: 680px) { .sh-klaus { grid-template-columns: 1fr; padding: var(--dt-space-8); } .sh-klaus-fig { height: 180px; } .sh-tabs button small { display: none; } .sh-tabs button { flex: 1 1 auto; padding: 8px 9px; font-size: 0.88rem; } .sh-tab-long { display: none; } .sh-tab-short { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .sh-panel { animation: none; } .sh-tabs button, .sh-stat-link { transition: none; } }
+/* Tus skins de Klaus: un toque y se la pone (el color de cada botón es el acento de esa skin, definido en sus datos). */
+.sh-skins { display: flex; flex-wrap: wrap; gap: var(--dt-space-3); }
+.sh-skin { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: var(--dt-r-pill); border: 1px solid var(--dt-hair-2); background: var(--dt-ink-1); color: var(--dt-paper-2); font: 600 0.82rem/1 var(--dt-mono); letter-spacing: 0.04em; cursor: pointer; transition: border-color var(--dt-fast), color var(--dt-fast); }
+.sh-skin:hover:not(:disabled) { border-color: var(--sk); color: var(--dt-paper); }
+.sh-skin[aria-pressed='true'] { border-color: var(--sk); color: var(--dt-paper); box-shadow: 0 0 0 1px var(--sk) inset; }
+.sh-skin:disabled { opacity: 0.6; cursor: progress; }
+.sh-skin:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 2px; }

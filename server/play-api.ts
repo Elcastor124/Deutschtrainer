@@ -4,6 +4,8 @@
 // Identidad del alumno: cabecera `X-Student-Session: dts_…`. NO sirve ninguna credencial de profesor aquí, ni al revés.
 import { randomInt } from 'node:crypto';
 import { GOLD_RARITY_WEIGHT, KLAUS_DEFAULT, RARITY_WEIGHT, goldBoxes, rollSkin } from '../shared/klaus-skins.ts';
+import { PRIZE_BOX_POINTS, shopBox } from '../shared/klaus-shop.ts';
+import { NONCE_RE, buyBox, creditWallet, shopView } from './klaus-shop.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { GAMES, LEVELS, LEVEL_DIFFS, LEVEL_LABEL, BOXING_TOPICS, type ProgressSummary, type RankingEntry, type RankingView } from '../shared/play.ts';
 import { TOPICS } from '../shared/rules.ts';
@@ -167,16 +169,41 @@ export function createPlayApi({ accounts, guard, log, bank, now = Date.now, stud
           if (p.rank === 1 && !k.won.includes(p.week)) { k.won.push(p.week); k.boxes++; accounts.persist(); }
         }
       }
-      const view = () => ({ owned: [KLAUS_DEFAULT, ...k.owned], equipped: k.equipped, boxes: k.boxes, gold: goldBoxes(k) });
+      const shop = (a.shop ??= { credited: {}, spent: 0 });
+      // Cajas de premio que ya no pueden dar nada (solo te faltan míticas, que solo salen en la Caja aleatoria): se cambian por
+      // puntos de la tienda, lo que cuesta una Caja aleatoria cada una. Así el premio del 1.º nunca se queda en una caja inútil.
+      let converted = 0;
+      if (k.boxes > 0 && !rollSkin(k.owned, 0.5, RARITY_WEIGHT) && !rollSkin(k.owned, 0.5, GOLD_RARITY_WEIGHT)) {
+        converted = k.boxes;
+        shop.credited[`premio:${l.now()}`] = converted * PRIZE_BOX_POINTS;
+        k.boxes = 0; k.gold = 0; accounts.persist();
+      }
+      const view = () => ({ owned: [KLAUS_DEFAULT, ...k.owned], equipped: k.equipped, boxes: k.boxes, gold: goldBoxes(k), ...(converted ? { converted, convertedPoints: converted * PRIZE_BOX_POINTS } : {}) });
       if (route === '/api/account/klaus') { only('GET'); return json(res, 200, view()); }
       if (route === '/api/account/klaus/open') {
         only('POST');
         if (k.boxes < 1) fail(400, 'No tienes lootboxes. Gana el ranking semanal para conseguir una.');
-        // Las doradas (Adventskalender) se abren primero, con más peso para épicas, legendarias y míticas.
+        // Las doradas (Adventskalender) se abren primero, con más peso para épicas y legendarias (míticas: solo en la tienda).
         const g = goldBoxes(k), fromGold = g > 0;
         const skin = rollSkin(k.owned, randomInt(1_000_000) / 1_000_000, fromGold ? GOLD_RARITY_WEIGHT : RARITY_WEIGHT);
+        // Si ya no te puede dar nada (solo te faltan míticas, que solo salen en la Caja aleatoria), la caja NO se gasta.
+        if (!skin) fail(409, 'Ya tienes todos los Klaus que pueden salir en esta caja. Los míticos solo salen en la Caja aleatoria de la tienda.');
         k.boxes--; k.gold = fromGold ? g - 1 : g; if (skin) k.owned.push(skin.id); accounts.persist();
         return json(res, 200, { ...view(), skin: skin?.id ?? null, fromGold });
+      }
+      // Tienda: el monedero se pone al día con los puntos que aún están en el registro y se devuelve con las cajas.
+      const credit = () => { if (creditWallet(shop, l.events, a.id)) accounts.persist(); };
+      if (route === '/api/account/klaus/shop') { only('GET'); credit(); return json(res, 200, shopView(shop, view().owned)); }
+      if (route === '/api/account/klaus/buy') {
+        only('POST');
+        const input = await body(req);
+        const nonce = typeof input.nonce === 'string' && NONCE_RE.test(input.nonce) ? input.nonce : null;
+        // Desde aquí, todo síncrono: comprobar el saldo, cobrar y dar el Klaus sin que otra petición se cuele en medio.
+        credit();
+        const r = buyBox(shop, k.owned, shopBox(input.box), nonce, l.now());
+        if (!r.ok) return json(res, r.status, { error: r.error, code: r.code, shop: shopView(shop, view().owned) });
+        if (!r.replay) accounts.persist();
+        return json(res, 200, { ...view(), skin: r.skin, rarity: r.rarity, refund: r.refund, box: String(input.box), shop: shopView(shop, view().owned) });
       }
       if (route === '/api/account/klaus/equip') {
         only('POST');

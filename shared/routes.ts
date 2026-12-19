@@ -42,6 +42,7 @@ const ROUTES: [RegExp, string, string | null][] = [
   [/^\/(t|p|j)\/[A-Za-z0-9]{3,8}\/?$/, 'Sala de clase', null],
   [/^\/(teacher|profesor)(\/.*)?$/, 'Teacher OS', null],
   [/^\/preview\/klaus\/?$/, 'Klaus', null],
+  [/^\/preview\/libreta\/?$/, 'Libreta (vista previa)', null],
 ];
 
 /** ¿Existe esta ruta de la app? (lo que no, es una 404 de verdad). */

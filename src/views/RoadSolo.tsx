@@ -6,6 +6,7 @@ import { navigate, store } from '../util.ts';
 import { sfx } from '../fx/sound.ts';
 import '../road.css';
 import '../road-solo.css';
+import { ExamNotebook } from '../notebook/ExamNotebook.tsx';
 
 type Level = RoadLevel & { dictationFragments: number };
 interface Check {
@@ -62,6 +63,7 @@ export function RoadSolo() {
 
   return (
     <main className="dt-page rs-page">
+      <ExamNotebook examId="road-a1-a2" running={!finished} back="/examenes/a1-a2" />
       <header className="rs-head">
         <div>
           <a className="rs-back" href="/examenes" onClick={(e) => { e.preventDefault(); navigate('/examenes'); }}>← Exámenes de práctica</a>

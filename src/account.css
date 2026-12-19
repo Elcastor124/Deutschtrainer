@@ -73,3 +73,37 @@
 /* En el menú desplegable (≤ 1240 px), «Crear cuenta» se ve como botón ancho. */
 @media (max-width: 1360px) { .dt-nav-cta { justify-content: center !important; margin: 6px 0 0; min-height: 50px !important; } .dt-nav-join { color: var(--dt-gold) !important; } }
 .dt-nav .dt-nav-inner { max-width: max(var(--dt-max), 1560px); }
+/* Menú de la cuenta (clic en el alias): accesos directos a Mi espacio, Progreso, Logros, Klaus y Ajustes. */
+.acc-menu { position: relative; display: inline-flex; }
+.acc-menu > .acc-chip { min-height: 44px; padding: 4px 12px 4px 6px; border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-pill); background: var(--dt-ink-2); color: var(--dt-paper); font: 600 0.92rem/1 var(--dt-display); cursor: pointer; transition: border-color var(--dt-fast), background var(--dt-fast); }
+.acc-menu > .acc-chip:hover, .acc-menu.is-open > .acc-chip { border-color: var(--dt-gold); background: var(--dt-ink-3); }
+.acc-menu > .acc-chip[aria-current='page'] { border-color: color-mix(in srgb, var(--dt-gold) 60%, var(--dt-hair-2)); }
+.acc-menu > .acc-chip:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 2px; }
+.acc-chip-caret { color: var(--dt-muted); transition: transform var(--dt-fast) var(--dt-ease); }
+.acc-menu.is-open .acc-chip-caret { transform: rotate(180deg); color: var(--dt-gold); }
+.acc-menu-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: 300px; display: grid; gap: var(--dt-space-3); padding: var(--dt-space-4); border-radius: var(--dt-r-lg); background: var(--dt-ink-1); border: 1px solid var(--dt-hair-2); box-shadow: var(--dt-shadow-2); animation: acc-menu-in var(--dt-fast) var(--dt-ease) both; }
+@keyframes acc-menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+.acc-menu-who { margin: 0; padding: var(--dt-space-3) var(--dt-space-4) var(--dt-space-4); display: grid; gap: 2px; border-bottom: 1px solid var(--dt-hair); }
+.acc-menu-who b { font-family: var(--dt-display); font-size: 1.05rem; color: var(--dt-paper); }
+.acc-menu-who small { color: var(--dt-muted); font-size: var(--dt-t-small); }
+.acc-menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dt-nav-links .acc-menu-panel a.acc-menu-item { display: grid; grid-template-columns: 20px minmax(0, 1fr); justify-items: start; align-items: center; gap: var(--dt-space-5); min-height: 50px; padding: var(--dt-space-3) var(--dt-space-4); border-radius: var(--dt-r-md); color: var(--dt-paper-2); font-size: 0.95rem; white-space: normal; }
+.dt-nav-links .acc-menu-panel a.acc-menu-item::after { content: none; }
+.dt-nav-links .acc-menu-panel a.acc-menu-item:hover, .dt-nav-links .acc-menu-panel a.acc-menu-item:focus-visible { background: var(--dt-ink-3); color: var(--dt-paper); outline: none; }
+.acc-menu-item svg { color: var(--dt-gold); }
+.acc-menu-item span { display: grid; gap: 2px; text-align: left; }
+.acc-menu-item b { font-weight: 600; color: var(--dt-paper); }
+.dt-nav-links .acc-menu-panel a.acc-menu-item small { display: block; opacity: 1; max-height: none; font-family: inherit; font-size: 0.78rem; letter-spacing: 0; text-transform: none; color: var(--dt-muted); }
+.acc-menu-out { margin-top: var(--dt-space-1); min-height: 42px; border: 0; border-top: 1px solid var(--dt-hair); border-radius: 0 0 var(--dt-r-md) var(--dt-r-md); background: none; color: var(--dt-paper-2); font: 500 0.9rem/1 var(--dt-display); text-align: left; padding: var(--dt-space-3) var(--dt-space-4) 0; cursor: pointer; }
+.acc-menu-out:hover, .acc-menu-out:focus-visible { color: var(--dt-red); outline: none; }
+/* En el menú desplegable (móvil y tableta) el panel va debajo, a lo ancho, sin flotar. */
+@media (max-width: 1360px) {
+  .acc-menu { display: grid; order: -1; margin-bottom: var(--dt-space-3); }
+  .acc-menu-who { display: none; }
+  .acc-menu-panel ul { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px; }
+  .dt-nav-links .acc-menu-panel a.acc-menu-item { min-height: 46px; }
+  .acc-menu > .acc-chip { justify-self: stretch; justify-content: flex-start; min-height: 54px; padding: 6px 18px 6px 8px; border-radius: 14px; font-size: 1.05rem; }
+  .acc-menu > .acc-chip .acc-chip-caret { margin-left: auto; }
+  .acc-menu-panel { position: static; width: auto; margin-top: var(--dt-space-3); box-shadow: none; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) { .acc-menu-panel { animation: none; } .acc-chip-caret { transition: none; } }

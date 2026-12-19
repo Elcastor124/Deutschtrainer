@@ -3,7 +3,7 @@
 import { XMAS_ENABLED } from './season-config.ts';
 export type AdventReward =
   | { kind: 'word' }
-  /** Una caja de skin de Klaus (lootbox). `gold`: caja dorada, con más probabilidad de Klaus épicos, legendarios y míticos. */
+  /** Una caja de skin de Klaus (lootbox). `gold`: caja dorada, con más probabilidad de Klaus épicos y legendarios (las míticas solo salen en la Caja aleatoria de la tienda). */
   | { kind: 'box'; gold?: true }
   /** Días de Plus para la propia cuenta. */
   | { kind: 'plus'; days: number }

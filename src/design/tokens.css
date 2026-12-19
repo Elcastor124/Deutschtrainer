@@ -150,3 +150,86 @@ body[data-theme='workshop'] {
   --dt-xmas-glow-pine: rgba(95, 211, 141, 0.5);
   --dt-xmas-glow-snow: rgba(246, 243, 236, 0.5);
 }
+
+/* ── 5. Libretas de estudio (src/notebook/, docs/LIBRETAS.md) ──
+   Papel pixelado sobre una mesa de oficina. Las tintas son la paleta del lienzo (el editor guarda el ÍNDICE 0…9, no el color):
+   todas pasan 3:1 sobre --dt-nb-paper (tests/notebooks-tokens.test.ts). Cambiar un valor cambia cómo se ven las páginas ya escritas. */
+:root {
+  --dt-nb-ink-0: #1f1d1a;      /* grafito */
+  --dt-nb-ink-1: #2b4c9b;      /* azul tinta */
+  --dt-nb-ink-2: #b3201b;      /* rojo (= --dt-red-deep) */
+  --dt-nb-ink-3: #2e7d4f;      /* verde */
+  --dt-nb-ink-4: #a87c1e;      /* oro (= --dt-gold-deep) */
+  --dt-nb-ink-5: #6b3fa0;      /* violeta */
+  --dt-nb-ink-6: #c4561f;      /* naranja */
+  --dt-nb-ink-7: #7a4a2a;      /* sepia */
+  --dt-nb-ink-8: #6e6b66;      /* gris lápiz */
+  --dt-nb-ink-9: #1f7f86;      /* turquesa */
+  --dt-nb-paper: #f4eedc;
+  --dt-nb-paper-line: #ddd3bb;   /* cuadrícula */
+  --dt-nb-paper-rule: #b8c6d9;   /* rayado */
+  --dt-nb-paper-margin: #e2a396; /* margen del rayado */
+  --dt-nb-note-0: #f6dc6b;
+  --dt-nb-note-1: #f2a9a0;
+  --dt-nb-note-2: #a9d8b0;
+  --dt-nb-note-3: #a8c8ec;
+  --dt-nb-note-edge: #b9a77a;
+  /* Mesa y lomos */
+  --dt-nb-desk: #2a2118;
+  --dt-nb-desk-2: #3a2d20;
+  --dt-nb-desk-edge: #120d08;
+  --dt-nb-desk-hi: #5a4631;
+  --dt-nb-spine-study: #3e6fa8;
+  --dt-nb-spine-exam: #8f1d1a;
+  /* Tapas (skins) del cuaderno 3D: un solo modelo con shader; cada skin = base + sombra (+ acento). Ver src/notebook/skins.ts. */
+  --dt-nb-skin-cuero: #8a5a34;
+  --dt-nb-skin-cuero-dark: #4e2f18;
+  --dt-nb-skin-cuero-accent: #e3c48f;
+  --dt-nb-skin-bits: #18202a;
+  --dt-nb-skin-bits-dark: #0b0f14;
+  --dt-nb-skin-bits-accent: #3fe0b0;
+  --dt-nb-skin-morado: #6a3fa0;
+  --dt-nb-skin-morado-dark: #351d57;
+  --dt-nb-skin-morado-accent: #d9c7f0;
+  --dt-nb-skin-azul: #2f56a8;
+  --dt-nb-skin-azul-dark: #162a5c;
+  --dt-nb-skin-azul-accent: #c7d6f2;
+  --dt-nb-skin-naranja: #d9702a;
+  --dt-nb-skin-naranja-dark: #7a3810;
+  --dt-nb-skin-naranja-accent: #f6d9b8;
+  --dt-nb-skin-sakura: #f4b3c6;
+  --dt-nb-skin-sakura-dark: #b04f78;
+  --dt-nb-skin-sakura-accent: #fff3f7;
+  --dt-nb-skin-galaxia: #2b2060;
+  --dt-nb-skin-galaxia-dark: #110b2b;
+  --dt-nb-skin-galaxia-accent: #ffeaa6;
+  --dt-nb-skin-navidad: #2f7a4c;
+  --dt-nb-skin-navidad-dark: #163f27;
+  --dt-nb-skin-navidad-accent: #f6f3ec;
+  --dt-nb-skin-real: #f0e4c8;
+  --dt-nb-skin-real-dark: #7d5d24;
+  --dt-nb-skin-real-accent: #e9b949;
+  --dt-nb-skin-neon: #1c1033;
+  --dt-nb-skin-neon-dark: #0b0618;
+  --dt-nb-skin-neon-accent: #ff4fb8;
+  --dt-nb-skin-oceano: #1f6e9e;
+  --dt-nb-skin-oceano-dark: #0c365a;
+  --dt-nb-skin-oceano-accent: #c6eef7;
+  --dt-nb-strap: #2a1c12;
+  --dt-nb-buckle: #e9b949;
+  /* Estilo anime del libro 3D: contorno de tinta, brillo de la tapa y destellos. */
+  --dt-nb-outline: #2b1a14;
+  --dt-nb-shine: #fffaf0;
+  --dt-nb-sparkle: #fff1b8;
+  --dt-nb-sticker: 4px 4px 0 0 var(--dt-nb-outline);
+  --dt-nb-sticker-sm: 2px 2px 0 0 var(--dt-nb-outline);
+  --dt-nb-gutter: rgba(43, 26, 20, 0.24); /* sombra del lomo sobre la página derecha */
+  --dt-nb-ui: #3b2a22;
+  --dt-nb-ui-2: #4a362c;
+  --dt-nb-spiral: #8d8a83;
+  --dt-nb-page-edge: #e7dec6;
+  --dt-nb-page-edge-dark: #b9ad90;
+  --dt-nb-pixel-shadow: 4px 4px 0 0 var(--dt-nb-desk-edge);
+  --dt-nb-pixel-shadow-sm: 2px 2px 0 0 var(--dt-nb-desk-edge);
+  --dt-nb-veil: rgba(8, 6, 4, 0.72);
+}

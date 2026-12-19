@@ -1,0 +1,197 @@
+/* Libretas de estudio — cuaderno pixel art sobre la mesa. Solo tokens (src/design/tokens.css, sección 5); sin radios (píxel).
+   Disposición (boceto del usuario): cerrado, el cuaderno asoma por la esquina inferior derecha; abierto, la hoja ocupa la parte de
+   abajo a la derecha (sin tapar la de arriba) y la barra de herramientas va de lado a lado abajo. */
+
+/* ── Cuaderno cerrado (3D) ── */
+.nb-scene { position: fixed; left: 0; top: 0; z-index: 2147480900; pointer-events: none; }
+.nb-scene:not([data-on]) { display: none; }
+.nb-dock {
+  position: fixed; z-index: 2147480950; right: 0; bottom: 0; width: 150px; height: 140px; padding: 0;
+  border: 0; background: none; cursor: pointer; color: var(--dt-paper);
+}
+.nb-dock:focus-visible { outline: 2px dashed var(--dt-gold); outline-offset: 4px; }
+.nb-dock-label {
+  position: absolute; right: 8px; top: -14px; padding: 3px 10px; border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-pill); background: var(--dt-gold); color: var(--dt-nb-outline);
+  font-family: var(--dt-display); font-weight: 800; font-size: 0.75rem; box-shadow: var(--dt-nb-sticker-sm);
+  opacity: 0; transition: opacity var(--dt-fast) steps(2, end);
+}
+.nb-dock:hover .nb-dock-label, .nb-dock:focus-visible .nb-dock-label { opacity: 1; }
+.nb-dock.is-flat { right: 18px; bottom: -40px; width: 120px; height: 160px; transform: rotate(-6deg); }
+.nb-dock.is-flat canvas { width: 100%; height: 100%; }
+.nb-dock.is-flat:hover { transform: rotate(-4deg) translateY(-12px); }
+
+/* ── Libreta abierta (estilo anime: tinta de contorno, colores planos, sombra de pegatina) ── */
+.nb {
+  --nb-bar-h: 70px;
+  position: fixed; inset: 0; z-index: 2147481000; pointer-events: none;
+  color: var(--dt-nb-ink-0); font-family: var(--dt-display); font-size: var(--dt-t-small);
+}
+.nb[data-hidden] { visibility: hidden; }
+.nb :focus-visible { outline: 3px solid var(--dt-gold); outline-offset: 2px; }
+.nb button { font: inherit; color: inherit; cursor: pointer; }
+.nb button:disabled { opacity: 0.45; cursor: default; }
+
+/* El librito abierto lo pinta la escena 3D; aquí solo van, encima de él, el título, las pestañas y la hoja editable. */
+.nb-book { position: absolute; pointer-events: none; }
+/* El libro abierto se mueve, gira y escala como un todo (el 3D le sigue con la misma transformación). */
+.nb-xf { position: absolute; inset: 0; pointer-events: none; }
+.nb-grab { position: absolute; pointer-events: auto; cursor: grab; border-radius: var(--dt-r-lg); }
+.nb-grab:active { cursor: grabbing; }
+.nb-handles { position: absolute; inset: 0; pointer-events: none; }
+.nb-handle {
+  position: absolute; pointer-events: auto; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--dt-hair-2); border-radius: 50%; background: var(--dt-ink-2); color: var(--dt-paper); box-shadow: var(--dt-shadow-1);
+  opacity: 0.85; color: var(--dt-gold); transition: opacity var(--dt-fast) var(--dt-ease), background var(--dt-fast), border-color var(--dt-fast);
+}
+.nb-xf:hover .nb-handle, .nb-handle:focus-visible { opacity: 1; }
+.nb-handle:hover { background: var(--dt-red); border-color: var(--dt-red); color: var(--dt-black); }
+.nb-handle.is-move { cursor: grab; }
+.nb-handle.is-rot { cursor: alias; }
+.nb-handle.is-scale { cursor: nesw-resize; }
+@media (prefers-reduced-motion: reduce) { .nb-handle { transition: none; } }
+.nb-headline { position: absolute; display: flex; align-items: center; gap: var(--dt-space-3); pointer-events: auto; }
+.nb-tabs { position: absolute; display: flex; gap: 5px; pointer-events: auto; }
+.nb-tab {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 28px; height: 32px; padding: 0 6px 6px;
+  border: 3px solid var(--dt-nb-outline); border-bottom: 0; border-radius: var(--dt-r-sm) var(--dt-r-sm) 0 0;
+  background: var(--dt-nb-spine-study); color: var(--dt-paper); font-weight: 800; transform: translateY(8px); transition: transform var(--dt-fast) var(--dt-spring);
+}
+.nb-tab.k-exam { background: var(--dt-nb-spine-exam); }
+.nb-tab.is-locked { filter: saturate(0.5) brightness(0.85); }
+.nb-tab:hover { transform: translateY(4px); }
+.nb-tab[aria-pressed='true'] { transform: none; background: var(--dt-gold); color: var(--dt-nb-outline); }
+
+.nb-title { flex: 1; min-width: 0; padding: 5px 12px; border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-pill); background: var(--dt-nb-paper); color: var(--dt-nb-ink-0); font: inherit; font-weight: 700; box-shadow: var(--dt-nb-sticker-sm); }
+.nb-title::placeholder { color: var(--dt-nb-ink-8); }
+.nb-title.is-empty { border-color: transparent; background: none; box-shadow: none; color: var(--dt-paper); }
+.nb-status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 4px 10px; border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-pill); background: var(--dt-nb-paper); color: var(--dt-nb-ink-0); font-size: 0.75rem; font-weight: 700; box-shadow: var(--dt-nb-sticker-sm); }
+.nb-status i { width: 9px; height: 9px; border-radius: 50%; background: var(--dt-ok); box-shadow: 0 0 0 2px var(--dt-nb-outline); }
+.nb-status.s-saving i { background: var(--dt-gold); }
+.nb-status.s-offline i { background: var(--dt-nb-paper-line); }
+.nb-status.s-error i { background: var(--dt-red); }
+
+/* La hoja editable, exactamente sobre la página derecha del libro 3D */
+.nb-sheet { position: absolute; pointer-events: auto; overflow: hidden; }
+.nb-sheet.is-msg { display: grid; place-items: center; background: var(--dt-nb-paper); }
+.nb-leftpage { padding: 0; border: 0; background: none; cursor: w-resize; }
+.nb-leftpage canvas { display: block; width: 100%; height: 100%; }
+.nb-gutter.is-right { left: auto; right: 0; background: linear-gradient(270deg, var(--dt-nb-gutter), transparent); }
+.nb-gutter { position: absolute; left: 0; top: 0; bottom: 0; width: 7%; pointer-events: none; background: linear-gradient(90deg, var(--dt-nb-gutter), transparent); }
+.nb-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
+.nb-canvas:focus-visible { outline: 2px solid var(--dt-gold-glow); outline-offset: -2px; }
+.nb-canvas.is-text { cursor: text; }
+.nb-canvas.is-eraser { cursor: cell; }
+.nb-textedit {
+  position: absolute; min-height: 2.4em; max-height: 70%; margin: 0; padding: 0; resize: none; overflow: hidden;
+  border: 0; outline: 2px dashed var(--dt-nb-ink-1); outline-offset: 2px; background: transparent; font-family: var(--dt-mono); letter-spacing: 0;
+}
+.nb-textedit.is-node {
+  outline: 0; border: 2px solid var(--dt-nb-outline); border-radius: var(--dt-r-ctl); background: var(--dt-nb-paper); color: var(--dt-nb-outline);
+  text-align: center; font-weight: 600; padding: 2px 4px; box-shadow: var(--dt-nb-sticker-sm);
+}
+/* Nodo elegido del mapa mental: anillo dorado y botones para crecer el mapa. */
+.nb-node-sel { position: absolute; pointer-events: none; border: 2px dashed var(--dt-gold); border-radius: var(--dt-r-ctl); animation: nb-sel-in var(--dt-fast) var(--dt-spring) both; }
+@keyframes nb-sel-in { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.nb-node-btn {
+  position: absolute; pointer-events: auto; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 2px solid var(--dt-nb-outline); border-radius: 50%; background: var(--dt-gold); color: var(--dt-nb-outline);
+  font: 800 15px/1 var(--dt-display); box-shadow: var(--dt-nb-sticker-sm); transition: transform var(--dt-fast) var(--dt-spring);
+}
+.nb-node-btn:hover { transform: scale(1.15); }
+.nb-node-btn.is-add { right: -14px; top: 50%; margin-top: -12px; }
+.nb-node-btn.is-sib { left: 50%; bottom: -14px; margin-left: -12px; background: var(--dt-nb-note-3); }
+.nb-node-btn.is-del { right: -12px; top: -12px; width: 20px; height: 20px; background: var(--dt-nb-note-1); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .nb-node-sel { animation: none; } }
+.nb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nb-msg { margin: 0; padding: var(--dt-space-8); max-width: 26ch; text-align: center; color: var(--dt-nb-ink-0); line-height: 1.5; font-weight: 600; }
+.nb-msg a { color: var(--dt-nb-ink-1); font-weight: 800; }
+.nb-pages { gap: 4px; }
+.nb-pageno { min-width: 4.4em; padding: 7px 10px; white-space: nowrap; border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-pill); background: var(--dt-ink-2); color: var(--dt-paper); text-align: center; font-family: var(--dt-mono); font-size: 0.8rem; letter-spacing: 0.06em; }
+
+.nb-btn { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-ctl); background: var(--dt-nb-paper); color: var(--dt-nb-ink-0); box-shadow: var(--dt-nb-sticker-sm); list-style: none; transition: transform var(--dt-fast) var(--dt-spring); }
+.nb-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.nb-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+
+/* Barra de herramientas: de lado a lado, abajo, con el tema de la web (negro lacado, líneas finas, rojo señal, pastillas). */
+.nb-bar {
+  pointer-events: auto; position: absolute; left: 0; right: 0; bottom: 0; min-height: var(--nb-bar-h);
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px max(9px, env(safe-area-inset-bottom));
+  background: var(--dt-ink-1); border-top: 1px solid var(--dt-hair-2); box-shadow: var(--dt-shadow-2); overflow-x: auto;
+  color: var(--dt-paper); font-family: var(--dt-display);
+}
+.nb:not([data-hidden]) .nb-bar { animation: nb-bar-in var(--dt-med) var(--dt-ease) both; }
+@keyframes nb-bar-in { from { transform: translateY(100%); } to { transform: none; } }
+.nb-key {
+  flex-shrink: 0; position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-width: 58px; height: 52px; padding: 4px 10px; border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-ctl);
+  background: var(--dt-ink-2); color: var(--dt-paper-2); font-family: var(--dt-display); font-size: 0.72rem; font-weight: 600; white-space: nowrap; list-style: none;
+  transition: transform var(--dt-fast) var(--dt-ease), background var(--dt-fast), border-color var(--dt-fast), color var(--dt-fast);
+}
+.nb-key:hover:not(:disabled) { border-color: var(--dt-paper-2); background: var(--dt-ink-3); color: var(--dt-paper); }
+.nb-key:active:not(:disabled) { transform: scale(0.96); }
+.nb-key[aria-pressed='true'] { background: var(--dt-red); border-color: var(--dt-red); color: var(--dt-black); box-shadow: var(--dt-shadow-red); }
+.nb-key.is-sq { min-width: 42px; padding: 4px; }
+.nb-key.is-sq b { font-size: 1.05rem; }
+.nb-key.is-soon em { position: absolute; top: -9px; right: -6px; padding: 1px 7px; border-radius: var(--dt-r-pill); background: var(--dt-gold); color: var(--dt-black); font-style: normal; font-size: 0.6rem; font-weight: 700; }
+.nb-key.is-soon:disabled { opacity: 0.6; }
+.nb-key.is-exit { margin-left: auto; flex-direction: row; gap: 6px; height: 44px; padding: 0 18px; border-radius: var(--dt-r-pill); border-color: var(--dt-hair-2); background: transparent; color: var(--dt-paper); font-size: 0.95rem; }
+.nb-key.is-exit:hover { border-color: var(--dt-red); color: var(--dt-red); }
+.nb-size i { display: block; width: 16px; height: var(--w); border-radius: var(--dt-r-pill); background: currentColor; }
+.nb-group { display: flex; gap: 5px; align-items: center; }
+.nb-sep { flex: none; width: 1px; align-self: stretch; margin: 6px 2px; background: var(--dt-hair-2); }
+.nb-inks { display: grid; grid-template-columns: repeat(5, 18px); grid-auto-rows: 18px; gap: 6px; padding: 0 4px; align-content: center; }
+.nb-ink { width: 18px; height: 18px; padding: 0; border: 1px solid var(--dt-hair-2); border-radius: 50%; background: var(--ink); transition: transform var(--dt-fast) var(--dt-ease); }
+.nb-ink:hover { transform: scale(1.18); }
+.nb-ink[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--dt-ink-1), 0 0 0 4px var(--dt-paper); transform: scale(1.1); }
+.nb-ico { display: block; }
+.nb-more { position: relative; }
+.nb-more > summary::-webkit-details-marker { display: none; }
+.nb-menu { position: fixed; right: 16px; bottom: calc(var(--nb-bar-h) + 10px); display: grid; min-width: 220px; overflow: hidden; border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-md); background: var(--dt-ink-2); color: var(--dt-paper); box-shadow: var(--dt-shadow-2); font-family: var(--dt-display); }
+.nb-menu button { padding: 11px 16px; border: 0; background: none; color: var(--dt-paper); text-align: left; font-weight: 500; }
+.nb-menu button:hover, .nb-menu button:focus-visible { background: var(--dt-ink-3); }
+.nb-menu-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--dt-hair); font-weight: 500; }
+.nb-menu-row select { border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-sm); background: var(--dt-ink-1); color: var(--dt-paper); font: inherit; padding: 2px 6px; }
+
+/* Avisos y diálogos (dentro de la libreta) */
+.nb-banner { position: absolute; pointer-events: auto; display: flex; gap: var(--dt-space-3); align-items: flex-start; padding: var(--dt-space-4) var(--dt-space-5); border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-md); background: var(--dt-nb-paper); color: var(--dt-nb-ink-0); box-shadow: var(--dt-nb-sticker); }
+.nb-banner.t-warn { background: var(--dt-nb-note-1); }
+.nb-banner.t-info { background: var(--dt-nb-note-3); }
+.nb-banner p { flex: 1; margin: 0; line-height: 1.4; font-weight: 600; }
+.nb-dialog { position: fixed; inset: 0; pointer-events: auto; display: grid; place-items: center; padding: var(--dt-space-8); background: var(--dt-nb-veil); }
+.nb-dialog-box { max-width: 380px; padding: var(--dt-space-8); border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-lg); background: var(--dt-nb-paper); color: var(--dt-nb-ink-0); box-shadow: var(--dt-nb-sticker); }
+.nb-dialog-box h3 { margin: 0 0 var(--dt-space-4); font-size: 1.05rem; line-height: 1.35; }
+.nb-dialog-box p { margin: 0 0 var(--dt-space-7); line-height: 1.45; }
+.nb-dialog-actions { display: flex; flex-wrap: wrap; gap: var(--dt-space-4); }
+.nb-cta { padding: 8px 14px; border: 3px solid var(--dt-nb-outline); border-radius: var(--dt-r-pill); background: var(--dt-nb-ink-1); color: var(--dt-paper) !important; box-shadow: var(--dt-nb-sticker-sm); font-weight: 800; }
+.nb-cta.is-alt { background: var(--dt-nb-paper); color: var(--dt-nb-ink-0) !important; }
+.nb-cta.is-danger { background: var(--dt-nb-ink-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-tab, .nb-dock-label, .nb-key, .nb-btn, .nb-ink { transition: none; }
+  .nb:not([data-hidden]) .nb-bar { animation: none; }
+}
+/* Pantallas medianas: iconos sin texto (el nombre sigue en la etiqueta accesible y en el título). */
+@media (max-width: 1180px) { .nb-key:not(.is-exit) span { display: none; } .nb-key { min-width: 40px; height: 42px; } .nb-key.is-sq { min-width: 38px; } .nb-bar { gap: 5px; padding-left: 10px; padding-right: 10px; } .nb-inks { gap: 5px; } .nb-key.is-exit { padding: 0 12px; } .nb-sep { margin: 6px 0; } }
+/* Móvil: la libreta es una hoja a pantalla completa con la barra de herramientas abajo. */
+@media (max-width: 700px) {
+  .nb-key span { display: none; }
+  .nb-key { min-width: 44px; height: 46px; }
+}
+
+/* Vista previa (/preview/libreta): vitrina de tapas arriba y una presentación real debajo como «clase». */
+.nb-preview { display: grid; grid-template-rows: auto auto minmax(320px, 1fr); min-height: calc(100dvh - 72px); padding: 0 var(--dt-space-7) var(--dt-space-5); gap: var(--dt-space-4); }
+.nb-preview-head { display: flex; flex-wrap: wrap; gap: var(--dt-space-3) var(--dt-space-8); align-items: center; justify-content: space-between; }
+.nb-preview-head p { margin: 0; }
+.nb-preview-controls { display: flex; flex-wrap: wrap; gap: var(--dt-space-4); align-items: center; color: var(--dt-paper-2); }
+.nb-preview-controls select { background: var(--dt-ink-2); color: var(--dt-paper); border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-sm); font: inherit; padding: 4px 8px; }
+.nb-preview-check { display: inline-flex; gap: 6px; align-items: center; }
+.nb-preview-frame { width: 100%; height: 100%; min-height: 240px; border: 1px solid var(--dt-hair-2); border-radius: var(--dt-r-md); background: var(--dt-ink-1); }
+.nb-showcase { position: relative; border: 1px solid var(--dt-hair); border-radius: var(--dt-r-lg); background: radial-gradient(120% 140% at 50% 0%, var(--dt-ink-3), var(--dt-ink-1)); overflow: hidden; }
+.nb-showcase-3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nb-showcase-grid { position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: clamp(150px, 19vh, 200px); }
+.nb-showcase-cell { display: flex; align-items: flex-end; justify-content: center; padding: 0 4px 8px; border: 0; border-radius: var(--dt-r-md); background: transparent; cursor: pointer; }
+.nb-showcase-cell:hover, .nb-showcase-cell:focus-visible { background: var(--dt-hair); }
+.nb-showcase-cell:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: -4px; }
+.nb-showcase-name { color: var(--dt-paper-2); font-family: var(--dt-display); font-weight: 600; font-size: 0.82rem; text-align: center; line-height: 1.2; }
+.nb-showcase-cell[aria-checked='true'] .nb-showcase-name { color: var(--dt-gold); }
+.nb-showcase-name em { display: block; font-style: normal; font-family: var(--dt-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dt-gold); }

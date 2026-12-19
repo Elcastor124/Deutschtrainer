@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACHIEVEMENTS, type AchievementDef, type AchievementState } from '../../shared/play.ts';
 import { getAchievements } from '../play-client.ts';
-import { store, studentSession } from '../util.ts';
+import { navigate, store, studentSession } from '../util.ts';
 import '../badges.css';
 
 const ICONS: Record<string, string> = {
@@ -133,7 +133,7 @@ export function AchievementWatcher({ path }: { path: string }) {
         <b>{d.name}</b>
         <span>{d.desc}</span>
       </div>
-      <a className="btn sm" href="/cuenta#logros">Ver logros</a>
+      <a className="btn sm" href="/mi#logros" onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey) return; e.preventDefault(); setQueue([]); navigate('/mi#logros'); scrollTo({ top: 0 }); }}>Ver logros</a>
       <button type="button" className="bdg-close" aria-label="Cerrar" onClick={() => setQueue((q) => q.slice(1))}>×</button>
       {queue.length > 1 && <span className="bdg-more">+{queue.length - 1}</span>}
     </div>

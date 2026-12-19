@@ -26,6 +26,8 @@ export interface Account {
   /** Colección de Klaus: skins ganadas, la equipada, lootboxes por abrir y semanas ganadas ya cobradas.
    *  `gold`: cuántas de esas `boxes` son doradas (Adventskalender); se abren primero y con mejores probabilidades. */
   klaus?: { owned: string[]; equipped: string; boxes: number; won: string[]; gold?: number };
+  /** Tienda de Klaus: monedero de puntos (semanas anotadas y gastado), últimas compras e ids de compra ya atendidos. */
+  shop?: import('./klaus-shop.ts').ShopState;
 }
 
 const RESERVED = ['admin', 'administrador', 'profesor', 'profesora', 'teacher', 'lehrer', 'lehrerin', 'invitado', 'guest', 'gast', 'klaus', 'ashlabs', 'deutschtrainer', 'sistema', 'system', 'moderador', 'root', 'null', 'undefined'];

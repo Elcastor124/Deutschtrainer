@@ -20,7 +20,10 @@ import { createDeckHandler } from './deck.ts';
 import { createRoadHandler } from './road.ts';
 import { createHorenHandler, HOREN_CONTENTS } from './horen.ts';
 import { createLesenHandler, LESEN_CONTENTS } from './lesen.ts';
-import { createProgressHandler, isAccountProfile, madridDay, recordEvent } from './progress.ts';
+import { createNotebooksApi, FileNotebookStore } from './notebooks.ts';
+import { ExamSessions } from './exam-sessions.ts';
+import { ProgressLog, createProgressHandler, isAccountProfile, madridDay, recordEvent } from './progress.ts';
+import { creditBeforePrune } from './klaus-shop.ts';
 import { AccountStore } from './accounts.ts';
 import { STUDENT_COOKIE, readCookie } from './cookies.ts';
 import { createPlayApi, identify } from './play-api.ts';
@@ -358,7 +361,9 @@ const MIME: Record<string, string> = {
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.json': 'application/json', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf', '.mp3': 'audio/mpeg',
 };
 
-const progressHandler = createProgressHandler({dataDir: DATA_DIR, profiles: id => store.data.profiles[id]});
+// El monedero de la tienda de Klaus anota los puntos de las semanas que el registro está a punto de descartar (180 días / tope).
+const progressHandler = createProgressHandler({ dataDir: DATA_DIR, profiles: (id) => store.data.profiles[id],
+  log: new ProgressLog({ dataDir: DATA_DIR, beforePrune: (all, dropped) => creditBeforePrune(accounts, all, dropped) }) });
 const teacherData = new TeacherData(DATA_DIR);
 const playApi = createPlayApi({ accounts, guard, log: () => progressHandler.log, bank, studentExtras: (a) => studentView(teacherData, a, madridDay(Date.now())),
   setHomeworkDone: (a, id, done) => teacherData.setHomeworkDone(a.id, id, done) });
@@ -420,7 +425,11 @@ const tablon = createTablon({
   hasActivity: (id) => progressHandler.log.events.some((e) => e.profile === id) || klausAi.active(id),
 });
 const courseProgress = createCourseProgress({ accounts, store: new CourseProgressStore(DATA_DIR) });
-const forgetAccount = (id: string) => { advent.forget(id); courseProgress.forget(id); lesenHandler.forget(id); lesen002Handler.forget(id); lesen003Handler.forget(id); delete store.data.profiles[id]; store.saveSoon(); teacherData.forget(id); learningStore.forget(id); klausAi.forget(id); tablon.forget(id); freeAccess.forget(id); plusBilling.forget(id); referrals.forget(id); };
+// Libretas de estudio (docs/LIBRETAS.md). Fase A: aún no hay sesiones de examen en el servidor → las libretas `exam` quedan bloqueadas.
+const examSessions = new ExamSessions();
+const notebooks = createNotebooksApi({ accounts, guard, store: new FileNotebookStore(DATA_DIR), exam: examSessions });
+setInterval(() => examSessions.sweep(), 10 * 60_000).unref?.();
+const forgetAccount = (id: string) => { notebooks.forget(id); examSessions.forget(id); advent.forget(id); courseProgress.forget(id); lesenHandler.forget(id); lesen002Handler.forget(id); lesen003Handler.forget(id); delete store.data.profiles[id]; store.saveSoon(); teacherData.forget(id); learningStore.forget(id); klausAi.forget(id); tablon.forget(id); freeAccess.forget(id); plusBilling.forget(id); referrals.forget(id); };
 playApi.setOnRemoved(forgetAccount);
 const teacherOs = createTeacherOs({
   accounts, guard, log: () => progressHandler.log, bank, data: teacherData, publicDir: join(ROOT, 'public'), onRemoved: forgetAccount, learning: (id) => learning.history(id),
@@ -621,6 +630,7 @@ function serve(req: IncomingMessage, res: ServerResponse) {
   if (klausAi(req, res)) return;
   if (tablon(req, res)) return;
   if (courseProgress(req, res)) return;
+  if (notebooks(req, res)) return;
   if (teacherOs(req, res)) return;
   if (playApi(req, res)) return;
   if (progressHandler(req, res)) return;
@@ -768,9 +778,9 @@ let closing = false;
 const shutdown = async () => {
   if (closing) return; closing = true;
   store.data.rooms = Object.fromEntries([...rooms].map(([k, r]) => [k, r.s]));
-  store.flush(); progressHandler.log.flush(); klausAi.flush(); tablon.flush(); courseProgress.flush(); freeAccess.flush(); plusBilling.flush(); referrals.flush(); advent.flush();
+  store.flush(); progressHandler.log.flush(); klausAi.flush(); tablon.flush(); courseProgress.flush(); freeAccess.flush(); plusBilling.flush(); referrals.flush(); advent.flush(); notebooks.flush();
   // Última subida antes de apagar (un deploy en Render manda SIGTERM): como mucho 8 s.
-  await Promise.race([cloud.flush(), new Promise((r) => setTimeout(r, 8000))]);
+  await Promise.race([cloud.flush(true), new Promise((r) => setTimeout(r, 8000))]);
   instanceLock.release(); process.exit(0);
 };
 process.on('SIGINT', () => void shutdown());
