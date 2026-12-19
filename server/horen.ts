@@ -16,14 +16,17 @@ import { buildTimeline, scoreOf, type HorenAction, type HorenAudioInfo, type Hor
 import { HOREN_EXAM, HOREN_SECRET } from './horen/content-001.ts';
 import { HOREN_EXAM as HOREN_EXAM_002, HOREN_SECRET as HOREN_SECRET_002 } from './horen/content-002.ts';
 import { HOREN_EXAM as HOREN_EXAM_003, HOREN_SECRET as HOREN_SECRET_003 } from './horen/content-003.ts';
+import { HOREN_EXAM as HOREN_EXAM_004, HOREN_SECRET as HOREN_SECRET_004 } from './horen/content-004.ts';
 
 const AUDIO_DIR = join(import.meta.dirname, 'horen', 'audio');
 /** Everything that differs between two Hörverstehen exams. */
 export interface HorenContent { exam: HorenExam; secret: HorenSecret; audioDir: string; prefix: string; file: string }
-export const HOREN_CONTENTS: Record<'001' | '002' | '003', HorenContent> = {
+export const HOREN_CONTENTS: Record<'001' | '002' | '003' | '004', HorenContent> = {
   '001': { exam: HOREN_EXAM, secret: HOREN_SECRET, audioDir: AUDIO_DIR, prefix: '/api/horen/', file: 'horen.json' },
   '002': { exam: HOREN_EXAM_002, secret: HOREN_SECRET_002, audioDir: join(import.meta.dirname, 'horen', 'audio-002'), prefix: '/api/horen-002/', file: 'horen-002.json' },
   '003': { exam: HOREN_EXAM_003, secret: HOREN_SECRET_003, audioDir: join(import.meta.dirname, 'horen', 'audio-003'), prefix: '/api/horen-003/', file: 'horen-003.json' },
+  // 004: fifteen short Teile (one track under a minute each). Same engine: one track per Teil, heard twice.
+  '004': { exam: HOREN_EXAM_004, secret: HOREN_SECRET_004, audioDir: join(import.meta.dirname, 'horen', 'audio-004'), prefix: '/api/horen-004/', file: 'horen-004.json' },
 };
 interface Player { id: string; name: string; token: string; lastSeen: number; answers: Record<string, string> }
 interface Room {

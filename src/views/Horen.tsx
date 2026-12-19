@@ -1,4 +1,5 @@
-// Hörverstehen 001 — /examenes/horen-001 · 002 — /examenes/horen-002 · 003 — /examenes/horen-003 (mismo componente, otra configuración)
+// Hörverstehen 001 — /examenes/horen-001 · 002 — /examenes/horen-002 · 003 — /examenes/horen-003 · 004 — /examenes/horen-004 (mismo componente, otra configuración)
+//  · 004: quince Teile cortos (un audio de menos de un minuto cada uno, dos Aufgaben por Teil).
 //  · Práctica (solo): el alumno controla la reproducción (2 escuchas por pista); corrección en el servidor al terminar.
 //  · Clase: el profesor crea la sala y controla inicio/pausa/avance; los alumnos responden en sus dispositivos y oyen
 //    el audio sincronizado con el reloj del servidor. Sin soluciones ni transcripciones hasta el final.
@@ -11,7 +12,7 @@ import { ExamNotebook } from '../notebook/ExamNotebook.tsx';
 type Mode = { kind: 'choose' } | { kind: 'practice' } | { kind: 'room'; code: string; token: string; role: 'teacher' | 'player' };
 /** Lo que cambia entre exámenes: ruta, API, claves de localStorage (una por examen: un intento de 001 no se carga en 002) y textos. */
 export interface HorenCfg { n: string; base: string; api: string; session: string; practice: string; eyebrow: string; teile: string[]; minutes: number; next?: { href: string; label: string } }
-export const HOREN_CFG: Record<'001' | '002' | '003', HorenCfg> = {
+export const HOREN_CFG: Record<'001' | '002' | '003' | '004', HorenCfg> = {
   '001': { n: '001', base: '/examenes/horen-001', api: '/api/horen/', session: 'dt:horen:session', practice: 'dt:horen:practice:v1', eyebrow: 'DSD I · adaptado A1–A2 · Hörverstehen', minutes: 60,
     teile: ['Alltagssituationen', 'Ein Wochenende', 'Ein Schulausflug', 'Freizeit und Schule', 'Ein Tag voller Überraschungen'] },
   '002': { n: '002', base: '/examenes/horen-002', api: '/api/horen-002/', session: 'dt:horen-002:session', practice: 'dt:horen-002:practice:v1', eyebrow: 'Prüfung A2 · Teil 1 · Hörverstehen', minutes: 60,
@@ -20,6 +21,9 @@ export const HOREN_CFG: Record<'001' | '002' | '003', HorenCfg> = {
   '003': { n: '003', base: '/examenes/horen-003', api: '/api/horen-003/', session: 'dt:horen-003:session', practice: 'dt:horen-003:practice:v1', eyebrow: 'Prüfung A2 · Teil 1 · Hörverstehen', minutes: 60,
     teile: ['Unterwegs und zu Hause', 'Die neue Wohnung', 'Die Klassenfahrt nach Hamburg', 'Fit und gesund', 'Eine Reise mit Hindernissen'],
     next: { href: '/examenes/lesen-003', label: 'Weiter zu Teil 2 · Leseverstehen →' } },
+  '004': { n: '004', base: '/examenes/horen-004', api: '/api/horen-004/', session: 'dt:horen-004:session', practice: 'dt:horen-004:practice:v1', eyebrow: 'Prüfung A2 · Teil 1 · Hörverstehen · 15 kurze Texte', minutes: 60,
+    teile: ['Im Café', 'Eine Nachricht auf der Mailbox', 'Eine Durchsage im Supermarkt', 'Eine Verabredung zum Kino', 'Training in den Ferien', 'Wir backen Plätzchen', 'Auf dem Weihnachtsmarkt', 'Tipps fürs Wochenende', 'Im Restaurant', 'Eine Durchsage im Schwimmbad', 'Pläne für Silvester', 'Ein Geschenk für Mama', 'Der Skitag', 'Das Schulfest', 'Mein Lieblingsfest'],
+    next: { href: '/escribir?tarea=a2-p004-nachricht', label: 'Weiter zu Teil 2 · Schreiben →' } },
 };
 const Cfg = createContext<HorenCfg>(HOREN_CFG['001']);
 /** Nombre del Teil con sus mayúsculas (los títulos del documento vienen en MAYÚSCULAS). */
@@ -84,7 +88,7 @@ function Choose({ onPractice, onRoom }: { onPractice: () => void; onRoom: (m: Ex
       <section className="hv-card hv-card-main">
         <p className="hv-mono">30 Aufgaben · {cfg.teile.length} Teile · {cfg.minutes} min · jeder Text 2×</p>
         <h2>Prüfungssimulation</h2>
-        <ol className="hv-teile">{cfg.teile.map((t, i) => <li key={t}><span className="hv-dot">{i + 1}</span>{t}</li>)}</ol>
+        <ol className={`hv-teile${cfg.teile.length > 6 ? ' is-many' : ''}`}>{cfg.teile.map((t, i) => <li key={t}><span className="hv-dot">{i + 1}</span>{t}</li>)}</ol>
         <button type="button" className="dt-btn dt-btn-primary" data-horen-practice="" onClick={onPractice}><span className="dt-btn-label">Practicar a mi ritmo →</span></button>
         <p className="hv-note">En práctica tú decides cuándo suena cada pista (dos escuchas). La nota sale al terminar.</p>
       </section>

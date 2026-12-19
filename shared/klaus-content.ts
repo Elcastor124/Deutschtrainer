@@ -68,12 +68,38 @@ export const PRACTICE_FOLLOW_UPS = [
   'Mit wem sprichst du darüber?', 'Was ist dein Lieblingsort in deiner Stadt?', 'Was hast du heute gemacht?', 'Und morgen? Was machst du morgen?',
 ];
 
-export interface WritingTask { id: string; level: AiLevel; title: string; prompt: string; minWords: number; maxWords: number; points: string[] }
+/** Tarea de un examen de /examenes (Teil «Schreiben»): situación en alemán, la estructura del texto con frases para empezar cada parte
+ *  y lo que hace falta para que el texto se considere bueno. `auto` = comprobación que la página hace sola (palabras, saludo y despedida, revisión de Klaus sin errores pendientes). */
+export interface WritingExam {
+  exam: string; label: string; step: number; of: number; minutes: number; situation: string;
+  structure: { part: string; de: string }[];
+  criteria: { es: string; auto?: 'words' | 'open-close' | 'klaus' }[];
+}
+export interface WritingTask { id: string; level: AiLevel; title: string; prompt: string; minWords: number; maxWords: number; points: string[]; exam?: WritingExam }
 export const WRITING_TASKS: WritingTask[] = [
   { id: 'a1-presentacion', level: 'A1', title: 'Presentación personal', prompt: 'Escribe una presentación sobre ti: cómo te llamas, cuántos años tienes, de dónde eres, dónde vives y qué te gusta.', minWords: 30, maxWords: 60, points: ['nombre', 'edad', 'origen y ciudad', 'una afición'] },
   { id: 'a1-familia', level: 'A1', title: 'Mi familia', prompt: 'Describe a tu familia: quiénes sois, cómo se llaman y qué hacen.', minWords: 30, maxWords: 60, points: ['miembros', 'nombres', 'profesión o escuela'] },
   { id: 'a2-correo', level: 'A2', title: 'Correo informal a un amigo', prompt: 'Escribe un correo a un amigo alemán: salúdalo, cuéntale qué haces estos días e invítalo a algo el fin de semana.', minWords: 50, maxWords: 90, points: ['saludo', 'qué haces', 'invitación', 'despedida'] },
   { id: 'a2-vacaciones', level: 'A2', title: 'Mis vacaciones', prompt: 'Cuenta qué hiciste en tus últimas vacaciones: adónde fuiste, con quién, qué hiciste y qué tal estuvo.', minWords: 50, maxWords: 90, points: ['lugar', 'con quién', 'actividades en Perfekt', 'opinión'] },
   { id: 'a2-experiencia', level: 'A2', title: 'Una experiencia', prompt: 'Describe un día que recuerdes bien: qué pasó, cómo te sentiste y por qué fue especial.', minWords: 50, maxWords: 90, points: ['qué pasó', 'cómo te sentiste', 'por qué'] },
+  // Prüfung A2 «Freizeit, Essen und Feste» (/examenes, bloque 6) · Teil 2 · Schreiben: dos textos cortos con tres puntos cada uno.
+  { id: 'a2-p004-nachricht', level: 'A2', title: 'Prüfung A2 · Aufgabe 1: Nachricht an Ben', prompt: 'Escribe a Ben un mensaje corto, como un WhatsApp. Basta con una frase por punto.', minWords: 20, maxWords: 35,
+    points: ['Entschuldige dich: Du kannst morgen nicht ins Kino kommen.', 'Schreib, warum du nicht kommen kannst.', 'Mach einen neuen Vorschlag: Tag und Uhrzeit.'],
+    exam: { exam: 'p004', label: 'Prüfung A2 · Freizeit, Essen und Feste · Teil 2 · Schreiben', step: 1, of: 2, minutes: 15,
+      situation: 'Du bist morgen mit Ben im Kino verabredet. Aber du kannst nicht kommen. Schreib Ben eine Nachricht.',
+      structure: [{ part: 'Anrede', de: 'Hallo Ben, / Hi Ben,' }, { part: 'Punkt 1', de: 'es tut mir leid, ich kann morgen nicht ins Kino kommen.' }, { part: 'Punkt 2', de: 'Ich muss … / Ich habe … · Ich kann nicht, weil ich … habe.' },
+        { part: 'Punkt 3', de: 'Können wir am … um … Uhr gehen? / Hast du am … um … Uhr Zeit?' }, { part: 'Gruß', de: 'Bis bald! / Liebe Grüße + dein Name' }],
+      criteria: [{ es: 'Están los tres puntos: disculpa, el motivo y una nueva propuesta con día y hora.' }, { es: 'Empieza con un saludo y termina con una despedida y tu nombre.', auto: 'open-close' },
+        { es: 'Entre 20 y 35 palabras.', auto: 'words' }, { es: 'En las frases normales, el verbo conjugado va en segunda posición; en las preguntas de sí o no, en primera; con «weil», al final.' }, { es: 'Pides la revisión a Klaus y corriges los fallos hasta que no quede ninguno.', auto: 'klaus' }] } },
+  { id: 'a2-p004-email', level: 'A2', title: 'Prüfung A2 · Aufgabe 2: E-Mail an Jonas', prompt: 'Contesta a la invitación de Jonas (es la misma fiesta del Teil 2 del Hörverstehen) con un correo corto. Basta con una o dos frases por punto.', minWords: 30, maxWords: 50,
+    points: ['Bedanke dich für die Einladung und sag, dass du kommst.', 'Schreib, was du mitbringst.', 'Frag, wie du zu Jonas kommst.'],
+    exam: { exam: 'p004', label: 'Prüfung A2 · Freizeit, Essen und Feste · Teil 2 · Schreiben', step: 2, of: 2, minutes: 30,
+      situation: 'Jonas hat dich zu seiner Geburtstagsparty eingeladen. Schreib Jonas eine E-Mail.',
+      structure: [{ part: 'Anrede', de: 'Lieber Jonas, / Hallo Jonas,' }, { part: 'Punkt 1', de: 'vielen Dank für deine Einladung! Ich komme gern zu deiner Party.' },
+        { part: 'Punkt 2', de: 'Ich bringe … mit. (meine Gitarre / ein Spiel / einen Kuchen)' }, { part: 'Punkt 3', de: 'Wie komme ich zu dir? Welchen Bus kann ich nehmen?' },
+        { part: 'Schluss', de: 'Ich freue mich schon auf die Party!' }, { part: 'Gruß', de: 'Viele Grüße / Liebe Grüße + dein Name' }],
+      criteria: [{ es: 'Están los tres puntos: gracias y confirmación, lo que llevas y cómo llegar.' }, { es: 'Empieza con un saludo y termina con una despedida y tu nombre.', auto: 'open-close' },
+        { es: 'Entre 30 y 50 palabras.', auto: 'words' }, { es: 'Después de «Lieber Jonas,» o «Hallo Jonas,» sigues en minúscula: «vielen Dank …» (los sustantivos, siempre con mayúscula).' },
+        { es: 'Verbo separable bien colocado: «Ich bringe meine Gitarre mit» (el «mit» va al final).' }, { es: 'Pides la revisión a Klaus y corriges los fallos hasta que no quede ninguno.', auto: 'klaus' }] } },
 ];
 export const taskById = (id: string) => WRITING_TASKS.find((t) => t.id === id) ?? null;

@@ -1,10 +1,11 @@
 // /examenes (y /road-to-b1) — Exámenes de práctica: un bloque por simulacro. Se hacen solos, sin sala;
 // el modo de clase con profesor sigue disponible para cada uno. Un examen en dos partes (Hören + Lesen) lleva `steps`:
-// cada parte tiene su propia práctica y su propia sala, en el orden en que se hacen.
+// cada parte tiene su propia práctica y su propia sala, en el orden en que se hacen. Un paso sin sala (Schreiben, que se hace en
+// Schreibt mit Klaus y lo corrige Klaus) no lleva enlace «En clase con profesor»; `note` explica lo que hace falta para ese paso.
 import { navigate } from '../util.ts';
 import '../road-solo.css';
 
-type ExamStep = { label: string; href: string; room: string };
+type ExamStep = { label: string; href: string; room?: string; note?: string };
 type Exam = { n: number; level: string; title: string; href: string; room: string; parts: string[]; min: number; ready: boolean; meta: string; steps?: ExamStep[] };
 export const EXAMS: Exam[] = [
   { n: 1, level: 'A1 / A2', title: 'Die erste Prüfung', href: '/examenes/a1-a2', room: '/road-to-b1/level-1', parts: ['Lesen 30', 'Hören 10', 'Diktat 10'], min: 105, ready: true, meta: '' },
@@ -20,7 +21,12 @@ export const EXAMS: Exam[] = [
       { label: 'Teil 1 · Hörverstehen · 60 min', href: '/examenes/horen-003?modo=practica', room: '/examenes/horen-003' },
       { label: 'Teil 2 · Leseverstehen · 45 min', href: '/examenes/lesen-003?modo=practica', room: '/examenes/lesen-003' },
     ] },
-  { n: 6, level: 'B1', title: 'Próximamente', href: '', room: '', parts: ['Lesen', 'Hören', 'Schreiben', 'Sprechen'], min: 0, ready: false, meta: '' },
+  { n: 6, level: 'A2', title: 'Prüfung A2 — Freizeit, Essen und Feste', href: '/examenes/horen-004?modo=practica', room: '/examenes/horen-004', parts: ['Hören 30', 'Schreiben 2', '15 Hörtexte < 1 min'], min: 105, ready: true, meta: '1 h 45 min · primero Hören (60 min: 15 audios cortos, ninguno llega al minuto), después Schreiben (45 min: un mensaje y un correo cortos que corrige Klaus)',
+    steps: [
+      { label: 'Teil 1 · Hörverstehen · 60 min · 15 kurze Texte', href: '/examenes/horen-004?modo=practica', room: '/examenes/horen-004' },
+      { label: 'Teil 2 · Schreiben · 45 min · Nachricht + E-Mail', href: '/escribir?tarea=a2-p004-nachricht', note: 'En Schreibt mit Klaus: hace falta entrar con tu cuenta y tener Plus.' },
+    ] },
+  { n: 7, level: 'B1', title: 'Próximamente', href: '', room: '', parts: ['Lesen', 'Hören', 'Schreiben', 'Sprechen'], min: 0, ready: false, meta: '' },
 ];
 const go = (path: string) => (e: { preventDefault: () => void }) => { e.preventDefault(); navigate(path); };
 
@@ -50,8 +56,9 @@ export function ExamHub() {
                     <p className="ex-step-label">{s.label}</p>
                     <div className="ex-actions">
                       <a className={`dt-btn ${i === 0 ? 'dt-btn-primary' : 'dt-btn-ghost'}`} href={s.href} onClick={go(s.href)}><span className="dt-btn-label">{i === 0 ? 'Empezar →' : 'Seguir →'}</span></a>
-                      <a className="dt-link" href={s.room} onClick={go(s.room)}>En clase con profesor</a>
+                      {s.room && <a className="dt-link" href={s.room} onClick={go(s.room)}>En clase con profesor</a>}
                     </div>
+                    {s.note && <p className="ex-meta">{s.note}</p>}
                   </li>
                 ))}</ol> : <div className="ex-actions">
                   <a className="dt-btn dt-btn-primary" href={x.href} onClick={go(x.href)}><span className="dt-btn-label">Empezar el simulacro →</span></a>

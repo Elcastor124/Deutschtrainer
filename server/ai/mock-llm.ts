@@ -9,8 +9,10 @@ interface Pattern { re: RegExp; fix: (m: RegExpExecArray) => string; category: s
 const PATTERNS: Pattern[] = [
   { re: /\b[Ii]ch habe (\d{1,2}) Jahre(?! alt)\b/, fix: (m) => `Ich bin ${m[1]} Jahre alt`, category: 'grammar', kind: 'error', severity: 'high', ruleId: 'vs-gen',
     explanation: 'En alemán la edad se dice con «sein» (Ich bin … Jahre alt), no con «haben».', hint: '¿Qué verbo se usa para decir la edad en alemán?' },
-  { re: /\bweil ich bin\b/, fix: () => 'weil ich … bin', category: 'word_order', kind: 'error', severity: 'high', ruleId: 'neben',
-    explanation: 'Tras «weil» el verbo conjugado va al final de la oración subordinada: «weil ich krank bin».', hint: 'Tras «weil», ¿dónde va el verbo conjugado?' },
+  // «weil/dass» + sujeto + verbo conjugado justo detrás: siempre es un fallo (el verbo va al final). Verbos frecuentes de A1–A2.
+  { re: /\b(weil|dass) (ich|du|er|sie|es|wir|ihr|man) (bin|bist|ist|sind|seid|habe|hast|hat|haben|habt|muss|musst|müssen|müsst|kann|kannst|können|könnt|will|willst|wollen|wollt|möchte|möchtest|möchten|darf|darfst|dürfen|gehe|gehst|geht|gehen|komme|kommst|kommt|kommen|arbeite|arbeitest|arbeitet|arbeiten|spiele|spielst|spielt|spielen|lerne|lernst|lernt|lernen|fahre|fährst|fährt|fahren|mache|machst|macht|machen|besuche|besuchst|besucht|besuchen|treffe|triffst|trifft|treffen)\b/i,
+    fix: (m) => `${m[1]} ${m[2]} … ${m[3]}`, category: 'word_order', kind: 'error', severity: 'high', ruleId: 'neben',
+    explanation: 'Tras «weil» (y «dass») el verbo conjugado va al final de la oración subordinada: «weil ich krank bin», «weil ich Fieber habe».', hint: 'Tras «weil», ¿dónde va el verbo conjugado?' },
   { re: /\b([Ii]ch) kann (\w+) (\w+e)\b(?=[ .!?,]|$)/, fix: (m) => `${m[1]} kann ${m[2]} ${m[3]}n`, category: 'grammar', kind: 'error', severity: 'medium', ruleId: 'modal',
     explanation: 'Con un verbo modal, el otro verbo va en infinitivo (terminado en -en) al final.', hint: 'El segundo verbo, ¿conjugado o en infinitivo?' },
   { re: /\bich gehe zu Schule\b/i, fix: () => 'ich gehe zur Schule', category: 'grammar', kind: 'error', severity: 'medium',

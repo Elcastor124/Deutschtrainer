@@ -461,6 +461,8 @@ const horenHandler = createHorenHandler({ dataDir: DATA_DIR, guard });
 const horen002Handler = createHorenHandler({ dataDir: DATA_DIR, guard, content: HOREN_CONTENTS['002'] });
 // Hörverstehen 003 (Prüfung A2 · Reisen, Wohnen und Gesundheit): igual que 002, con /api/horen-003/, horen-003.json y audio-003.
 const horen003Handler = createHorenHandler({ dataDir: DATA_DIR, guard, content: HOREN_CONTENTS['003'] });
+// Hörverstehen 004 (Prüfung A2 · Freizeit, Essen und Feste): 15 textos cortos (menos de un minuto cada uno), /api/horen-004/, horen-004.json y audio-004.
+const horen004Handler = createHorenHandler({ dataDir: DATA_DIR, guard, content: HOREN_CONTENTS['004'] });
 // Leseverstehen 001, 002 y 003: el resultado se guarda una vez por intento y entra en el progreso como actividad completada.
 const lesenDeps = {
   dataDir: DATA_DIR, guard,
@@ -638,6 +640,7 @@ function serve(req: IncomingMessage, res: ServerResponse) {
   if (horenHandler(req, res)) return;
   if (horen002Handler(req, res)) return;
   if (horen003Handler(req, res)) return;
+  if (horen004Handler(req, res)) return;
   if (lesenHandler(req, res)) return;
   if (lesen002Handler(req, res)) return;
   if (lesen003Handler(req, res)) return;
@@ -797,7 +800,7 @@ function sweepRooms(at = Date.now()) {
     delete store.data.rooms[code];
     removed++;
   }
-  removed += roadHandler.sweep(at) + horenHandler.sweep(at) + horen002Handler.sweep(at) + horen003Handler.sweep(at) + lesenHandler.sweep(at) + lesen002Handler.sweep(at) + lesen003Handler.sweep(at) + boxingHandler.sweep(at);
+  removed += roadHandler.sweep(at) + horenHandler.sweep(at) + horen002Handler.sweep(at) + horen003Handler.sweep(at) + horen004Handler.sweep(at) + lesenHandler.sweep(at) + lesen002Handler.sweep(at) + lesen003Handler.sweep(at) + boxingHandler.sweep(at);
   guard.sweep();
   if (removed) { store.saveSoon(); console.log(`[ttl] ${removed} sala(s) caducada(s) eliminada(s)`); }
 }

@@ -1,0 +1,438 @@
+{
+  "examId": "horen-004",
+  "specSha256": "cb6d619a94e58492ba54aab232e263281e1f8155079487e61ae9d415766e6f5d",
+  "provider": "Microsoft Edge TTS (one-time generation)",
+  "generator": "scripts/horen-audio-generate.py",
+  "edgeTtsVersion": "7.3.1",
+  "generatedAt": "2026-12-18T20:47:29.601116+00:00",
+  "assets": [
+    {
+      "id": "a1",
+      "file": "a1.mp3",
+      "voices": [
+        "de-DE-AmalaNeural",
+        "de-DE-KatjaNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "4a8319abc19b492e499d4aca954a026a7c78da81a586e126a7672a962c3ef27a",
+      "sha256": "31cfd9d4ba78426a31896c1a825fab02567e73d43a7ada8b3068700b95d202cb",
+      "bytes": 412652,
+      "duration": 51.494,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a10",
+      "file": "a10.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "a9b5b3ee16d1c2811d89b2ee6f48e90c05e8f18523ffa81a7beb2dcf94cee052",
+      "sha256": "75fc63b71eb4b4cc4cf4cf8f92bc51e9e6a77c52516eb0de8c461efa7568e57d",
+      "bytes": 190124,
+      "duration": 23.672,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a11",
+      "file": "a11.mp3",
+      "voices": [
+        "de-DE-KillianNeural",
+        "de-DE-SeraphinaMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "dc8f1a73843a5771e6f5abe29080a22f94ee4387fef3857a36854a26a3a447ff",
+      "sha256": "5648fadfd958c10fabf09994efe9335c278d6b61e0698a2621976dc13ae7ef20",
+      "bytes": 357932,
+      "duration": 44.66,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a12",
+      "file": "a12.mp3",
+      "voices": [
+        "de-DE-AmalaNeural",
+        "de-DE-KillianNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "e1fe2b622671d54aff00526f6d9635e474b7d5b7c0c4f344be388f9d43e43b05",
+      "sha256": "14ea59b8976ea492d5c0009703c4d471ed277f187d894e57f200977caac5c128",
+      "bytes": 350828,
+      "duration": 43.754,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a13",
+      "file": "a13.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "2f5fb1d0c6f84058d62e053f578769bc09f55b06ac5c786db931c8b2a86bb278",
+      "sha256": "c40059b02cee281bd339305084d6011a63a52d07dbdb177b0ce15f2513233f1e",
+      "bytes": 198764,
+      "duration": 24.752,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a14",
+      "file": "a14.mp3",
+      "voices": [
+        "de-DE-AmalaNeural",
+        "de-DE-ConradNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "84a1d3689b6df21c47f8675af80490f5c3669b8a55578a79fd9b95cef8eae990",
+      "sha256": "ae41c82f2da2d6ab73ae08f3cde9d6857f4355a263fa254b009c308e412aba0d",
+      "bytes": 390956,
+      "duration": 48.782,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a15",
+      "file": "a15.mp3",
+      "voices": [
+        "de-DE-AmalaNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "50b6afa56b1817006abc52641f7c50f343ee01281bba46e5cc3efb7d9b61b303",
+      "sha256": "fd10d2c632ccd05c144ed9c01bfc61266fb1832aecadb382737bea2fa1f79b33",
+      "bytes": 338156,
+      "duration": 42.176,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a2",
+      "file": "a2.mp3",
+      "voices": [
+        "de-DE-KillianNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "32a0edc09298683e8d8ef36e51b2badcb71170715214af541edea2272225ab3b",
+      "sha256": "ead12402de05d64e78ef05b05b5251f78ba46b4653b861ba751cd6778bde0c62",
+      "bytes": 319340,
+      "duration": 39.824,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a3",
+      "file": "a3.mp3",
+      "voices": [
+        "de-DE-SeraphinaMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "2f23cdc6a79ec0fcc814c86e5808eea877dae79df7a077ddf09ffb7ad1101a02",
+      "sha256": "059a8aeba611aa3ba976ed68611692836bbc31ba76e0932d7adf064bc5088dfb",
+      "bytes": 270380,
+      "duration": 33.704,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a4",
+      "file": "a4.mp3",
+      "voices": [
+        "de-DE-AmalaNeural",
+        "de-DE-KillianNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "9c8676c3afb3b50f4f27492df803caf2cc7eeca30cd0fa7f5ca503c24d8c2247",
+      "sha256": "e0fdee27112717c5523b4af8296eba0b421960306645230f857d8f03d4120776",
+      "bytes": 387308,
+      "duration": 48.332,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a5",
+      "file": "a5.mp3",
+      "voices": [
+        "de-DE-ConradNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "a319bd05ab44dd2e2b91f8b0c8c4c39d5ad7801455845b5292119c5da0f0d831",
+      "sha256": "07e1b8060338ac4dc4c76bd8f3e14414ce8790dc85439629c27dad9fbf8c787a",
+      "bytes": 315116,
+      "duration": 39.296,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a6",
+      "file": "a6.mp3",
+      "voices": [
+        "de-DE-KatjaNeural",
+        "de-DE-KillianNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "765ec67169a5ed88e52b772d1964e8407034eb41d119dc38ba7c9bc014704ea4",
+      "sha256": "aa634b13d6000e5272cdb763add9711f65215f74aa686c2c03db0b2682ee0597",
+      "bytes": 395564,
+      "duration": 49.364,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a7",
+      "file": "a7.mp3",
+      "voices": [
+        "de-DE-AmalaNeural",
+        "de-DE-ConradNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "cd67abe5a0d5e9cfc1d305e92f86a081904111d298226a730e00d281b7eb1239",
+      "sha256": "ab7281e2e197946b5caf74f134c5e8076202f8095f6c1694da1c69142e4b71e8",
+      "bytes": 346604,
+      "duration": 43.244,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a8",
+      "file": "a8.mp3",
+      "voices": [
+        "de-DE-SeraphinaMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "2854b35a78eb37a77aabf7f4f5f020464522cc85c0b68700892f3373bde47715",
+      "sha256": "6a4fed48835092ec937e551c888fef47ae1c7252d9b74e6b37245c27fb0b7914",
+      "bytes": 327404,
+      "duration": 40.832,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "a9",
+      "file": "a9.mp3",
+      "voices": [
+        "de-DE-ConradNeural",
+        "de-DE-KillianNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "9c2e70f672560f9e4481ac2eb1448dd3a6b27d9cfd61aa006df049f03079b4f1",
+      "sha256": "06eb9d88c5732788c53dc76d073e475725c59045763925b590e0faf49f06f936",
+      "bytes": 345452,
+      "duration": 43.094,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i1",
+      "file": "i1.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "c97cfc56a9a5e9ce9e93bf3a14a87e39661870c7392e9575d149bbe75694fbcc",
+      "sha256": "ef4981825a2b4bf0d35bedbd58cb7d8f037c8f708be1071fd8befde2ab73a2a7",
+      "bytes": 50156,
+      "duration": 6.184,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i10",
+      "file": "i10.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "061e4f28a51718db50de533fc0b9254b70d4c34c876f97c8e50afca3ff95756a",
+      "sha256": "cff54bd8883623cf891921e7b9f62920e4500881f467024bac23208f52cbafe0",
+      "bytes": 50732,
+      "duration": 6.256,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i11",
+      "file": "i11.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "ac8aa4d18f55046db4716b700643defc9e73021c90b01bfaaa61e0d6756569d8",
+      "sha256": "eb8c03f65ee49d69a1c1b20b15b4a21978b307b31aa893191bb6e4f299bee069",
+      "bytes": 53420,
+      "duration": 6.592,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i12",
+      "file": "i12.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "4fc0dddfeca45b9bbad02ad4b4bc6a94931ad962b118111ee7142f6d5542f363",
+      "sha256": "13b6fab8bfc78f2eccadfe07b91f45ca3ba22aa2570e224ee755961b86f0d054",
+      "bytes": 60716,
+      "duration": 7.504,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i13",
+      "file": "i13.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "065bf3f9c072fa2b8460f45910c5a3503a3f4954af1479818fa21639bc11eba2",
+      "sha256": "762512589be3265790717f1645248f9e03be36a2c9b2d6521f5ac31f9a83b7ac",
+      "bytes": 63404,
+      "duration": 7.84,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i14",
+      "file": "i14.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "5f5b975fbd09174dd1e0c85dc8e459e3bcf2f9847bedb4b99354f049b073d1ca",
+      "sha256": "443a4671f53d393a0ad6c396ae862623ad8a5881ed14188b0c10ea2eba5b3856",
+      "bytes": 51500,
+      "duration": 6.352,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i15",
+      "file": "i15.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "81655b24adb45f7f5adec6d42b5c74a5505b6e96496f8899ffa3ae7316f9b7ea",
+      "sha256": "265d75187345b6994c42ec2894553f4a1fb67b4031462bb4117f5679e4ee9bc0",
+      "bytes": 64172,
+      "duration": 7.936,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i2",
+      "file": "i2.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "1817e304f6be3ef012919377c5f6810750ee0a19e318702f0a7e930cf6320bb0",
+      "sha256": "e19fb30750138949875d5e464d4eba29f014404c8177eb6e9a6ba2ad06bd4147",
+      "bytes": 51884,
+      "duration": 6.4,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i3",
+      "file": "i3.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "b621727dd3b0f318cd897ae4c68a9d555afb14a91ed0b25c96a51f4d39611e3a",
+      "sha256": "8ba04fe1581cf012437ddb6c2e70fec30c05dbd4668b9a2ea36a79eecd6923f4",
+      "bytes": 51500,
+      "duration": 6.352,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i4",
+      "file": "i4.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "b678b127cb0dd03a946eb4e0ec27f6f8909f89d8e337a9afd7809f54ed328b66",
+      "sha256": "ada040974e6cd9dd07a0ac7796b4a15026124e3b1ebf6402af1d0c4c1bd345ab",
+      "bytes": 53420,
+      "duration": 6.592,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i5",
+      "file": "i5.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "849ee2e197d9e74b675cf4546041ecee56f59a440b4f9cc8daf8fd2b485d54e7",
+      "sha256": "4a13e400ff72525910a537a0af0f2406f9df019c94cb5a18d492f1d6854f518f",
+      "bytes": 66476,
+      "duration": 8.224,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i6",
+      "file": "i6.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "f240f219d9706db9e9ac2085c6b20b24887b0cbd18bdb2be8b76452efeccdf07",
+      "sha256": "702d838d478e23dbffa60093134e7c71b1f5acfd3a78d1eae4701a92ca7266d3",
+      "bytes": 55340,
+      "duration": 6.832,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i7",
+      "file": "i7.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "f3374a342f51447755f2ad84383f7b6513fb036b6a073579914f0f87da6a21a8",
+      "sha256": "87e2bd99f51b298f4e48f72ae7b42b13f720917f8a810129e55ec135b8222aa9",
+      "bytes": 52844,
+      "duration": 6.52,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i8",
+      "file": "i8.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "f7ff1eb02f525a0ce686994e2100ea2868ae16f5dbc41f4914d4456c83daa39b",
+      "sha256": "85f42836bfc013b96c44c8c52d23b06d59b21aa9eeb876f2188235ba9cc7cf96",
+      "bytes": 51884,
+      "duration": 6.4,
+      "codec": "mp3",
+      "decoded": true
+    },
+    {
+      "id": "i9",
+      "file": "i9.mp3",
+      "voices": [
+        "de-DE-FlorianMultilingualNeural"
+      ],
+      "rate": "+0%",
+      "sourceSha256": "a119f00ee89c9a51cba37d8b90ba5e942471ad0f4c6a2f95f45733d2d9860275",
+      "sha256": "61a105e5d914712921db58c48b869d9fb75453ea9f1eff41903e344a65ea638f",
+      "bytes": 49580,
+      "duration": 6.112,
+      "codec": "mp3",
+      "decoded": true
+    }
+  ]
+}
