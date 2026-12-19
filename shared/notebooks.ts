@@ -218,6 +218,7 @@ export const EXAM_RULES: Readonly<Record<string, { label: string; minutes: numbe
   'horen-001': { label: 'Hörverstehen 001', minutes: 75, allowPaste: true },
   'horen-002': { label: 'Hörverstehen 002', minutes: 75, allowPaste: true },
   'horen-003': { label: 'Hörverstehen 003', minutes: 75, allowPaste: true },
+  'horen-004': { label: 'Hörverstehen 004', minutes: 75, allowPaste: true },
   'lesen-001': { label: 'Leseverstehen 001', minutes: 75, allowPaste: true },
   'lesen-002': { label: 'Leseverstehen 002', minutes: 75, allowPaste: true },
   'lesen-003': { label: 'Leseverstehen 003', minutes: 75, allowPaste: true },
