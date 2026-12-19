@@ -52,7 +52,13 @@ float sdTriIso(vec2 p, vec2 q) {
   return -sqrt(d.x) * sign(d.y);
 }
 float sdFlower(vec2 p, float r) { float a = atan(p.y, p.x); return length(p) - r * (0.55 + 0.45 * abs(cos(2.5 * a))); }
-/** Emblema: 0 estrella · 1 luna · 2 corazón · 3 sol · 4 chip · 5 corona · 6 flor · 7 copo · 8 planeta. */
+float vnoise(vec2 x) { vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+float fbm(vec2 x) { float a = 0.5, t = 0.0; for (int i = 0; i < 4; i++) { t += a * vnoise(x); x *= 2.03; a *= 0.5; } return t; }
+/** Relleno para dibujos pixelados (sin derivadas: en coordenadas escalonadas fwidth vale 0). */
+float pix(float d) { return step(d, 0.0); }
+/** Emblema: 0 estrella · 1 luna · 2 corazón · 3 sol · 4 chip · 5 corona · 6 flor · 7 copo · 8 planeta · 9 rayo · 10 llama ·
+ *  11 nota · 12 montaña · 13 ojo · 14 diamante · 15 balón. */
 float emblem(vec2 p) {
   if (uEmblem < 0.5) return sdStar(p, 0.13, 0.45);
   if (uEmblem < 1.5) return max(length(p) - 0.12, -(length(p - vec2(0.06, 0.04)) - 0.1));
@@ -75,7 +81,14 @@ float emblem(vec2 p) {
     float st = 6.2831853 / 6.0; float a = floor(atan(p.y, p.x) / st + 0.5) * st; vec2 q = rot(a) * p; vec2 q2 = vec2(q.x, abs(q.y));
     return min(min(sdSeg(q, vec2(0.0), vec2(0.13, 0.0)) - 0.013, sdSeg(q2, vec2(0.06, 0.0), vec2(0.095, 0.035)) - 0.011), length(p) - 0.03);
   }
-  return min(length(p) - 0.068, abs(length(p * vec2(1.0, 2.8)) - 0.125) - 0.012);
+  if (uEmblem < 8.5) return min(length(p) - 0.068, abs(length(p * vec2(1.0, 2.8)) - 0.125) - 0.012);
+  if (uEmblem < 9.5) return min(min(sdSeg(p, vec2(0.05, 0.14), vec2(-0.035, 0.005)), sdSeg(p, vec2(-0.035, 0.005), vec2(0.045, 0.005))), sdSeg(p, vec2(0.045, 0.005), vec2(-0.045, -0.14))) - 0.022;
+  if (uEmblem < 10.5) return min(length(p - vec2(0.0, -0.045)) - 0.08, sdTriIso(vec2(p.x, 0.14 - p.y), vec2(0.072, 0.16)));
+  if (uEmblem < 11.5) return min(min(length((p - vec2(-0.035, -0.085)) * vec2(1.0, 1.3)) - 0.05, sdSeg(p, vec2(0.01, -0.08), vec2(0.01, 0.12)) - 0.014), sdSeg(p, vec2(0.01, 0.12), vec2(0.08, 0.06)) - 0.014);
+  if (uEmblem < 12.5) return min(sdTriIso(vec2(p.x + 0.04, 0.12 - p.y), vec2(0.12, 0.23)), sdTriIso(vec2(p.x - 0.07, 0.04 - p.y), vec2(0.09, 0.15)));
+  if (uEmblem < 13.5) return max(max(length(p - vec2(0.0, -0.1)) - 0.17, length(p - vec2(0.0, 0.1)) - 0.17), -(length(p) - 0.035));
+  if (uEmblem < 14.5) return (abs(p.x) / 0.11 + abs(p.y) / 0.145 - 1.0) * 0.085;
+  return max(length(p) - 0.12, -(abs(length(p) - 0.062) - 0.014));
 }
 float fill(float d) { float w = fwidth(d); return 1.0 - smoothstep(-w, w, d); }
 /** Emblema relleno de oro con contorno de tinta (el de casi todas las tapas). */
@@ -164,7 +177,7 @@ void main() {
       col = mix(uDark, uBase, 0.6 + 0.4 * vUv.y); col = mix(col, uAccent, line * 0.28); glow = line * 0.28;
       col = mix(col, uAccent, fill(frame)); glow = max(glow, fill(frame) * (0.6 + 0.4 * pulse));
       col = mix(col, uDark, fill(em)); col = mix(col, uAccent, fill(abs(em) - 0.01)); glow = max(glow, fill(abs(em) - 0.01) * (0.5 + 0.5 * pulse));
-    } else {
+    } else if (uPattern < 7.5) {
       // océano: olas que se mueven, espuma y burbujas que suben
       float v = p.y + 0.03 * sin(p.x * 13.0 + uTime * 1.4) + 0.015 * sin(p.x * 31.0 - uTime * 2.1);
       float st = fract(v * 4.0);
@@ -177,6 +190,250 @@ void main() {
       }
       col = mix(col, uAccent, fill(frame) * step(0.5, fract((p.x - p.y) * 18.0)));
       col = goldEmblem(col, em);
+    } else if (uPattern < 8.5) {
+      // fuego: llamas que suben (ruido), brasas que flotan y emblema dorado
+      float n = fbm(vec2(p.x * 5.0, p.y * 3.0 - uTime * 1.7));
+      float fl = (1.0 - vUv.y) * 1.3 + (n - 0.5) * 0.95;
+      col = mix(uDark, uBase, smoothstep(0.32, 0.62, fl));
+      col = mix(col, uAccent, smoothstep(0.72, 0.98, fl)); glow = smoothstep(0.55, 1.0, fl) * 0.8;
+      for (int k = 0; k < 9; k++) {
+        float fk = float(k);
+        vec2 c = vec2(hash(vec2(fk, 1.3)) - 0.5 + sin(uTime * 1.3 + fk) * 0.04, -0.66 + fract(uTime * 0.16 * (0.6 + hash(vec2(fk, 2.7))) + hash(vec2(fk, 4.1))) * 1.33);
+        float e = length(p - c) - 0.011 * (0.6 + hash(vec2(fk, 5.9)));
+        col = mix(col, uAccent, fill(e)); glow = max(glow, fill(e));
+      }
+      col = mix(col, uAccent, fill(frame) * step(0.45, fract((p.x + p.y) * 20.0 - uTime * 2.0))); glow = max(glow, fill(frame) * 0.5);
+      col = goldEmblem(col, em);
+    } else if (uPattern < 9.5) {
+      // código que cae (Kernel): columnas de signos con estela; la cabeza de cada columna brilla
+      vec2 g = vUv * vec2(16.0, 24.0), id = floor(g), f = fract(g);
+      float head = fract(uTime * (0.08 + hash(vec2(id.x, 7.0)) * 0.16) + hash(vec2(id.x, 3.0)));
+      float y = 1.0 - (id.y + 0.5) / 24.0, d = head - y;
+      float trail = d > 0.0 ? exp(-d * 7.0) : 0.0;
+      float gl = step(0.3, hash(id + floor(uTime * 5.0 + hash(id) * 9.0))) * step(0.18, f.x) * step(f.x, 0.82) * step(0.12, f.y) * step(f.y, 0.88);
+      col = mix(uDark, uBase, 0.25);
+      col = mix(col, uBase, gl * trail); col = mix(col, uAccent, gl * smoothstep(0.9, 1.0, trail)); glow = gl * trail;
+      col = mix(col, uAccent, fill(frame)); glow = max(glow, fill(frame));
+      col = mix(col, uDark, fill(em)); col = mix(col, uAccent, fill(abs(em) - 0.008)); glow = max(glow, fill(abs(em) - 0.008));
+    } else if (uPattern < 10.5) {
+      // pantalla CRT: líneas de barrido, una banda que rueda y marco y emblema pixelados
+      col = mix(uDark, uBase, 0.45 + 0.55 * vUv.y);
+      col *= 0.82 + 0.18 * step(0.5, fract(vUv.y * 110.0));
+      float roll = fract(uTime * 0.22); float bar = 1.0 - smoothstep(0.0, 0.07, abs(vUv.y - roll));
+      col = mix(col, uAccent, bar * 0.22); glow = bar * 0.2;
+      vec2 pp = (floor(p * 42.0) + 0.5) / 42.0;
+      float pf = abs(sdBox(pp - vec2(0.03, 0.0), vec2(0.4, 0.58), 0.0)) - 0.013;
+      col = mix(col, uAccent, pix(pf)); glow = max(glow, pix(pf) * 0.7);
+      float pe = emblem(pp - vec2(0.03, 0.16));
+      float blink = step(0.5, fract(uTime * 0.8));
+      col = mix(col, uAccent, pix(pe) * (0.6 + 0.4 * blink)); glow = max(glow, pix(pe) * 0.8);
+    } else if (uPattern < 11.5) {
+      // glitch: bandas que se desplazan a saltos y el marco y el emblema separados en dos colores
+      col = mix(uDark, uBase, 0.5 + 0.5 * vUv.y);
+      float band = floor(vUv.y * 18.0), tt = floor(uTime * 7.0);
+      float sh = (hash(vec2(band, tt)) - 0.5) * step(0.75, hash(vec2(band * 1.3, tt + 2.0))) * 0.14;
+      vec2 q = p + vec2(sh, 0.0);
+      float f1 = abs(sdBox(q - vec2(0.042, 0.0), vec2(0.4, 0.58), 0.06)) - 0.007;
+      float f2 = abs(sdBox(q - vec2(0.018, 0.0), vec2(0.4, 0.58), 0.06)) - 0.007;
+      col = mix(col, uRed, fill(f1)); col = mix(col, uAccent, fill(f2)); glow = max(fill(f1), fill(f2));
+      float e1 = emblem(q - vec2(0.045, 0.16)), e2 = emblem(q - vec2(0.015, 0.16));
+      col = mix(col, uRed, fill(e1)); col = mix(col, uAccent, fill(e2)); col = mix(col, uShine, fill(emblem(q - vec2(0.03, 0.16))) * 0.85);
+      glow = max(glow, max(fill(e1), fill(e2)));
+      float noise = step(0.985, hash(vec2(floor(vUv.y * 140.0), tt)));
+      col = mix(col, uAccent, noise * 0.6); glow = max(glow, noise * 0.5);
+    } else if (uPattern < 12.5) {
+      // vórtice: espiral que gira hacia un agujero negro con un anillo que late
+      vec2 c0 = p - vec2(0.03, 0.06); float r = length(c0), a = atan(c0.y, c0.x);
+      float sw = sin(a * 3.0 + r * 20.0 - uTime * 2.4);
+      col = mix(uDark, uBase, smoothstep(-0.3, 1.0, sw) * (1.0 - smoothstep(0.05, 0.8, r)) + 0.12);
+      float arm = smoothstep(0.82, 1.0, sw) * (1.0 - smoothstep(0.02, 0.65, r));
+      col = mix(col, uAccent, arm * 0.8); glow = arm * 0.7;
+      col = mix(col, uDark * 0.25, fill(r - 0.055));
+      float ring = abs(r - 0.075 - 0.01 * sin(uTime * 4.0)) - 0.006;
+      col = mix(col, uAccent, fill(ring)); glow = max(glow, fill(ring));
+      col = mix(col, uAccent, fill(frame) * step(0.5, fract(atan(pc.y, pc.x) * 6.0 + uTime))); glow = max(glow, fill(frame) * 0.5);
+    } else if (uPattern < 13.5) {
+      // circuito: pistas de cobre con pulsos de luz que corren por ellas
+      vec2 g = (p + 0.7) * 7.0, id = floor(g), f = fract(g) - 0.5;
+      float h = hash(id);
+      float tr = h < 0.5 ? abs(f.y) : abs(f.x), line = fill(tr - 0.035);
+      float padOn = step(0.68, hash(id + 4.0)), pad = fill(length(f) - 0.11) * padOn;
+      col = mix(col, mix(uBase, uAccent, 0.45), max(line, pad));
+      col = mix(col, uDark, fill(length(f) - 0.045) * padOn);
+      float along = h < 0.5 ? f.x : f.y, pos = fract(uTime * 0.7 + hash(id + 9.0)) - 0.5;
+      float pul = (1.0 - smoothstep(0.0, 0.13, abs(along - pos))) * line;
+      col = mix(col, uAccent, pul); glow = pul;
+      col = mix(col, uGold, fill(frame));
+      col = goldEmblem(col, em);
+    } else if (uPattern < 14.5) {
+      // rombos bávaros: blanco y azul en diagonal con un brillo que los recorre; corazón de Lebkuchen
+      vec2 q = rot(0.785398) * (p * vec2(1.0, 0.82)) * 7.0, id = floor(q);
+      float chk = mod(id.x + id.y, 2.0);
+      col = mix(uAccent, uBase, chk);
+      float sh = pow(0.5 + 0.5 * sin(uTime * 1.6 - (id.x - id.y) * 0.8), 6.0);
+      col = mix(col, uShine, sh * 0.35);
+      col = mix(col, uDark, fill(frame));
+      col = mix(col, uRed, fill(em)); col = mix(col, uAccent, fill(abs(em) - 0.009)); col = mix(col, uInk, fill(abs(em) - 0.003));
+    } else if (uPattern < 15.5) {
+      // vinilo: surcos, un reflejo que gira y la etiqueta central dando vueltas
+      vec2 c0 = p - vec2(0.03, 0.02); float r = length(c0), a = atan(c0.y, c0.x);
+      col = mix(uBase, uDark, 0.4);
+      float disc = step(r, 0.43);
+      col = mix(col, uDark, disc);
+      col = mix(col, uBase, (0.5 + 0.5 * sin(r * 170.0)) * 0.22 * disc * step(0.13, r));
+      float hl = pow(max(0.0, cos(a - uTime * 1.3)), 16.0) + pow(max(0.0, cos(a - uTime * 1.3 + 3.14159)), 16.0);
+      col = mix(col, uShine, hl * 0.3 * disc * step(0.13, r));
+      vec2 lr = rot(uTime * 1.3) * c0;
+      col = mix(col, uAccent, fill(r - 0.12));
+      col = mix(col, uRed, fill(abs(lr.y) - 0.014) * fill(r - 0.12) * step(0.03, abs(lr.x)));
+      col = mix(col, uDark, fill(r - 0.014));
+      col = mix(col, uInk, fill(abs(r - 0.43) - 0.004));
+      col = mix(col, uAccent, fill(frame) * step(0.5, fract((p.x - p.y) * 16.0)));
+    } else if (uPattern < 16.5) {
+      // Alpen: cielo, nubes que pasan, dos sierras nevadas y nieve suave
+      col = mix(uBase, uAccent, smoothstep(-0.3, 0.7, p.y));
+      float cl = fbm(vec2(p.x * 2.6 + uTime * 0.06, p.y * 5.0));
+      col = mix(col, uShine, smoothstep(0.55, 0.78, cl) * smoothstep(0.05, 0.3, p.y) * 0.85);
+      float r1 = -0.06 + 0.24 * (1.0 - abs(fract(p.x * 1.25 + 0.25) * 2.0 - 1.0));
+      float m1 = fill(p.y - r1);
+      col = mix(col, uDark, m1); col = mix(col, uShine, m1 * step(r1 - 0.065, p.y));
+      float r2 = -0.33 + 0.16 * (1.0 - abs(fract(p.x * 2.1 + 0.55) * 2.0 - 1.0));
+      col = mix(col, mix(uDark, uInk, 0.45), fill(p.y - r2));
+      for (int k = 0; k < 10; k++) {
+        float fk = float(k); vec2 c = vec2(fract(hash(vec2(fk, 8.0)) + sin(uTime * 0.5 + fk) * 0.03) - 0.5, 0.66 - fract(uTime * 0.07 * (0.6 + hash(vec2(fk, 9.0))) + hash(vec2(fk, 10.0))) * 1.33);
+        col = mix(col, uShine, fill(length(p - c) - 0.008));
+      }
+      col = mix(col, uDark, fill(frame));
+      col = goldEmblem(col, em);
+    } else if (uPattern < 17.5) {
+      // eclipse: corona que ondula y una luna que pasa por delante del sol
+      col = mix(uDark, uBase, 0.35 + 0.65 * (1.0 - vUv.y));
+      vec2 g = floor(vUv * vec2(30.0, 40.0)), fs = fract(vUv * vec2(30.0, 40.0)) - 0.5; float s = hash(g);
+      if (s > 0.88) { float tw = 0.5 + 0.5 * sin(uTime * (1.0 + s * 3.0) + s * 30.0); col = mix(col, uShine, fill(length(fs) - 0.06 * tw) * 0.8); }
+      vec2 c0 = p - vec2(0.03, 0.12); float r = length(c0), a = atan(c0.y, c0.x);
+      float rays = 0.5 + 0.5 * sin(a * 13.0 + uTime * 0.9) * sin(a * 5.0 - uTime * 0.6);
+      float cor = smoothstep(0.34, 0.15, r) * (0.55 + 0.45 * rays);
+      col = mix(col, uAccent, cor * 0.9); glow = cor * 0.85;
+      col = mix(col, uAccent, fill(r - 0.15)); glow = max(glow, fill(r - 0.15));
+      vec2 mp = vec2(0.03 + sin(uTime * 0.35) * 0.13, 0.12 + cos(uTime * 0.35) * 0.02);
+      float moon = length(p - mp) - 0.145;
+      col = mix(col, uDark * 0.35, fill(moon)); glow = min(glow, 1.0 - fill(moon));
+      col = mix(col, uAccent, fill(frame) * 0.7);
+    } else if (uPattern < 18.5) {
+      // graffiti: pared de ladrillo, manchas de spray que gotean y el emblema como firma
+      col = mix(uBase, uDark, vnoise(p * 28.0) * 0.18);
+      vec2 b = p * vec2(6.0, 12.0); b.x += step(1.0, mod(floor(b.y), 2.0)) * 0.5; vec2 bf = fract(b);
+      col = mix(col, uDark, (1.0 - smoothstep(0.0, 0.05, min(bf.x, bf.y))) * 0.4);
+      for (int k = 0; k < 8; k++) {
+        float fk = float(k); vec2 c = vec2((fk < 4.0 ? -0.22 : 0.26) + (hash(vec2(fk, 11.0)) - 0.5) * 0.3, mod(fk, 4.0) * 0.33 - 0.5 + (hash(vec2(fk, 12.0)) - 0.5) * 0.15);
+        vec2 d = p - c; float rr = 0.09 + 0.07 * hash(vec2(fk, 13.0));
+        float sp = length(d) - rr * (1.0 + 0.22 * sin(atan(d.y, d.x) * 7.0 + fk));
+        vec3 paint = mod(fk, 3.0) < 1.0 ? uAccent : mod(fk, 3.0) < 2.0 ? uRed : uGold;
+        float len = fract(uTime * 0.09 + hash(vec2(fk, 14.0))) * 0.28;
+        float drip = sdSeg(p, c - vec2(rr * 0.3, rr * 0.6), c - vec2(rr * 0.3, rr * 0.6 + len)) - 0.009;
+        col = mix(col, paint, max(fill(sp), fill(drip)));
+      }
+      float tag = abs(p.y - 0.02 - 0.06 * sin(p.x * 11.0 + 0.6)) - 0.016 * step(abs(pc.x), 0.36);
+      col = mix(col, uInk, fill(tag) * 0.85);
+      col = mix(col, uShine, fill(em)); col = mix(col, uInk, fill(abs(em) - 0.009));
+    } else if (uPattern < 19.5) {
+      // carreras: rayas diagonales que corren, dos franjas de competición, líneas de velocidad y bandera de cuadros
+      col = mix(uBase, uDark, step(0.5, fract((p.x * 0.8 + p.y) * 3.0 - uTime * 0.7)) * 0.22);
+      float st = abs(abs(pc.x) - 0.07) - 0.032;
+      col = mix(col, uAccent, fill(st)); col = mix(col, uInk, fill(abs(st) - 0.004));
+      for (int k = 0; k < 7; k++) {
+        float fk = float(k); float y = hash(vec2(fk, 15.0)) * 1.1 - 0.4; float x = fract(uTime * (0.5 + hash(vec2(fk, 16.0))) + hash(vec2(fk, 17.0))) * 1.6 - 0.8;
+        col = mix(col, uShine, fill(sdSeg(p, vec2(x, y), vec2(x - 0.22, y)) - 0.004) * 0.7);
+      }
+      vec2 cq = floor((p + vec2(0.5, 0.664)) * 16.0); float chk = mod(cq.x + cq.y, 2.0);
+      col = mix(col, mix(uInk, uShine, chk), step(p.y, -0.53));
+      col = mix(col, uAccent, fill(em)); col = mix(col, uInk, fill(abs(em) - 0.008));
+    } else if (uPattern < 20.5) {
+      // aurora: cortinas de luz que ondulan sobre un cielo con estrellas y colinas nevadas
+      col = mix(uDark, uBase, vUv.y * 0.55);
+      vec2 g = floor(vUv * vec2(30.0, 40.0)), fs = fract(vUv * vec2(30.0, 40.0)) - 0.5; float s = hash(g);
+      if (s > 0.9) { float tw = 0.5 + 0.5 * sin(uTime * (1.2 + s * 3.0) + s * 20.0); col = mix(col, uShine, fill(length(fs) - 0.06 * tw)); }
+      for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float y0 = 0.32 - fi * 0.13 + 0.07 * sin(p.x * 4.0 + uTime * 0.55 + fi * 1.7) + 0.035 * sin(p.x * 9.0 - uTime * 0.9 + fi);
+        float bd = exp(-pow((p.y - y0) / 0.065, 2.0)) * (0.55 + 0.45 * sin(p.x * 22.0 + uTime * 2.2 + fi * 2.0));
+        col = mix(col, i == 1 ? uShine : uAccent, bd * 0.7); glow = max(glow, bd * 0.6);
+      }
+      col = mix(col, mix(uShine, uAccent, 0.25), fill(p.y - (-0.46 + 0.05 * sin(p.x * 5.0))));
+      col = mix(col, uShine, fill(frame) * 0.7);
+      col = mix(col, uShine, fill(em)); col = mix(col, uInk, fill(abs(em) - 0.007));
+    } else if (uPattern < 21.5) {
+      // holograma: reflejos iridiscentes que se deslizan, como una tarjeta holográfica
+      float h = fract((p.x + p.y) * 0.8 + uTime * 0.12 + vnoise(p * 4.0 + uTime * 0.2) * 0.45);
+      vec3 iri = 0.5 + 0.5 * cos(6.2831853 * (h + vec3(0.0, 0.33, 0.67)));
+      col = mix(uBase, mix(iri, uAccent, 0.35), 0.6);
+      float sweep = pow(1.0 - abs(fract((p.x - p.y) * 1.6 - uTime * 0.35) * 2.0 - 1.0), 10.0);
+      col = mix(col, uShine, sweep * 0.55); glow = sweep * 0.3;
+      col = mix(col, uShine, fill(frame));
+      col = mix(col, uDark, fill(em)); col = mix(col, uShine, fill(abs(em) - 0.008)); glow = max(glow, fill(abs(em) - 0.008) * 0.5);
+    } else if (uPattern < 22.5) {
+      // noir: lluvia, sombra de persiana y un foco que barre la tapa
+      col = mix(uDark, uBase, 0.25 + 0.45 * vUv.y);
+      vec2 sc = p - vec2(0.03 + sin(uTime * 0.3) * 0.18, 0.1);
+      float spot = 1.0 - smoothstep(0.0, 0.5, length(sc * vec2(1.0, 0.75)));
+      col = mix(col, uAccent, spot * 0.38);
+      col *= 0.82 + 0.18 * step(0.45, fract(p.y * 13.0 + p.x * 2.5));
+      float cx = floor(p.x * 45.0);
+      vec2 rq = vec2(fract(p.x * 45.0), p.y * 5.0 + uTime * (3.0 + hash(vec2(cx, 2.0)) * 2.0) + hash(vec2(cx, 1.0)) * 10.0);
+      float drop = step(0.82, hash(vec2(cx, floor(rq.y)))) * (1.0 - smoothstep(0.0, 0.12, abs(rq.x - 0.5))) * fract(rq.y);
+      col = mix(col, uShine, drop * 0.4);
+      col = mix(col, uAccent, fill(frame) * 0.6);
+      col = goldEmblem(col, em);
+    } else if (uPattern < 23.5) {
+      // fútbol: césped a rayas, líneas del campo y un balón que bota
+      col = mix(uBase, uDark, step(0.5, fract(p.y * 5.0 + 0.25)) * 0.28);
+      float lines = fill(abs(p.y + 0.05) - 0.006);
+      lines = max(lines, fill(abs(length(p - vec2(0.03, -0.05)) - 0.14) - 0.006));
+      lines = max(lines, fill(abs(sdBox(p - vec2(0.03, 0.6), vec2(0.2, 0.11), 0.0)) - 0.006));
+      lines = max(lines, fill(abs(sdBox(p - vec2(0.03, -0.7), vec2(0.2, 0.11), 0.0)) - 0.006));
+      lines = max(lines, fill(frame));
+      col = mix(col, uShine, lines);
+      vec2 bp = vec2(0.03 + sin(uTime * 0.9) * 0.25, -0.2 + abs(sin(uTime * 2.4)) * 0.28);
+      float shadow = length((p - vec2(bp.x, -0.24)) * vec2(1.0, 3.0)) - 0.03;
+      col = mix(col, uDark, fill(shadow) * 0.5);
+      float ball = length(p - bp) - 0.035;
+      col = mix(col, uShine, fill(ball)); col = mix(col, uInk, fill(abs(ball) - 0.004));
+      col = mix(col, uInk, fill(sdStar(rot(uTime * 3.0) * (p - bp), 0.016, 0.6)));
+      col = goldEmblem(col, em);
+    } else if (uPattern < 24.5) {
+      // disco: bola de espejos, haces que giran y lunares de luz que recorren la tapa
+      col = mix(uDark, uBase, vUv.y * 0.6);
+      vec2 c0 = p - vec2(0.03, 0.3);
+      float ang = atan(c0.y, c0.x) + uTime * 0.5;
+      float beam = pow(max(0.0, cos(ang * 6.0)), 26.0) * (1.0 - smoothstep(0.1, 0.95, length(c0)));
+      col = mix(col, uAccent, beam * 0.45); glow = beam * 0.4;
+      vec2 g = rot(uTime * 0.25) * (p - vec2(0.03, 0.3)) * 8.0, id = floor(g), f = fract(g) - 0.5;
+      float dot2 = fill(length(f) - 0.08) * step(0.62, hash(id));
+      col = mix(col, mod(id.x + id.y, 2.0) < 1.0 ? uAccent : uRed, dot2 * 0.85); glow = max(glow, dot2 * 0.8);
+      float ball = length(c0) - 0.11;
+      vec2 t = fract(rot(uTime * 0.8) * c0 * 38.0);
+      float tile = hash(floor(rot(uTime * 0.8) * c0 * 38.0) + floor(uTime * 4.0));
+      col = mix(col, mix(uShine * 0.7, uShine, step(0.8, tile)), fill(ball));
+      col = mix(col, uInk, fill(ball) * (1.0 - step(0.12, min(t.x, t.y))) * 0.6);
+      col = mix(col, uInk, fill(abs(ball) - 0.004));
+      col = mix(col, uShine, fill(sdSeg(p, vec2(0.03, 0.41), vec2(0.03, 0.7)) - 0.003));
+      col = mix(col, uAccent, fill(frame)); glow = max(glow, fill(frame) * 0.6);
+    } else {
+      // samurái: olas seigaiha que avanzan, sol rojo y hojas que caen
+      vec2 q = vec2(p.x * 6.0, p.y * 8.0 + uTime * 0.25), id = floor(q); vec2 f = fract(q);
+      f.x = fract(f.x + mod(id.y, 2.0) * 0.5);
+      float wr = length(f - vec2(0.5, 0.0));
+      col = mix(col, uDark, step(0.5, fract(wr * 5.0)) * step(wr, 0.5) * 0.3);
+      col = mix(col, uRed, fill(length(p - vec2(0.12, 0.24)) - 0.17));
+      float stroke = sdSeg(p, vec2(-0.32, -0.5), vec2(0.38, -0.3)) - 0.018 * (0.6 + 0.4 * sin(p.x * 9.0));
+      col = mix(col, uInk, fill(stroke));
+      for (int k = 0; k < 6; k++) {
+        float fk = float(k);
+        vec2 c = vec2(fract(hash(vec2(fk, 21.0)) + uTime * 0.03 * (0.5 + hash(vec2(fk, 22.0)))) - 0.5, 0.8 - fract(uTime * 0.07 * (0.7 + hash(vec2(fk, 24.0))) + hash(vec2(fk, 23.0))) * 1.6);
+        float leaf = length((rot(uTime * 1.4 + fk) * (p - c)) * vec2(1.0, 2.0)) - 0.03;
+        col = mix(col, uAccent, fill(leaf)); col = mix(col, uInk, fill(abs(leaf) - 0.004) * 0.6);
+      }
+      col = mix(col, uInk, fill(frame));
     }
   }
   float l = dot(normalize(vN), normalize(uLight));
