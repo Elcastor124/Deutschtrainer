@@ -794,3 +794,56 @@ html.still .lern .ico { animation: none; }
   .run-goal { display: none; }
 }
 .q-hex { color: #ff7a75; font-weight: 700; }
+
+/* ═════════ Kopf an Kopf: duelos ═════════ */
+.rv { font: inherit; color: inherit; border: 0; cursor: pointer; transition: translate .15s, box-shadow .15s; }
+button.rv:hover { translate: 0 -2px; box-shadow: 0 0 0 1px var(--dt-red), 0 0 16px -4px var(--dt-red); }
+button.rv:focus-visible { outline: 3px solid var(--dt-gold); outline-offset: 2px; }
+.rv-sw { margin-left: 2px; font-size: .9em; color: #ff8a85; text-shadow: 0 0 8px rgba(255, 56, 50, .8); }
+/* El reto: tarjeta de neón que baja desde arriba y no tapa la mesa */
+.duel-card { position: absolute; z-index: 86; top: clamp(64px, 11vh, 110px); left: 50%; translate: -50% 0; width: min(420px, 92vw); display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; padding: 12px 14px 14px; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(120% 120% at 0% 0%, rgba(255, 56, 50, .22), transparent 60%), #121211; box-shadow: 0 0 0 2px var(--dt-red), 0 0 34px -6px var(--dt-red), 0 24px 40px -18px #000; }
+.duel-card > .ico { width: 54px; animation: bob 1.6s ease-in-out infinite; }
+.duel-card .dc-t { display: grid; gap: 3px; }
+.duel-card b { font-size: 1.12rem; } .duel-card b span { color: #ff8a85; } .duel-card small { color: var(--dt-paper-2); font-size: .86rem; }
+.dc-row { display: flex; gap: 8px; margin-top: 6px; } .dc-row .key { min-height: 40px; padding: 8px 16px; min-width: 0; flex: 1; }
+.dc-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, var(--dt-red), var(--dt-gold)); animation: dcbar linear both; }
+@keyframes dcbar { to { transform: scaleX(0); } }
+.duel-card.ready { box-shadow: 0 0 0 2px var(--dt-gold), 0 0 30px -6px var(--dt-gold), 0 24px 40px -18px #000; background: radial-gradient(120% 120% at 0% 0%, rgba(233, 185, 73, .2), transparent 60%), #121211; }
+.duel-card.ready b span { color: #FFE3A0; }
+/* Elegir la apuesta */
+.duel-pick { position: absolute; z-index: 87; width: min(330px, 92vw); display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #121211; box-shadow: 0 0 0 1.5px var(--dt-red), 0 0 30px -8px var(--dt-red), 0 24px 44px -18px #000; }
+.dp-h { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; } .dp-h .ico { width: 36px; } .dp-h b { color: #ff8a85; }
+.dp-s { font-size: .84rem; line-height: 1.35; color: var(--dt-paper-2); }
+.dp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .dp-row .key { min-width: 0; padding: 8px 4px; font: 900 1.2rem/1 var(--dot); } .dp-row .key span { display: block; font: 600 .66rem/1.2 var(--sans); margin-top: 3px; opacity: .8; }
+.duel-pick .link { justify-self: center; padding: 4px; font-size: .86rem; }
+/* El duelo: presentación y resultado, cara a cara */
+.duel { position: absolute; inset: 0; z-index: 78; display: grid; place-items: safe center; overflow: auto; padding: 18px; background: radial-gradient(70% 60% at 50% 45%, rgba(120, 12, 10, .6), rgba(7, 7, 7, .93) 75%); animation: fade .25s both; }
+.duel-in { width: min(720px, 100%); display: grid; justify-items: center; gap: 12px; text-align: center; }
+.duel h2 { font: 800 clamp(2.6rem, 9vh, 4.6rem)/.9 var(--card); text-transform: uppercase; letter-spacing: .02em; color: #fff; text-shadow: 0 0 18px #FF3832, 0 0 50px rgba(255, 56, 50, .6); }
+.duel h2 span { display: inline-block; }
+.vs { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(8px, 3vw, 28px); margin: 4px 0; }
+.vs-p { display: grid; justify-items: center; gap: 4px; padding: 14px 8px 12px; border-radius: 18px; background: #121211; box-shadow: 0 0 0 1px var(--dt-hair-2); transition: box-shadow .4s, opacity .4s, filter .4s, translate .4s; }
+.vs-p canvas { width: min(170px, 30vw); aspect-ratio: 1.2; }
+.vs-p b { font-size: clamp(1rem, 2.6vh, 1.3rem); max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-p output { font: 900 clamp(2rem, 6.5vh, 3.4rem)/1 var(--dot); color: var(--dt-paper); font-variant-numeric: tabular-nums; }
+.vs-p em { font: 800 1.2rem/1 var(--card); font-style: normal; min-height: 1.2rem; }
+.vs-p.win { box-shadow: 0 0 0 2px var(--dt-gold), 0 0 50px -6px var(--dt-gold); translate: 0 -6px; } .vs-p.win output, .vs-p.win em { color: #FFE3A0; text-shadow: 0 0 14px rgba(233, 185, 73, .9); }
+.vs-p.lose { opacity: .55; filter: saturate(.5); } .vs-p.lose em { color: #ff8a85; }
+.vs-x { font: 800 clamp(2rem, 7vh, 3.4rem)/1 var(--card); color: var(--dt-red); text-shadow: 0 0 16px rgba(255, 56, 50, .9); }
+.duel .lead { max-width: 52ch; } .duel .lead b { color: #FFE3A0; }
+.duel .wait-dots { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+.duel[data-mode='intro'] .vs-p output, .duel[data-mode='intro'] .vs-p em { display: none; }
+/* La mesa en modo duelo */
+.board.duel-on { box-shadow: 0 0 0 1.5px var(--dt-red), 0 0 46px -8px rgba(255, 56, 50, .8), 0 22px 44px -20px #000; }
+.board.duel-on h1 span { color: #ff8a85; font-weight: 700; }
+.duel-stake { display: none; font: 800 clamp(1.4rem, 4vh, 2rem)/1 var(--card); color: #ffd0ce; text-shadow: 0 0 12px rgba(255, 56, 50, .8); letter-spacing: .02em; }
+.board.duel-on .duel-stake { display: inline; } .board.duel-on .score output, .board.duel-on .goal { display: none; } .board.duel-on .bar { opacity: .2; }
+#game[data-phase='duelo'] .act { opacity: 0; visibility: hidden; }
+#game[data-duel='on'] :is(.bet, .bank .chips) { opacity: .25; pointer-events: none; }
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .duel-card { top: 58px; } .duel-card > .ico { width: 42px; }
+  .vs-p { padding: 10px 4px; } .vs-p canvas { width: 26vw; }
+}
+html.still .duel-card > .ico { animation: none; }
+@media (prefers-reduced-motion: reduce) { .duel-card > .ico, .dc-bar { animation: none !important; } }

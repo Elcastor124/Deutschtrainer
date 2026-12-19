@@ -53,7 +53,7 @@
 
   <header class="board">
     <h1>Deutsch Deck <span id="stage">Ronda 1</span></h1>
-    <p class="score"><output id="score" aria-label="Puntos">0</output><span class="goal">de <b id="goal">400</b></span></p>
+    <p class="score"><output id="score" aria-label="Puntos">0</output><span class="goal">de <b id="goal">400</b></span><span class="duel-stake" id="duelStake"></span></p>
     <div class="bar" id="bar" role="progressbar" aria-label="Progreso de la etapa" aria-valuemin="0" aria-valuemax="400" aria-valuenow="0"><i id="fill"></i></div>
   </header>
 
@@ -246,6 +246,25 @@
 
   <!-- Avisos de la sala: ataques, regalos y objetivo de la clase -->
   <div class="toasts" id="toasts" aria-live="assertive"></div>
+
+  <!-- Kopf an Kopf: el reto que llega (o el que mandas), sin tapar la partida -->
+  <div class="duel-card" id="duelCard" role="alertdialog" aria-live="assertive" aria-labelledby="duelCardT" hidden></div>
+  <!-- Elegir cuánto te juegas contra un rival -->
+  <div class="duel-pick" id="duelPick" role="dialog" aria-labelledby="duelPickT" hidden></div>
+  <!-- El duelo: presentación (VS) y resultado -->
+  <section class="duel" id="duel" role="dialog" aria-modal="true" aria-labelledby="duelT" hidden>
+    <div class="duel-in">
+      <p class="kicker" id="duelK">Kopf an Kopf</p>
+      <h2 id="duelT" lang="de">Duell</h2>
+      <div class="vs">
+        <div class="vs-p" id="vsMe"><canvas aria-hidden="true"></canvas><b></b><output>–</output><em></em></div>
+        <span class="vs-x" aria-hidden="true">VS</span>
+        <div class="vs-p" id="vsYou"><canvas aria-hidden="true"></canvas><b></b><output>–</output><em></em></div>
+      </div>
+      <p class="lead" id="duelP"></p>
+      <div class="row" id="duelBtns"></div>
+    </div>
+  </section>
 
   <!-- Cómo se juega -->
   <section class="panel rules" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesT" hidden>

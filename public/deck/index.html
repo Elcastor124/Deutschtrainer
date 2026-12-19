@@ -807,6 +807,59 @@ html.still .lern .ico { animation: none; }
   .run-goal { display: none; }
 }
 .q-hex { color: #ff7a75; font-weight: 700; }
+
+/* ═════════ Kopf an Kopf: duelos ═════════ */
+.rv { font: inherit; color: inherit; border: 0; cursor: pointer; transition: translate .15s, box-shadow .15s; }
+button.rv:hover { translate: 0 -2px; box-shadow: 0 0 0 1px var(--dt-red), 0 0 16px -4px var(--dt-red); }
+button.rv:focus-visible { outline: 3px solid var(--dt-gold); outline-offset: 2px; }
+.rv-sw { margin-left: 2px; font-size: .9em; color: #ff8a85; text-shadow: 0 0 8px rgba(255, 56, 50, .8); }
+/* El reto: tarjeta de neón que baja desde arriba y no tapa la mesa */
+.duel-card { position: absolute; z-index: 86; top: clamp(64px, 11vh, 110px); left: 50%; translate: -50% 0; width: min(420px, 92vw); display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; padding: 12px 14px 14px; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(120% 120% at 0% 0%, rgba(255, 56, 50, .22), transparent 60%), #121211; box-shadow: 0 0 0 2px var(--dt-red), 0 0 34px -6px var(--dt-red), 0 24px 40px -18px #000; }
+.duel-card > .ico { width: 54px; animation: bob 1.6s ease-in-out infinite; }
+.duel-card .dc-t { display: grid; gap: 3px; }
+.duel-card b { font-size: 1.12rem; } .duel-card b span { color: #ff8a85; } .duel-card small { color: var(--dt-paper-2); font-size: .86rem; }
+.dc-row { display: flex; gap: 8px; margin-top: 6px; } .dc-row .key { min-height: 40px; padding: 8px 16px; min-width: 0; flex: 1; }
+.dc-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, var(--dt-red), var(--dt-gold)); animation: dcbar linear both; }
+@keyframes dcbar { to { transform: scaleX(0); } }
+.duel-card.ready { box-shadow: 0 0 0 2px var(--dt-gold), 0 0 30px -6px var(--dt-gold), 0 24px 40px -18px #000; background: radial-gradient(120% 120% at 0% 0%, rgba(233, 185, 73, .2), transparent 60%), #121211; }
+.duel-card.ready b span { color: #FFE3A0; }
+/* Elegir la apuesta */
+.duel-pick { position: absolute; z-index: 87; width: min(330px, 92vw); display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #121211; box-shadow: 0 0 0 1.5px var(--dt-red), 0 0 30px -8px var(--dt-red), 0 24px 44px -18px #000; }
+.dp-h { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; } .dp-h .ico { width: 36px; } .dp-h b { color: #ff8a85; }
+.dp-s { font-size: .84rem; line-height: 1.35; color: var(--dt-paper-2); }
+.dp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .dp-row .key { min-width: 0; padding: 8px 4px; font: 900 1.2rem/1 var(--dot); } .dp-row .key span { display: block; font: 600 .66rem/1.2 var(--sans); margin-top: 3px; opacity: .8; }
+.duel-pick .link { justify-self: center; padding: 4px; font-size: .86rem; }
+/* El duelo: presentación y resultado, cara a cara */
+.duel { position: absolute; inset: 0; z-index: 78; display: grid; place-items: safe center; overflow: auto; padding: 18px; background: radial-gradient(70% 60% at 50% 45%, rgba(120, 12, 10, .6), rgba(7, 7, 7, .93) 75%); animation: fade .25s both; }
+.duel-in { width: min(720px, 100%); display: grid; justify-items: center; gap: 12px; text-align: center; }
+.duel h2 { font: 800 clamp(2.6rem, 9vh, 4.6rem)/.9 var(--card); text-transform: uppercase; letter-spacing: .02em; color: #fff; text-shadow: 0 0 18px #FF3832, 0 0 50px rgba(255, 56, 50, .6); }
+.duel h2 span { display: inline-block; }
+.vs { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(8px, 3vw, 28px); margin: 4px 0; }
+.vs-p { display: grid; justify-items: center; gap: 4px; padding: 14px 8px 12px; border-radius: 18px; background: #121211; box-shadow: 0 0 0 1px var(--dt-hair-2); transition: box-shadow .4s, opacity .4s, filter .4s, translate .4s; }
+.vs-p canvas { width: min(170px, 30vw); aspect-ratio: 1.2; }
+.vs-p b { font-size: clamp(1rem, 2.6vh, 1.3rem); max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-p output { font: 900 clamp(2rem, 6.5vh, 3.4rem)/1 var(--dot); color: var(--dt-paper); font-variant-numeric: tabular-nums; }
+.vs-p em { font: 800 1.2rem/1 var(--card); font-style: normal; min-height: 1.2rem; }
+.vs-p.win { box-shadow: 0 0 0 2px var(--dt-gold), 0 0 50px -6px var(--dt-gold); translate: 0 -6px; } .vs-p.win output, .vs-p.win em { color: #FFE3A0; text-shadow: 0 0 14px rgba(233, 185, 73, .9); }
+.vs-p.lose { opacity: .55; filter: saturate(.5); } .vs-p.lose em { color: #ff8a85; }
+.vs-x { font: 800 clamp(2rem, 7vh, 3.4rem)/1 var(--card); color: var(--dt-red); text-shadow: 0 0 16px rgba(255, 56, 50, .9); }
+.duel .lead { max-width: 52ch; } .duel .lead b { color: #FFE3A0; }
+.duel .wait-dots { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+.duel[data-mode='intro'] .vs-p output, .duel[data-mode='intro'] .vs-p em { display: none; }
+/* La mesa en modo duelo */
+.board.duel-on { box-shadow: 0 0 0 1.5px var(--dt-red), 0 0 46px -8px rgba(255, 56, 50, .8), 0 22px 44px -20px #000; }
+.board.duel-on h1 span { color: #ff8a85; font-weight: 700; }
+.duel-stake { display: none; font: 800 clamp(1.4rem, 4vh, 2rem)/1 var(--card); color: #ffd0ce; text-shadow: 0 0 12px rgba(255, 56, 50, .8); letter-spacing: .02em; }
+.board.duel-on .duel-stake { display: inline; } .board.duel-on .score output, .board.duel-on .goal { display: none; } .board.duel-on .bar { opacity: .2; }
+#game[data-phase='duelo'] .act { opacity: 0; visibility: hidden; }
+#game[data-duel='on'] :is(.bet, .bank .chips) { opacity: .25; pointer-events: none; }
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .duel-card { top: 58px; } .duel-card > .ico { width: 42px; }
+  .vs-p { padding: 10px 4px; } .vs-p canvas { width: 26vw; }
+}
+html.still .duel-card > .ico { animation: none; }
+@media (prefers-reduced-motion: reduce) { .duel-card > .ico, .dc-bar { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -852,7 +905,7 @@ html.still .lern .ico { animation: none; }
 
   <header class="board">
     <h1>Deutsch Deck <span id="stage">Ronda 1</span></h1>
-    <p class="score"><output id="score" aria-label="Puntos">0</output><span class="goal">de <b id="goal">400</b></span></p>
+    <p class="score"><output id="score" aria-label="Puntos">0</output><span class="goal">de <b id="goal">400</b></span><span class="duel-stake" id="duelStake"></span></p>
     <div class="bar" id="bar" role="progressbar" aria-label="Progreso de la etapa" aria-valuemin="0" aria-valuemax="400" aria-valuenow="0"><i id="fill"></i></div>
   </header>
 
@@ -1045,6 +1098,25 @@ html.still .lern .ico { animation: none; }
 
   <!-- Avisos de la sala: ataques, regalos y objetivo de la clase -->
   <div class="toasts" id="toasts" aria-live="assertive"></div>
+
+  <!-- Kopf an Kopf: el reto que llega (o el que mandas), sin tapar la partida -->
+  <div class="duel-card" id="duelCard" role="alertdialog" aria-live="assertive" aria-labelledby="duelCardT" hidden></div>
+  <!-- Elegir cuánto te juegas contra un rival -->
+  <div class="duel-pick" id="duelPick" role="dialog" aria-labelledby="duelPickT" hidden></div>
+  <!-- El duelo: presentación (VS) y resultado -->
+  <section class="duel" id="duel" role="dialog" aria-modal="true" aria-labelledby="duelT" hidden>
+    <div class="duel-in">
+      <p class="kicker" id="duelK">Kopf an Kopf</p>
+      <h2 id="duelT" lang="de">Duell</h2>
+      <div class="vs">
+        <div class="vs-p" id="vsMe"><canvas aria-hidden="true"></canvas><b></b><output>–</output><em></em></div>
+        <span class="vs-x" aria-hidden="true">VS</span>
+        <div class="vs-p" id="vsYou"><canvas aria-hidden="true"></canvas><b></b><output>–</output><em></em></div>
+      </div>
+      <p class="lead" id="duelP"></p>
+      <div class="row" id="duelBtns"></div>
+    </div>
+  </section>
 
   <!-- Cómo se juega -->
   <section class="panel rules" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesT" hidden>
@@ -8158,8 +8230,10 @@ function rivals(v, r) {
   if (i < 0 || ps.length < 2 || S.over === 'room' || S.mode !== 'room') { el.hidden = true; lastRank = null; return; }
   const mine = Math.max(ps[i].best, Math.round(S.total)), up = ps[i - 1], dn = ps[i + 1];
   const gap = (n) => (n > 0 ? num(n) : '¡ya!');
-  const html = (up ? `<span class="rv rv-up" title="Va justo delante"><i>▲</i><b>${esc(up.name)}</b><em>${gap(up.best - mine)}</em></span>` : `<span class="rv rv-top"><i>★</i><b>Vas primero</b></span>`)
-    + (dn ? `<span class="rv rv-dn" title="Va justo detrás"><i>▼</i><b>${esc(dn.name)}</b><em>${num(Math.max(0, mine - dn.best))}</em></span>` : '');
+  // Cada rival es un botón: tocarlo abre el reto a duelo (Kopf an Kopf)
+  const tag = DUEL.live ? 'button' : 'span', btn = (p) => (DUEL.live ? ` type="button" data-rival="${esc(p.id)}"` : '');
+  const html = (up ? `<${tag} class="rv rv-up"${btn(up)} ${DUEL.live ? `aria-label="${esc(up.name)} va justo delante. Retar a duelo"` : 'title="Va justo delante"'}><i>▲</i><b>${esc(up.name)}</b><em>${gap(up.best - mine)}</em>${DUEL.live ? '<span class="rv-sw" aria-hidden="true">⚔</span>' : ''}</${tag}>` : `<span class="rv rv-top"><i>★</i><b>Vas primero</b></span>`)
+    + (dn ? `<${tag} class="rv rv-dn"${btn(dn)} ${DUEL.live ? `aria-label="${esc(dn.name)} va justo detrás. Retar a duelo"` : 'title="Va justo detrás"'}><i>▼</i><b>${esc(dn.name)}</b><em>${num(Math.max(0, mine - dn.best))}</em>${DUEL.live ? '<span class="rv-sw" aria-hidden="true">⚔</span>' : ''}</${tag}>` : '');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; el.hidden = false; }
   if (lastRank !== null && r !== lastRank && S.phase !== 'inicio') {
     const b = box(el);
@@ -8324,6 +8398,8 @@ function openScreen(code, key) {
 // ───────── Arranque y botones del inicio ─────────
 document.addEventListener('click', (e) => {
   if (e.target.closest?.('[data-music]')) { music.set(!music.on); snd.key(); return; }
+  const rv = e.target.closest?.('[data-rival]'); if (rv) { const p = ROOM.view?.players.find((x) => x.id === rv.dataset.rival); if (p) duelPick(p, rv); return; }
+  if (!$('duelPick').hidden && !e.target.closest?.('#duelPick')) $('duelPick').hidden = true;
   const b = e.target.closest?.('[data-h]'); if (!b) return; const h = b.dataset.h;
   if (h === 'solo') topicsView('solo'); else if (h === 'create') topicsView('create'); else if (h === 'join') homeView('join'); else if (h === 'back') homeView('main');
   else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome(); else if (h === 'close-hands') handsPanel(false);
@@ -8338,6 +8414,7 @@ async function boot() {
   if (sala && last?.code === sala && last.token) {
     try { await api(`room/${sala}`); if (ROOM.view.players.some((p) => p.id === last.id)) return enterRoom(sala, last); } catch { /* sala caducada */ }
   }
+  if (q.get('demo') === 'duelo') { LS.set('dd:rules', 1); return duelDemoStart(); }
   if (!LS.get('dd:rules') && !sala) setTimeout(() => rules(true), 600);
 }
 
@@ -8467,7 +8544,7 @@ function ignite() {
 let bankShown = 110, bankTo = 110;
 loops.add((dt) => { if (bankShown === bankTo) return; const d = bankTo - bankShown; bankShown = Math.abs(d) < 1 || !effects ? bankTo : bankShown + d * Math.min(1, dt * 11); $('bankv').textContent = num(Math.round(bankShown)); });
 function hud() {
-  setScore(S.score); $('goal').textContent = num(S.goal); $('stage').textContent = `Ronda ${S.stage}${boss() ? ' · Prüfung' : ''}`; document.querySelector('.board').classList.toggle('boss', !!boss()); $('total').textContent = num(Math.round(S.total)); $('bar').setAttribute('aria-valuemax', S.goal);
+  setScore(S.score); $('goal').textContent = num(S.goal); $('stage').textContent = S.duel ? `Duell · ${S.duel.rival.name}` : `Ronda ${S.stage}${boss() ? ' · Prüfung' : ''}`; document.querySelector('.board').classList.toggle('boss', !!boss() && !S.duel); document.querySelector('.board').classList.toggle('duel-on', !!S.duel); $('duelStake').textContent = S.duel ? `${num(S.duel.stake)} puntos en juego` : ''; $('total').textContent = num(Math.round(S.total)); $('bar').setAttribute('aria-valuemax', S.goal);
   bankTo = S.bank - S.bet; $('betv').textContent = num(S.bet); $('deckv').textContent = S.deck.length;
   const left = S.bank - S.bet; document.querySelectorAll('#chips .chip').forEach((b) => { b.disabled = S.phase !== 'apuesta' || S.busy || left < (Number(b.dataset.v) || 1); });
   document.querySelectorAll('.ticket').forEach((b) => { b.disabled = S.busy || S.bet < Math.min(5, S.bank) || (boss()?.id === 'schwer' && b.dataset.l !== 'schwer'); });
@@ -8526,7 +8603,7 @@ function tickets() {
 }
 async function toBet(deal = true) {
   restore(); S.busy = true; S.leaving = false; S.level = null; S.max = 0; S.bet = Math.min(S.bank, 10); phase('apuesta'); bg.want = bg.rest; bg.heat = 0; tickets(); spot(true); readout(); hud();
-  const run = S.run; if (deal) await draw(); if (run !== S.run) return; S.busy = false; hud(); readout();
+  const run = S.run; if (deal) await draw(); if (run !== S.run) return; S.busy = false; hud(); readout(); duelTryStart();
 }
 /** La pregunta elegida se gira y se abre; las otras dos se caen de la mesa. */
 async function openTicket(id) {
@@ -8541,17 +8618,17 @@ const jag = () => Array.from({ length: 11 }, () => rnd(-6, 6));
 const poly = (b, j, off) => `polygon(0 0,${j.map((v, i) => `${(107 - b * 122 + v + off).toFixed(1)}% ${i * 10}%`).join(',')},0 100%)`;
 async function ask(id, frozen) {
   const l = LEVELS[id], run = S.run, so = Object.keys(SUITS); S.busy = true; hud(); if (!frozen && effects && S.phase === 'apuesta') { await openTicket(id); if (run !== S.run) return; }
-  const q = takeQ(id); S.level = id; S.q = q; S.lastBet = S.bet; S.sel.clear(); endDrag(); S.hand.forEach((c) => { c.b.hov = c.b.tx = c.b.ty = 0; }); phase('pregunta'); layoutHand(); readout(); S.busy = false; hud(); bg.want = l.tint; game.style.setProperty('--tint', `rgb(${l.tint.map((x) => Math.round(x * 255)).join(' ')})`);
+  const q = S.duel?.q ?? takeQ(id); S.level = id; S.q = q; S.lastBet = S.bet; S.sel.clear(); endDrag(); S.hand.forEach((c) => { c.b.hov = c.b.tx = c.b.ty = 0; }); phase('pregunta'); layoutHand(); readout(); S.busy = false; hud(); bg.want = l.tint; game.style.setProperty('--tint', `rgb(${l.tint.map((x) => Math.round(x * 255)).join(' ')})`);
   const F = $('fuse'); F.className = 'fuse'; F.innerHTML = Array.from({ length: l.max }, (_, i) => `<div class="fc${i < l.min ? ' safe' : ''}"><span class="ember"></span><span class="char"></span><span class="paper" style="color:${INK[so[i % 4]]}">${svgUse(so[i % 4])}</span></div>`).join('') + `<span class="secs" id="secs">${Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (S.hex?.bomb > 0 ? .55 : 1))}</span>`;
   const cs = [...F.querySelectorAll('.fc')]; cs.forEach((c) => { c.j = jag(); });
   $('qTopic').innerHTML = `<span lang="de">${l.de} · ${topicName(q)}</span> <span class="q-stake">${S.bet ? `con ${num(S.bet)} fichas en juego` : 'sin apuesta'}</span>`; $('qText').innerHTML = esc(q.p).replace(/_{2,}/, '<u>&nbsp;</u>'); $('qText').lang = q.es ? 'es' : 'de'; $('qText').classList.toggle('long', q.p.length > 60);
   const opts = q.f ? q.o.map((t, i) => ({ t, ok: i === q.a })) : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))), O = $('opts'); O.style.setProperty('--cols', q.cols ?? opts.length); O.style.setProperty('--mcols', q.cols ?? (opts.length === 3 ? 3 : 2));
   O.innerHTML = opts.map((o, i) => `<button class="opt" type="button" lang="de"><kbd aria-hidden="true">${i + 1}</kbd>${esc(o.t)}</button>`).join(''); const ob = [...O.children]; ob.forEach((b, i) => { b.ok = opts[i].ok; b.onclick = () => answer(b); });
   if (effects && !frozen) { $('sceneQ').animate([{ transform: 'perspective(900px) rotateY(-88deg) scale(1.1)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); cs.forEach((c, i) => { anim(c, [{ scale: 0, rotate: '-40deg' }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 130 + i * 58, easing: SPRING, fill: 'backwards' }); setTimeout(() => run === S.run && snd.up(i), 150 + i * 58); }); ob.forEach((b, i) => anim(b, [{ translate: '0 40px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, delay: 190 + i * 50, easing: SPRING, fill: 'backwards' })); }
-  const bomb = S.hex?.bomb > 0; if (bomb) S.hex.bomb--; const fog = S.hex?.fog > 0; if (fog) S.hex.fog--;
+  const bomb = !S.duel && S.hex?.bomb > 0; if (bomb) S.hex.bomb--; const fog = !S.duel && S.hex?.fog > 0; if (fog) S.hex.fog--;
   O.classList.toggle('fog', fog); if (fog) setTimeout(() => { if (run === S.run) { O.classList.remove('fog'); snd.whoosh(.3, .06); } }, 3000);
   if (bomb || fog) $('qTopic').insertAdjacentHTML('beforeend', ` <span class="q-hex">${bomb ? '<span lang="de">Zeitbombe</span>: mecha rápida' : ''}${bomb && fog ? ' · ' : ''}${fog ? '<span lang="de">Nebel</span>: respuestas tapadas 3 s' : ''}</span>`);
-  const secs = Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (bomb ? .55 : 1)), T = secs * 1000, nb = l.max - l.min, a = T * .22, seg = (T * .86 - a) / nb, me = fuse = { left: l.max, done: false, t0: Infinity, extra: 0, lit: false };
+  const secs = Math.round(l.secs * (boss()?.id === 'mecha' && !S.duel ? .55 : 1) * (bomb ? .55 : 1)), T = secs * 1000, nb = l.max - l.min, a = T * .22, seg = (T * .86 - a) / nb, me = fuse = { left: l.max, done: false, t0: Infinity, extra: 0, lit: false };
   const alive = () => run === S.run && fuse === me && !me.done && S.phase === 'pregunta';
   (async () => { // los Klaus que actúan al salir la pregunta; la mecha prende después
     if (!frozen) { await sleep(effects ? 560 : 60); for (const j of ROWK) if (j.question && alive()) await j.question({ fuse: F, opts: ob, alive, at: () => box(j.el), jolt: () => jolt(j), freeze: (ms) => { me.extra += ms; me.thaw = () => j.thaw({ fuse: F }); }, ms: j.freezeMs }); }
@@ -8635,6 +8712,7 @@ async function play() {
   for (const step of ['rest', 'score']) for (const { j, k } of ctxs) if (j[step]) { const did = await j[step](k); if (!alive()) return clean(ctxs); if (did) await beat(330); }
   if (!alive()) return clean(ctxs); await beat(160);
   const gain = Math.round(M.pts * M.mult), from = S.score, won = from + gain >= S.goal; await clash(gain, run); clean(ctxs); if (!alive()) return;
+  if (S.duel) return duelScored(gain, cs);
   S.total += gain; $('total').textContent = num(Math.round(S.total)); punch($('total'), 1.3, -3, 520); void roomReport();
   { // Según lo que pesa la mano frente al objetivo de la ronda: Gut! · Stark! · Wahnsinn!
     const q = gain / S.goal, tier = q >= 1 ? ['Wahnsinn!', 't3'] : q >= .6 ? ['Stark!', 't2'] : q >= .3 ? ['Gut!', 't1'] : null;
@@ -8760,7 +8838,7 @@ $('menu').addEventListener('click', (e) => {
 });
 document.addEventListener('pointerdown', (e) => { if ($('menu').open && !e.target.closest?.('#menu')) $('menu').open = false; });
 if (!effects) setFx(false);
-window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS, music };
+window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS, music, duel: { invited: duelInvited, pick: duelPick, demo: duelDemoStart, get state() { return duel; } } };
 document.fonts.ready.then(async () => { await boot(); await crt.on(); });
 
 // ═════════ Klaus-Laden: la tienda del casino. La regenta el Barkeeper Klaus ═════════
@@ -8945,6 +9023,156 @@ function handsPanel(on) {
     return `<li class="${lv ? 'up' : ''}"><i class="ico">${ICON[id]}</i><b lang="de">${de}</b><span>${es}</span><em>nivel ${lv + 1}</em><output><b>${pts + lv * u[0]}</b> × <b>${mult + lv * u[1]}</b></output></li>`;
   }).join('');
   P.querySelector('.key').focus({ preventScroll: true });
+}
+
+// ═════════ Kopf an Kopf: duelo de una «mano espejo» contra otro jugador de la sala ═════════
+// Retas a un rival y os jugáis puntos del ranking. Si acepta, al acabar la mano en curso cada uno juega, en su móvil,
+// una mano especial: las mismas 8 cartas y la misma pregunta (Mittel) para los dos, cada uno con sus Klaus y sus
+// niveles de jugada. Gana quien más puntos saca con esa mano. La partida de cada uno queda guardada y sigue después.
+//
+// La sala (servidor) es la que reparte el reto, decide quién gana y mueve los puntos: aquí solo se pinta y se juega.
+// `duelNet` es el puente: en una sala de verdad habla con /api/deck; con `?demo=duelo` un rival de mentira contesta.
+// `live`: la sala real aún no reparte duelos (falta el servidor). Mientras sea false, los rivales no se pueden retar y
+// el duelo solo se ve en la demo; así este código puede llegar a producción sin que un reto acabe en el rival de mentira.
+const DUEL = { stakes: [50, 100, 250], inviteMs: 20_000, level: 'mittel', live: false };
+/** Duelo de este jugador: { id, seed, stake, me, rival: { id, name, skin }, mine, role ('from' | 'to'), status, theirs, expiresAt }. */
+let duel = null, duelSnap = null, duelKs = [];
+
+const rngOf = (tag) => { let a = hashS(tag) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+/** La baraja del duelo: la misma para los dos, salga de la semilla del duelo. */
+function duelDeck(seed) {
+  const d = []; for (const s of Object.keys(SUITS)) for (let v = 2; v <= 14; v++) d.push({ id: ++uid, v, s, el: null, b: null });
+  const r = rngOf(`duel|deck|${seed}`); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d;
+}
+/** La pregunta del duelo: la misma para los dos, de los temas de la sala. */
+function duelQuestion(seed) {
+  const all = POOL[DUEL.level], mine = all.filter((q) => S.topics.includes(q.t)), list = mine.length ? mine : all;
+  return list[Math.floor(rngOf(`duel|q|${seed}`)() * list.length)];
+}
+
+// ───────── El reto: elegir rival y apuesta, recibirlo, esperar ─────────
+const swords = '<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#neon)" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8 30 30M8 8h7M8 8v7" stroke="#F2F1EE"/><path d="M40 8 18 30M40 8h-7M40 8v7" stroke="#F2F1EE"/><path d="M26 34l8-8M22 34l-8-8" stroke="#E9B949"/><path d="M33 33l7 7M15 33l-7 7" stroke="#FF3832"/></g></svg>';
+ICON.duel = swords;   // también sirve en los avisos y en el proyector
+/** Cuánto se puede apostar contra alguien: nadie se juega más de lo que tiene el que menos tiene (mínimo, la apuesta pequeña). */
+function duelCap(rival) {
+  const me = ROOM.view?.players.find((p) => p.id === ROOM.me?.id);
+  return Math.max(DUEL.stakes[0], Math.min(Math.max(me?.best ?? 0, Math.round(S.total)) + (me?.duel ?? 0), (rival?.best ?? 0) + (rival?.duel ?? 0)));
+}
+function duelPick(rival, anchor) {
+  if (duel || S.mode !== 'room') return; const P = $('duelPick'), cap = duelCap(rival);
+  P.innerHTML = `<p class="dp-h" id="duelPickT"><i class="ico">${swords}</i><span>Retar a <b>${esc(rival.name)}</b></span></p><p class="dp-s">Una mano espejo: las mismas cartas y la misma pregunta. Quien saque más se lleva los puntos.</p>
+    <div class="dp-row">${DUEL.stakes.map((v) => `<button class="key${v === 100 ? ' key-red' : ''}" type="button" data-stake="${v}"${v > cap ? ' disabled title="Uno de los dos no tiene tantos puntos"' : ''}>${v} <span>puntos</span></button>`).join('')}</div>
+    <button class="link" type="button" data-x>Ahora no</button>`;
+  P.hidden = false; const a = box(anchor ?? $('rivals')), g = gr(), w = P.offsetWidth;
+  P.style.left = `${clamp(a.cx - w / 2, 8, g.width - w - 8)}px`; P.style.top = `${clamp(a.y + a.h + 10, 8, g.height - P.offsetHeight - 8)}px`;
+  anim(P, [{ opacity: 0, translate: '0 -10px', scale: .94 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 240, easing: SPRING }); snd.up(4);
+  P.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return; P.hidden = true; if (b.hasAttribute('data-x')) return snd.down();
+    duelNet.challenge(rival, Number(b.dataset.stake)).catch((err) => toast('duel', esc(err.message), 'bad'));
+  };
+  P.querySelector('[data-stake]:not(:disabled)')?.focus({ preventScroll: true });
+}
+/** Tarjeta flotante del reto: no tapa la partida y se contesta con un toque. */
+function duelCard(html, ms, cls = '') {
+  const C = $('duelCard'); C.className = `duel-card ${cls}`; C.innerHTML = `<i class="ico">${swords}</i><div class="dc-t">${html}</div>${ms ? `<i class="dc-bar" style="animation-duration:${ms}ms"></i>` : ''}`; C.hidden = false;
+  anim(C, [{ opacity: 0, translate: '0 -40px', scale: .9 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 380, easing: SPRING }); return C;
+}
+const duelCardOff = () => { $('duelCard').hidden = true; };
+/** Te retan: Aceptar o Rechazar antes de que se acabe la barra. */
+function duelInvited(d) {
+  duel = { ...d, role: 'to' }; flash('#FF3832', .2, 420); shake(.25); snd.slam(.22); [0, 3, 7].forEach((n, i) => snd.tone(220 * 2 ** (n / 12), .2, .06, { at: i * .08, type: 'square' }));
+  const C = duelCard(`<b id="duelCardT"><span>${esc(d.rival.name)}</span> te reta</b><small>${num(d.stake)} puntos del ranking · una mano espejo</small><span class="dc-row"><button class="key key-ghost" type="button" data-no>Rechazar</button><button class="key key-red" type="button" data-yes>Aceptar</button></span>`, Math.max(0, d.expiresAt - Date.now()), 'incoming');
+  C.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const yes = b.hasAttribute('data-yes'); snd.key(); duelNet.answer(duel.id, yes); if (!yes) { duel = null; duelCardOff(); } else duelReady(); };
+  C.querySelector('[data-yes]').focus({ preventScroll: true });
+}
+/** Has retado tú: esperas la respuesta (y puedes retirarlo). */
+function duelSent(d) {
+  duel = { ...d, role: 'from' }; snd.whoosh(.35, .08);
+  const C = duelCard(`<b id="duelCardT">Retas a <span>${esc(d.rival.name)}</span></b><small>${num(d.stake)} puntos · esperando su respuesta…</small><span class="dc-row"><button class="link" type="button" data-cancel>Retirar el reto</button></span>`, Math.max(0, d.expiresAt - Date.now()));
+  C.onclick = (e) => { if (!e.target.closest('[data-cancel]')) return; duelNet.answer(duel.id, false); duel = null; duelCardOff(); snd.down(); };
+}
+/** Aceptado: empieza al acabar la mano que tengas a medias. */
+function duelReady() {
+  if (!duel) return; duel.status = 'live'; snd.good();
+  duelCard(`<b id="duelCardT">Duelo contra <span>${esc(duel.rival.name)}</span></b><small>${num(duel.stake)} puntos · empieza al acabar esta mano</small>`, 0, 'ready'); duelTryStart();
+}
+/** Rechazado o caducado. */
+function duelGone(text) { if (!duel || duel.played) return; duel = null; toast('duel', text, ''); duelCardOff(); }
+/** El duelo empieza en cuanto estás libre: en la apuesta, sin nada a medias. */
+function duelTryStart() { if (duel?.status === 'live' && !duel.played && S.phase === 'apuesta' && !S.busy && !S.going && $('end').hidden && !S.over) void duelPlay(); }
+
+// ───────── La mano espejo, en tu mesa ─────────
+async function duelPlay() {
+  const d = duel, run = S.run; d.played = 'playing'; S.busy = true; duelCardOff();
+  // Tu partida se guarda tal cual: las cartas bajan de la mesa y vuelven al terminar
+  duelSnap = { hand: S.hand, deck: S.deck, hands: S.hands, discards: S.discards, streak: S.streak, engelUsed: S.engelUsed };
+  S.hand.forEach((c, i) => { c.el.disabled = true; c.b.idle = 0; aim(c.b, { y: c.b.t.y + gr().height * .7, r: rnd(-25, 25) }); c.el.style.zIndex = 2 + i; });
+  S.sel.clear(); S.hand = []; S.deck = duelDeck(d.seed); S.bet = 0; spot(); S.hands = 1; S.discards = 0;
+  S.duel = { ...d, q: duelQuestion(d.seed) }; game.dataset.duel = 'on'; bg.want = [.75, .12, .1]; hud();
+  await duelIntro(d); if (run !== S.run) return;
+  phase('duelo'); await draw(8); if (run !== S.run) return; S.busy = false; void ask(DUEL.level);
+}
+/** Presentación: los dos nombres chocan y se explica en una línea qué pasa. */
+async function duelIntro(d) {
+  duelBoard(d); const D = $('duel'); D.dataset.mode = 'intro'; D.hidden = false;
+  $('duelK').textContent = `Kopf an Kopf · ${num(d.stake)} puntos`; slam($('duelT'), 'Duell!', { gap: 60, hit: .18 });
+  $('duelP').innerHTML = 'Las mismas 8 cartas y la misma pregunta para los dos. Cada uno con sus Klaus. <b>Quien saque más con esta mano se lleva los puntos.</b>';
+  $('duelBtns').innerHTML = ''; snd.clash(); flash('#FF3832', .25, 500); shake(.4);
+  if (effects) { anim($('vsMe'), [{ translate: '-60vw 0', rotate: '-12deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 620, easing: SPRING }); anim($('vsYou'), [{ translate: '60vw 0', rotate: '12deg' }, { translate: '0 0', rotate: '0deg' }], { duration: 620, easing: SPRING }); anim(D.querySelector('.vs-x'), [{ scale: 4, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 300, delay: 420, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'backwards' }); setTimeout(() => { const b = box(D.querySelector('.vs-x')); fx.ring(b.cx, b.cy, '#FF3832', 160, 9); fx.burst(b.cx, b.cy, ['#FF3832', '#E9B949', '#fff'], 36, 1.3); snd.slam(.3); }, 700); }
+  await sleep(effects ? 2600 : 900); D.hidden = true;
+}
+/** Las dos caras del duelo: tu Klaus y el del rival, nombres y (al final) puntos. */
+function duelBoard(d) {
+  duelKs.forEach((k) => k.destroy()); duelKs = [];
+  for (const [id, name, skin, score] of [['vsMe', 'Tú', S.jokers[0] ?? 'default', d.mine], ['vsYou', d.rival.name, d.rival.skin ?? 'default', d.theirs]]) {
+    const el = $(id); el.className = 'vs-p'; el.querySelector('b').textContent = name; el.querySelector('output').textContent = score == null ? '–' : num(score); el.querySelector('em').textContent = '';
+    try { duelKs.push(KlausWeb.create(el.querySelector('canvas'), { skin, state: 'idle', fps: 24, animations: effects })); } catch { /* sin Klaus */ }
+  }
+}
+/** play() llama aquí en vez de sumar a la ronda: la mano del duelo no cuenta para tu partida. */
+async function duelScored(gain, cs) {
+  const d = duel, run = S.run; if (!d) return; d.mine = gain; d.played = 'done'; S.busy = true; void duelNet.score(d.id, gain);
+  await sleep(effects ? 520 : 20); if (run !== S.run) return; throwAway([...cs.filter((c) => c.el.isConnected), ...S.hand]); readout(null);
+  await sleep(effects ? 380 : 10); if (run !== S.run) return; duelResult();
+}
+/** Resultado: tus puntos ya están; los del rival entran cuando termina. Luego el sello y los puntos que cambian de dueño. */
+function duelResult() {
+  const d = duel; if (!d) return; duelBoard(d); const D = $('duel'); D.dataset.mode = 'result'; D.hidden = false;
+  $('duelK').textContent = `Kopf an Kopf · ${num(d.stake)} puntos`; $('duelT').textContent = 'Duell'; $('duelBtns').innerHTML = '';
+  $('vsMe').querySelector('output').textContent = '0'; void countUp($('vsMe').querySelector('output'), d.mine, 700);
+  const waiting = () => { $('duelP').innerHTML = `<span class="wait-dots" aria-hidden="true"><i></i><i></i><i></i></span> ${esc(d.rival.name)} aún está jugando su mano…`; $('vsYou').querySelector('output').textContent = '…'; };
+  if (d.theirs == null) waiting(); else duelReveal();
+}
+/** Llega la puntuación del rival (o se acaba su tiempo): quién gana y qué pasa con los puntos. */
+async function duelReveal() {
+  const d = duel; if (!d || d.revealed || d.mine == null || d.theirs == null || $('duel').hidden) return; d.revealed = true;
+  const me = $('vsMe'), you = $('vsYou'); await countUp(you.querySelector('output'), d.theirs, 900); if (!duel) return;
+  const win = d.mine > d.theirs, tie = d.mine === d.theirs, [W, L] = win ? [me, you] : [you, me];
+  if (!tie) { W.classList.add('win'); L.classList.add('lose'); W.querySelector('em').textContent = win ? `+${num(d.stake)}` : `+${num(d.stake)}`; L.querySelector('em').textContent = `−${num(d.stake)}`; }
+  slam($('duelT'), tie ? 'Unentschieden' : win ? 'Gewonnen!' : 'Verloren', { gap: 55, hit: win ? .3 : .12 });
+  $('duelP').innerHTML = tie ? 'Empate: nadie gana ni pierde puntos.' : win ? `Te llevas <b>${num(d.stake)} puntos</b> de ${esc(d.rival.name)}. Suben en el ranking.` : `${esc(d.rival.name)} se lleva <b>${num(d.stake)} puntos</b> tuyos. ¡Revancha cuando quieras!`;
+  if (win) { snd.win(); flash('#E9B949', .3, 600); const b = box(me); fx.burst(b.cx, b.cy, ['#E9B949', '#FFE3A0', '#fff'], 60, 1.4); fx.ring(b.cx, b.cy, '#E9B949', 220, 10); duelKs[0]?.playState('celebrating', 2400); duelKs[1]?.playState('confused', 2400); const t = box($('total')); chipsFor(d.stake).slice(0, 8).forEach((v, i) => setTimeout(() => fly(v, box(you), t, 520), 300 + i * 70)); }
+  else if (!tie) { snd.lose(); crt.tear(260, .14); duelKs[0]?.playState('confused', 2400); duelKs[1]?.playState('celebrating', 2400); }
+  $('duelBtns').innerHTML = '<button class="key key-red" type="button" data-back>Seguir mi partida</button>'; $('duelBtns').querySelector('[data-back]').onclick = duelEnd; $('duelBtns').querySelector('[data-back]').focus({ preventScroll: true });
+}
+/** Vuelves a tu partida justo donde la dejaste. */
+function duelEnd() {
+  const s = duelSnap; $('duel').hidden = true; duelKs.forEach((k) => k.destroy()); duelKs = []; duel = null; S.duel = null; game.dataset.duel = ''; if (!s) return;
+  Object.assign(S, { deck: s.deck, hands: s.hands, discards: s.discards, streak: s.streak, engelUsed: s.engelUsed }); S.hand = s.hand.filter((c) => c.el?.isConnected);
+  S.hand.forEach((c) => { c.el.disabled = false; c.b.idle = 1; }); duelSnap = null; void toBet(false); layoutHand(); hud();
+}
+
+// ───────── Puente con la sala ─────────
+// Demo: http://localhost:5183/deck?demo=duelo · un rival de mentira (Ben) te reta y juega su mano en unos segundos.
+const duelDemo = {
+  async challenge(rival, stake) { duelSent({ id: 'demo', seed: `demo${Date.now()}`, stake, rival: { ...rival, skin: 'samurai' }, expiresAt: Date.now() + DUEL.inviteMs }); setTimeout(() => { if (duel?.id === 'demo') duelReady(); }, 2200); },
+  answer() { /* en la demo el rival siempre está listo */ },
+  async score(id) { setTimeout(() => { if (duel?.id !== id) return; duel.theirs = Math.round(60 + Math.random() * 380); void duelReveal(); }, 1800 + Math.random() * 2600); },
+};
+let duelNet = duelDemo;
+function duelDemoStart() {
+  startGame({ base: `demo${Math.random().toString(36).slice(2, 7)}`, topics: [], mode: 'solo' });
+  const wait = setInterval(() => { if (S.phase !== 'apuesta' || S.busy) return; clearInterval(wait); duelInvited({ id: 'demo', seed: `demo${Date.now()}`, stake: 100, rival: { id: 'ben', name: 'Ben', skin: 'samurai' }, expiresAt: Date.now() + DUEL.inviteMs }); }, 400);
 }
 
 })();</script>

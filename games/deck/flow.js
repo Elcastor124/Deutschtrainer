@@ -124,7 +124,7 @@ function ignite() {
 let bankShown = 110, bankTo = 110;
 loops.add((dt) => { if (bankShown === bankTo) return; const d = bankTo - bankShown; bankShown = Math.abs(d) < 1 || !effects ? bankTo : bankShown + d * Math.min(1, dt * 11); $('bankv').textContent = num(Math.round(bankShown)); });
 function hud() {
-  setScore(S.score); $('goal').textContent = num(S.goal); $('stage').textContent = `Ronda ${S.stage}${boss() ? ' · Prüfung' : ''}`; document.querySelector('.board').classList.toggle('boss', !!boss()); $('total').textContent = num(Math.round(S.total)); $('bar').setAttribute('aria-valuemax', S.goal);
+  setScore(S.score); $('goal').textContent = num(S.goal); $('stage').textContent = S.duel ? `Duell · ${S.duel.rival.name}` : `Ronda ${S.stage}${boss() ? ' · Prüfung' : ''}`; document.querySelector('.board').classList.toggle('boss', !!boss() && !S.duel); document.querySelector('.board').classList.toggle('duel-on', !!S.duel); $('duelStake').textContent = S.duel ? `${num(S.duel.stake)} puntos en juego` : ''; $('total').textContent = num(Math.round(S.total)); $('bar').setAttribute('aria-valuemax', S.goal);
   bankTo = S.bank - S.bet; $('betv').textContent = num(S.bet); $('deckv').textContent = S.deck.length;
   const left = S.bank - S.bet; document.querySelectorAll('#chips .chip').forEach((b) => { b.disabled = S.phase !== 'apuesta' || S.busy || left < (Number(b.dataset.v) || 1); });
   document.querySelectorAll('.ticket').forEach((b) => { b.disabled = S.busy || S.bet < Math.min(5, S.bank) || (boss()?.id === 'schwer' && b.dataset.l !== 'schwer'); });
@@ -183,7 +183,7 @@ function tickets() {
 }
 async function toBet(deal = true) {
   restore(); S.busy = true; S.leaving = false; S.level = null; S.max = 0; S.bet = Math.min(S.bank, 10); phase('apuesta'); bg.want = bg.rest; bg.heat = 0; tickets(); spot(true); readout(); hud();
-  const run = S.run; if (deal) await draw(); if (run !== S.run) return; S.busy = false; hud(); readout();
+  const run = S.run; if (deal) await draw(); if (run !== S.run) return; S.busy = false; hud(); readout(); duelTryStart();
 }
 /** La pregunta elegida se gira y se abre; las otras dos se caen de la mesa. */
 async function openTicket(id) {
@@ -198,17 +198,17 @@ const jag = () => Array.from({ length: 11 }, () => rnd(-6, 6));
 const poly = (b, j, off) => `polygon(0 0,${j.map((v, i) => `${(107 - b * 122 + v + off).toFixed(1)}% ${i * 10}%`).join(',')},0 100%)`;
 async function ask(id, frozen) {
   const l = LEVELS[id], run = S.run, so = Object.keys(SUITS); S.busy = true; hud(); if (!frozen && effects && S.phase === 'apuesta') { await openTicket(id); if (run !== S.run) return; }
-  const q = takeQ(id); S.level = id; S.q = q; S.lastBet = S.bet; S.sel.clear(); endDrag(); S.hand.forEach((c) => { c.b.hov = c.b.tx = c.b.ty = 0; }); phase('pregunta'); layoutHand(); readout(); S.busy = false; hud(); bg.want = l.tint; game.style.setProperty('--tint', `rgb(${l.tint.map((x) => Math.round(x * 255)).join(' ')})`);
+  const q = S.duel?.q ?? takeQ(id); S.level = id; S.q = q; S.lastBet = S.bet; S.sel.clear(); endDrag(); S.hand.forEach((c) => { c.b.hov = c.b.tx = c.b.ty = 0; }); phase('pregunta'); layoutHand(); readout(); S.busy = false; hud(); bg.want = l.tint; game.style.setProperty('--tint', `rgb(${l.tint.map((x) => Math.round(x * 255)).join(' ')})`);
   const F = $('fuse'); F.className = 'fuse'; F.innerHTML = Array.from({ length: l.max }, (_, i) => `<div class="fc${i < l.min ? ' safe' : ''}"><span class="ember"></span><span class="char"></span><span class="paper" style="color:${INK[so[i % 4]]}">${svgUse(so[i % 4])}</span></div>`).join('') + `<span class="secs" id="secs">${Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (S.hex?.bomb > 0 ? .55 : 1))}</span>`;
   const cs = [...F.querySelectorAll('.fc')]; cs.forEach((c) => { c.j = jag(); });
   $('qTopic').innerHTML = `<span lang="de">${l.de} · ${topicName(q)}</span> <span class="q-stake">${S.bet ? `con ${num(S.bet)} fichas en juego` : 'sin apuesta'}</span>`; $('qText').innerHTML = esc(q.p).replace(/_{2,}/, '<u>&nbsp;</u>'); $('qText').lang = q.es ? 'es' : 'de'; $('qText').classList.toggle('long', q.p.length > 60);
   const opts = q.f ? q.o.map((t, i) => ({ t, ok: i === q.a })) : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))), O = $('opts'); O.style.setProperty('--cols', q.cols ?? opts.length); O.style.setProperty('--mcols', q.cols ?? (opts.length === 3 ? 3 : 2));
   O.innerHTML = opts.map((o, i) => `<button class="opt" type="button" lang="de"><kbd aria-hidden="true">${i + 1}</kbd>${esc(o.t)}</button>`).join(''); const ob = [...O.children]; ob.forEach((b, i) => { b.ok = opts[i].ok; b.onclick = () => answer(b); });
   if (effects && !frozen) { $('sceneQ').animate([{ transform: 'perspective(900px) rotateY(-88deg) scale(1.1)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); cs.forEach((c, i) => { anim(c, [{ scale: 0, rotate: '-40deg' }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 130 + i * 58, easing: SPRING, fill: 'backwards' }); setTimeout(() => run === S.run && snd.up(i), 150 + i * 58); }); ob.forEach((b, i) => anim(b, [{ translate: '0 40px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, delay: 190 + i * 50, easing: SPRING, fill: 'backwards' })); }
-  const bomb = S.hex?.bomb > 0; if (bomb) S.hex.bomb--; const fog = S.hex?.fog > 0; if (fog) S.hex.fog--;
+  const bomb = !S.duel && S.hex?.bomb > 0; if (bomb) S.hex.bomb--; const fog = !S.duel && S.hex?.fog > 0; if (fog) S.hex.fog--;
   O.classList.toggle('fog', fog); if (fog) setTimeout(() => { if (run === S.run) { O.classList.remove('fog'); snd.whoosh(.3, .06); } }, 3000);
   if (bomb || fog) $('qTopic').insertAdjacentHTML('beforeend', ` <span class="q-hex">${bomb ? '<span lang="de">Zeitbombe</span>: mecha rápida' : ''}${bomb && fog ? ' · ' : ''}${fog ? '<span lang="de">Nebel</span>: respuestas tapadas 3 s' : ''}</span>`);
-  const secs = Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (bomb ? .55 : 1)), T = secs * 1000, nb = l.max - l.min, a = T * .22, seg = (T * .86 - a) / nb, me = fuse = { left: l.max, done: false, t0: Infinity, extra: 0, lit: false };
+  const secs = Math.round(l.secs * (boss()?.id === 'mecha' && !S.duel ? .55 : 1) * (bomb ? .55 : 1)), T = secs * 1000, nb = l.max - l.min, a = T * .22, seg = (T * .86 - a) / nb, me = fuse = { left: l.max, done: false, t0: Infinity, extra: 0, lit: false };
   const alive = () => run === S.run && fuse === me && !me.done && S.phase === 'pregunta';
   (async () => { // los Klaus que actúan al salir la pregunta; la mecha prende después
     if (!frozen) { await sleep(effects ? 560 : 60); for (const j of ROWK) if (j.question && alive()) await j.question({ fuse: F, opts: ob, alive, at: () => box(j.el), jolt: () => jolt(j), freeze: (ms) => { me.extra += ms; me.thaw = () => j.thaw({ fuse: F }); }, ms: j.freezeMs }); }
@@ -292,6 +292,7 @@ async function play() {
   for (const step of ['rest', 'score']) for (const { j, k } of ctxs) if (j[step]) { const did = await j[step](k); if (!alive()) return clean(ctxs); if (did) await beat(330); }
   if (!alive()) return clean(ctxs); await beat(160);
   const gain = Math.round(M.pts * M.mult), from = S.score, won = from + gain >= S.goal; await clash(gain, run); clean(ctxs); if (!alive()) return;
+  if (S.duel) return duelScored(gain, cs);
   S.total += gain; $('total').textContent = num(Math.round(S.total)); punch($('total'), 1.3, -3, 520); void roomReport();
   { // Según lo que pesa la mano frente al objetivo de la ronda: Gut! · Stark! · Wahnsinn!
     const q = gain / S.goal, tier = q >= 1 ? ['Wahnsinn!', 't3'] : q >= .6 ? ['Stark!', 't2'] : q >= .3 ? ['Gut!', 't1'] : null;
@@ -417,5 +418,5 @@ $('menu').addEventListener('click', (e) => {
 });
 document.addEventListener('pointerdown', (e) => { if ($('menu').open && !e.target.closest?.('#menu')) $('menu').open = false; });
 if (!effects) setFx(false);
-window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS, music };
+window.__deck = { S, ask, answer, play, end, next, shop, startGame, goHome, renderKlaus, roomAct, roomReport, handsPanel, ROOM, POOL, KLAUS, music, duel: { invited: duelInvited, pick: duelPick, demo: duelDemoStart, get state() { return duel; } } };
 document.fonts.ready.then(async () => { await boot(); await crt.on(); });

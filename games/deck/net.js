@@ -135,8 +135,10 @@ function rivals(v, r) {
   if (i < 0 || ps.length < 2 || S.over === 'room' || S.mode !== 'room') { el.hidden = true; lastRank = null; return; }
   const mine = Math.max(ps[i].best, Math.round(S.total)), up = ps[i - 1], dn = ps[i + 1];
   const gap = (n) => (n > 0 ? num(n) : '¡ya!');
-  const html = (up ? `<span class="rv rv-up" title="Va justo delante"><i>▲</i><b>${esc(up.name)}</b><em>${gap(up.best - mine)}</em></span>` : `<span class="rv rv-top"><i>★</i><b>Vas primero</b></span>`)
-    + (dn ? `<span class="rv rv-dn" title="Va justo detrás"><i>▼</i><b>${esc(dn.name)}</b><em>${num(Math.max(0, mine - dn.best))}</em></span>` : '');
+  // Cada rival es un botón: tocarlo abre el reto a duelo (Kopf an Kopf)
+  const tag = DUEL.live ? 'button' : 'span', btn = (p) => (DUEL.live ? ` type="button" data-rival="${esc(p.id)}"` : '');
+  const html = (up ? `<${tag} class="rv rv-up"${btn(up)} ${DUEL.live ? `aria-label="${esc(up.name)} va justo delante. Retar a duelo"` : 'title="Va justo delante"'}><i>▲</i><b>${esc(up.name)}</b><em>${gap(up.best - mine)}</em>${DUEL.live ? '<span class="rv-sw" aria-hidden="true">⚔</span>' : ''}</${tag}>` : `<span class="rv rv-top"><i>★</i><b>Vas primero</b></span>`)
+    + (dn ? `<${tag} class="rv rv-dn"${btn(dn)} ${DUEL.live ? `aria-label="${esc(dn.name)} va justo detrás. Retar a duelo"` : 'title="Va justo detrás"'}><i>▼</i><b>${esc(dn.name)}</b><em>${num(Math.max(0, mine - dn.best))}</em>${DUEL.live ? '<span class="rv-sw" aria-hidden="true">⚔</span>' : ''}</${tag}>` : '');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; el.hidden = false; }
   if (lastRank !== null && r !== lastRank && S.phase !== 'inicio') {
     const b = box(el);
@@ -301,6 +303,8 @@ function openScreen(code, key) {
 // ───────── Arranque y botones del inicio ─────────
 document.addEventListener('click', (e) => {
   if (e.target.closest?.('[data-music]')) { music.set(!music.on); snd.key(); return; }
+  const rv = e.target.closest?.('[data-rival]'); if (rv) { const p = ROOM.view?.players.find((x) => x.id === rv.dataset.rival); if (p) duelPick(p, rv); return; }
+  if (!$('duelPick').hidden && !e.target.closest?.('#duelPick')) $('duelPick').hidden = true;
   const b = e.target.closest?.('[data-h]'); if (!b) return; const h = b.dataset.h;
   if (h === 'solo') topicsView('solo'); else if (h === 'create') topicsView('create'); else if (h === 'join') homeView('join'); else if (h === 'back') homeView('main');
   else if (h === 'rules') rules(true); else if (h === 'close-rules') { rules(false); LS.set('dd:rules', 1); } else if (h === 'home') goHome(); else if (h === 'close-hands') handsPanel(false);
@@ -315,5 +319,6 @@ async function boot() {
   if (sala && last?.code === sala && last.token) {
     try { await api(`room/${sala}`); if (ROOM.view.players.some((p) => p.id === last.id)) return enterRoom(sala, last); } catch { /* sala caducada */ }
   }
+  if (q.get('demo') === 'duelo') { LS.set('dd:rules', 1); return duelDemoStart(); }
   if (!LS.get('dd:rules') && !sala) setTimeout(() => rules(true), 600);
 }

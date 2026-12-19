@@ -109,7 +109,7 @@ function build() {
   const musicFile = join(ROOT, 'public', 'deck', 'music', 'music.json');
   const music = existsSync(musicFile) ? JSON.parse(readFileSync(musicFile, 'utf8')) : null;
   const data = `const MUSIC = ${JSON.stringify(music)};\nconst SKINDEF = ${JSON.stringify(skins)};\nconst POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\n`;
-  const js = ['core.js', 'cards.js', 'jokers.js', 'klaus.js', 'net.js', 'flow.js', 'shop.js'].map(read).join('\n');
+  const js = ['core.js', 'cards.js', 'jokers.js', 'klaus.js', 'net.js', 'flow.js', 'shop.js', 'duel.js'].map(read).join('\n');
   const html = read('index.html')
     .replace('/*FONTS*/', () => fonts)
     .replace('/*CSS*/', () => read('style.css'))
