@@ -14,10 +14,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** Cola de cada nivel: solo los temas elegidos, alternando temas y sin repetir hasta agotarla. */
 function buildQueues() {
   for (const lvl of Object.keys(LEVELS)) {
+    // Siempre de los temas elegidos: si de un nivel hay pocas, se completa con el nivel vecino de esos mismos temas
+    // (Satzbau, p. ej., solo tiene Schwer). Solo si no hay ninguna de esos temas se usa todo el nivel.
     const r = seeded(`q:${lvl}`), mine = (l) => POOL[l].filter((q) => S.topics.includes(q.t));
+    const near = { leicht: ['mittel', 'schwer'], mittel: ['leicht', 'schwer'], schwer: ['mittel', 'leicht'] }[lvl];
     let list = mine(lvl);
-    if (lvl === 'schwer' && list.length < 24) list = list.concat(mine('mittel').filter((q) => q.o.length >= 3 && !q.f));
-    if (list.length < 8) list = list.concat(mine(lvl === 'leicht' ? 'mittel' : 'leicht'));
+    for (const other of near) if (list.length < (lvl === 'schwer' ? 24 : 8)) list = list.concat(mine(other).filter((q) => lvl !== 'schwer' || (q.o.length >= 3 && !q.f)));
     if (!list.length) list = POOL[lvl];
     const by = {}; for (const q of shuffle(list, r)) (by[q.t] ??= []).push(q);
     const order = shuffle(Object.keys(by), r), out = [];

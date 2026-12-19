@@ -499,8 +499,13 @@ html.still :is(.home-suits i, .hcard.card, .home-t > span:last-child, .wait-dots
 .tcat-h { display: flex; align-items: baseline; gap: 8px; } .tcat-h b { font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dt-gold); } .tcat-h span { font-size: .78rem; color: var(--dt-muted); } .tcat-h .link { margin-left: auto; padding: 2px 6px; font-size: .78rem; }
 .tcat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 46%), 1fr)); gap: 6px; }
 .topic { display: grid; gap: 2px; align-content: start; padding: 10px 12px; border-radius: 12px; border: 0; cursor: pointer; background: #1d1d1b; box-shadow: 0 0 0 1px var(--dt-hair-2); transition: background .15s, transform .15s; }
-.topic { position: relative; } .topic b { font-size: .95rem; padding-right: 2.4em; } .topic span { font-size: .72rem; color: var(--dt-muted); line-height: 1.25; }
-.topic em { position: absolute; top: 9px; right: 10px; font: 900 .78rem/1 var(--dot); font-style: normal; color: var(--dt-muted); } .topic[aria-pressed='true'] em { color: #4a3a12; }
+.topic { position: relative; } .topic > b { font-size: .95rem; } .topic span { font-size: .72rem; color: var(--dt-muted); line-height: 1.25; }
+/* Cuántas preguntas hay de cada dificultad en ese tema (colores de los billetes: Leicht verde, Mittel oro, Schwer rojo) */
+.tlv { display: flex; gap: 8px; margin-top: 4px; }
+.tlv i { display: inline-flex; align-items: baseline; gap: 3px; font: 900 .74rem/1 var(--dot); font-style: normal; color: var(--dt-paper-2); }
+.tlv i b { font: 800 .62rem/1 var(--sans); padding: 2px 4px; border-radius: 4px; color: #121211; }
+.tlv-leicht b { background: var(--dt-ok); } .tlv-mittel b { background: var(--dt-gold); } .tlv-schwer b { background: #ff6b66; }
+.topic[aria-pressed='true'] .tlv i { color: #3a2e0e; }
 .topic[aria-pressed='true'] { background: var(--dt-gold); color: #121211; box-shadow: 0 3px 0 var(--dt-gold-deep); }
 .topic[aria-pressed='true'] span { color: #4a3a12; }
 .topic-all { background: transparent; box-shadow: 0 0 0 1px dashed var(--dt-hair-2); box-shadow: inset 0 0 0 1px var(--dt-hair-2); }

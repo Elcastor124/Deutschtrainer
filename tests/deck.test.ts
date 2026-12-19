@@ -228,6 +228,12 @@ describe('bolsa de preguntas del juego', () => {
     for (const t of Object.keys(GROUPS)) expect(all.filter((q) => q.t === t).length).toBeGreaterThan(40);
     expect(pool.mittel.some((q: { p: string }) => /am ___|als/.test(q.p))).toBe(true);
   });
+  it('la página del juego está al día con el banco común (si falla: npm run deck)', () => {
+    // Todo ejercicio o tema nuevo del banco tiene que salir en el Deck: la bolsa de la página es la que da el banco ahora
+    const html = readFileSync(join('public', 'deck', 'index.html'), 'utf8');
+    const embedded = JSON.parse(/const POOL = (\{.*?\});\n/s.exec(html)![1]);
+    expect(embedded).toEqual(JSON.parse(JSON.stringify(buildPool())));
+  });
   it('la página del juego existe y lleva la bolsa dentro', () => {
     const file = join('public', 'deck', 'index.html');
     expect(existsSync(file)).toBe(true);

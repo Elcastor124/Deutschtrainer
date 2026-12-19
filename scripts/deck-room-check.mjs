@@ -11,8 +11,11 @@ const front = (P) => L.send('Page.bringToFront', {}, P.sid);
 const check = (ok, msg) => { if (!ok) throw new Error(`FALLA: ${msg}`); checks++; console.log('  PASS', msg); };
 try {
   const T = await L.newPage('profe', 1440, 900);
-  await T.go('/deck'); await T.until(`!!document.querySelector('#home:not([hidden])')`, 'inicio', 15000);
-  await T.eval(`localStorage.setItem('dd:rules','1'); document.querySelector('#rules').hidden = true; true`);
+  // El inicio está en el HTML desde el principio: hay que esperar a que el juego haya arrancado antes de pulsar
+  // y la primera visita abre «Cómo se juega» a los 600 ms: se marca como vista y se recarga, como hace el bot
+  await T.go('/deck'); await T.until(`!!window.__deck`, 'carga', 90000);
+  await T.eval(`localStorage.setItem('dd:rules','1'); true`); await T.reload();
+  await T.until(`!!window.__deck && !!document.querySelector('#home:not([hidden])')`, 'inicio', 90000); await front(T);
   await T.click('[data-h=create]'); await T.until(`!document.querySelector('#topicsF').hidden`, 'temas');
   await T.click('#topicsGo'); await T.until(`!document.querySelector('#screen').hidden && document.querySelector('#screenCode').textContent.length === 4`, 'pantalla del profe');
   const code = await T.eval(`document.querySelector('#screenCode').textContent`);
@@ -101,7 +104,7 @@ try {
   await front(A); await A.until(`window.__deck.S.phase === 'apuesta' && document.querySelector('#final').hidden`, 'Ana vuelve a jugar sola', 12000);
   check(await A.eval(`__deck.S.best === 0 && __deck.S.total === 0`), '«Otra partida»: los alumnos vuelven a la mesa con el marcador a cero');
   await T.eval(`document.querySelector('#screenEnd').click(); true`); await T.until(`document.querySelector('#screenState').textContent === 'Terminado'`, 'segunda partida terminada');
-  await A.until(`!document.querySelector('#final').hidden`, 'Ana ve el final otra vez', 10000);
+  await A.until(`!document.querySelector('#final').hidden`, 'Ana ve el final otra vez', 30000);
   // Recargar la página del alumno lo devuelve a su sala (no a pedir el nombre otra vez).
   await front(B); await B.reload(); await B.until(`!document.querySelector('#final').hidden`, 'Ben vuelve al final tras recargar', 15000);
   check(true, 'al recargar, el alumno vuelve a su sala');

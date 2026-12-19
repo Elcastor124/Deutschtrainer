@@ -60,11 +60,14 @@ function stopGame() { clear(); phase('inicio'); $('klauses').innerHTML = ''; }
 let pickTopics = (LS.get('dd:topics') ?? []).filter((t) => GROUPS[t]), pickMin = 15;
 if (!pickTopics.length) pickTopics = Object.keys(GROUPS);
 function topicChips() {
-  // Los mismos temas y categorías que la práctica y los otros juegos, con cuántas preguntas tiene cada uno aquí
-  const n = {}; for (const l of Object.values(POOL)) for (const q of l) n[q.t] = (n[q.t] ?? 0) + 1;
+  // Los mismos temas y categorías que la práctica y los otros juegos (salen del banco común: un tema nuevo aparece
+  // solo), con cuántas preguntas tiene cada uno aquí, separadas por dificultad: Leicht · Mittel · Schwer
+  const n = {}, all = { leicht: 0, mittel: 0, schwer: 0 };
+  for (const [lvl, l] of Object.entries(POOL)) for (const q of l) { (n[q.t] ??= { leicht: 0, mittel: 0, schwer: 0 })[lvl]++; all[lvl]++; }
+  const lv = (c) => `<span class="tlv">${['leicht', 'mittel', 'schwer'].map((k) => `<i class="tlv-${k}" title="${LEVELS[k].de}: ${num(c?.[k] ?? 0)} preguntas"><b>${LEVELS[k].de[0]}</b>${num(c?.[k] ?? 0)}</i>`).join('')}</span>`;
   const T = $('topics');
-  T.innerHTML = CATS.map((c) => `<div class="tcat"><p class="tcat-h"><b lang="de">${c.de}</b><span>${c.es}</span><button type="button" class="link tcat-all" data-c="${c.id}">Todos</button></p><div class="tcat-list">${c.topics.map((t) => `<button type="button" class="topic" data-t="${t}" aria-pressed="${pickTopics.includes(t)}"><b lang="de">${GROUPS[t].de}</b><span>${GROUPS[t].es}</span><em>${num(n[t] ?? 0)}</em></button>`).join('')}</div></div>`).join('')
-    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos los temas</b><span>o ninguno</span><em>${num(Object.values(n).reduce((a, b) => a + b, 0))}</em></button>`;
+  T.innerHTML = CATS.map((c) => `<div class="tcat"><p class="tcat-h"><b lang="de">${c.de}</b><span>${c.es}</span><button type="button" class="link tcat-all" data-c="${c.id}">Todos</button></p><div class="tcat-list">${c.topics.map((t) => `<button type="button" class="topic" data-t="${t}" aria-pressed="${pickTopics.includes(t)}"><b lang="de">${GROUPS[t].de}</b><span>${GROUPS[t].es}</span>${lv(n[t])}</button>`).join('')}</div></div>`).join('')
+    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos los temas</b><span>o ninguno</span>${lv(all)}</button>`;
   const paint = () => { T.querySelectorAll('.topic[data-t]').forEach((x) => x.dataset.t !== '*' && x.setAttribute('aria-pressed', pickTopics.includes(x.dataset.t))); $('topicsErr').textContent = ''; };
   T.onclick = (e) => {
     const c = e.target.closest('[data-c]'), b = e.target.closest('.topic'); if (!c && !b) return; snd.key();

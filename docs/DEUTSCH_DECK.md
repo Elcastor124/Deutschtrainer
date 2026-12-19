@@ -65,7 +65,16 @@ un juego de clase, no un examen; un alumno con conocimientos técnicos podría i
 `npm run deck` (y `npm run build`) genera `public/deck/index.html` con `scripts/build-deck.mjs`. El Deck usa **el banco
 común** (`server/bank`), el mismo de la práctica, BlackCard y Wort-Jenga, y **los mismos temas** (15, sin la lectura,
 en las cuatro categorías del selector de la web: Verben · Kasus · Satzbau · Wortschatz). Al crear una partida o una sala
-se eligen por categoría o uno a uno, y cada tema enseña cuántas preguntas tiene en el juego.
+se eligen por categoría o uno a uno, y cada tema enseña cuántas preguntas tiene en el juego de cada dificultad
+(Leicht · Mittel · Schwer).
+
+**Lo nuevo del banco entra solo.** Un ejercicio nuevo en `server/bank` o un tema nuevo (en `shared/rules.ts` y su
+categoría en `src/components/topic-groups.ts`) aparece en el Deck y en sus salas sin tocar el juego: la bolsa, los temas
+del selector y los que acepta el servidor salen del banco. Basta con `npm run deck` (lo hace `npm run build` al
+desplegar). Si alguien cambia el banco y no regenera la página, falla un test de `tests/deck.test.ts`.
+
+Cada billete saca preguntas de su dificultad dentro de los temas elegidos; si de un tema no hay de ese nivel (Satzbau,
+por ejemplo, solo tiene Schwer), se completa con el nivel vecino de esos mismos temas, nunca con otros temas.
 
 - Por dificultad: easy → Leicht, medium → Mittel, hard/special → Schwer. Las de dos opciones, solo en Leicht.
 - Lo que no es opción múltiple se convierte (`scripts/deck-convert.mjs`), porque en el juego se contesta con botones:

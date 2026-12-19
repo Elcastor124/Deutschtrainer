@@ -512,8 +512,13 @@ html.still :is(.home-suits i, .hcard.card, .home-t > span:last-child, .wait-dots
 .tcat-h { display: flex; align-items: baseline; gap: 8px; } .tcat-h b { font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dt-gold); } .tcat-h span { font-size: .78rem; color: var(--dt-muted); } .tcat-h .link { margin-left: auto; padding: 2px 6px; font-size: .78rem; }
 .tcat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 46%), 1fr)); gap: 6px; }
 .topic { display: grid; gap: 2px; align-content: start; padding: 10px 12px; border-radius: 12px; border: 0; cursor: pointer; background: #1d1d1b; box-shadow: 0 0 0 1px var(--dt-hair-2); transition: background .15s, transform .15s; }
-.topic { position: relative; } .topic b { font-size: .95rem; padding-right: 2.4em; } .topic span { font-size: .72rem; color: var(--dt-muted); line-height: 1.25; }
-.topic em { position: absolute; top: 9px; right: 10px; font: 900 .78rem/1 var(--dot); font-style: normal; color: var(--dt-muted); } .topic[aria-pressed='true'] em { color: #4a3a12; }
+.topic { position: relative; } .topic > b { font-size: .95rem; } .topic span { font-size: .72rem; color: var(--dt-muted); line-height: 1.25; }
+/* Cuántas preguntas hay de cada dificultad en ese tema (colores de los billetes: Leicht verde, Mittel oro, Schwer rojo) */
+.tlv { display: flex; gap: 8px; margin-top: 4px; }
+.tlv i { display: inline-flex; align-items: baseline; gap: 3px; font: 900 .74rem/1 var(--dot); font-style: normal; color: var(--dt-paper-2); }
+.tlv i b { font: 800 .62rem/1 var(--sans); padding: 2px 4px; border-radius: 4px; color: #121211; }
+.tlv-leicht b { background: var(--dt-ok); } .tlv-mittel b { background: var(--dt-gold); } .tlv-schwer b { background: #ff6b66; }
+.topic[aria-pressed='true'] .tlv i { color: #3a2e0e; }
 .topic[aria-pressed='true'] { background: var(--dt-gold); color: #121211; box-shadow: 0 3px 0 var(--dt-gold-deep); }
 .topic[aria-pressed='true'] span { color: #4a3a12; }
 .topic-all { background: transparent; box-shadow: 0 0 0 1px dashed var(--dt-hair-2); box-shadow: inset 0 0 0 1px var(--dt-hair-2); }
@@ -8160,11 +8165,14 @@ function stopGame() { clear(); phase('inicio'); $('klauses').innerHTML = ''; }
 let pickTopics = (LS.get('dd:topics') ?? []).filter((t) => GROUPS[t]), pickMin = 15;
 if (!pickTopics.length) pickTopics = Object.keys(GROUPS);
 function topicChips() {
-  // Los mismos temas y categorías que la práctica y los otros juegos, con cuántas preguntas tiene cada uno aquí
-  const n = {}; for (const l of Object.values(POOL)) for (const q of l) n[q.t] = (n[q.t] ?? 0) + 1;
+  // Los mismos temas y categorías que la práctica y los otros juegos (salen del banco común: un tema nuevo aparece
+  // solo), con cuántas preguntas tiene cada uno aquí, separadas por dificultad: Leicht · Mittel · Schwer
+  const n = {}, all = { leicht: 0, mittel: 0, schwer: 0 };
+  for (const [lvl, l] of Object.entries(POOL)) for (const q of l) { (n[q.t] ??= { leicht: 0, mittel: 0, schwer: 0 })[lvl]++; all[lvl]++; }
+  const lv = (c) => `<span class="tlv">${['leicht', 'mittel', 'schwer'].map((k) => `<i class="tlv-${k}" title="${LEVELS[k].de}: ${num(c?.[k] ?? 0)} preguntas"><b>${LEVELS[k].de[0]}</b>${num(c?.[k] ?? 0)}</i>`).join('')}</span>`;
   const T = $('topics');
-  T.innerHTML = CATS.map((c) => `<div class="tcat"><p class="tcat-h"><b lang="de">${c.de}</b><span>${c.es}</span><button type="button" class="link tcat-all" data-c="${c.id}">Todos</button></p><div class="tcat-list">${c.topics.map((t) => `<button type="button" class="topic" data-t="${t}" aria-pressed="${pickTopics.includes(t)}"><b lang="de">${GROUPS[t].de}</b><span>${GROUPS[t].es}</span><em>${num(n[t] ?? 0)}</em></button>`).join('')}</div></div>`).join('')
-    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos los temas</b><span>o ninguno</span><em>${num(Object.values(n).reduce((a, b) => a + b, 0))}</em></button>`;
+  T.innerHTML = CATS.map((c) => `<div class="tcat"><p class="tcat-h"><b lang="de">${c.de}</b><span>${c.es}</span><button type="button" class="link tcat-all" data-c="${c.id}">Todos</button></p><div class="tcat-list">${c.topics.map((t) => `<button type="button" class="topic" data-t="${t}" aria-pressed="${pickTopics.includes(t)}"><b lang="de">${GROUPS[t].de}</b><span>${GROUPS[t].es}</span>${lv(n[t])}</button>`).join('')}</div></div>`).join('')
+    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos los temas</b><span>o ninguno</span>${lv(all)}</button>`;
   const paint = () => { T.querySelectorAll('.topic[data-t]').forEach((x) => x.dataset.t !== '*' && x.setAttribute('aria-pressed', pickTopics.includes(x.dataset.t))); $('topicsErr').textContent = ''; };
   T.onclick = (e) => {
     const c = e.target.closest('[data-c]'), b = e.target.closest('.topic'); if (!c && !b) return; snd.key();
@@ -8445,10 +8453,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** Cola de cada nivel: solo los temas elegidos, alternando temas y sin repetir hasta agotarla. */
 function buildQueues() {
   for (const lvl of Object.keys(LEVELS)) {
+    // Siempre de los temas elegidos: si de un nivel hay pocas, se completa con el nivel vecino de esos mismos temas
+    // (Satzbau, p. ej., solo tiene Schwer). Solo si no hay ninguna de esos temas se usa todo el nivel.
     const r = seeded(`q:${lvl}`), mine = (l) => POOL[l].filter((q) => S.topics.includes(q.t));
+    const near = { leicht: ['mittel', 'schwer'], mittel: ['leicht', 'schwer'], schwer: ['mittel', 'leicht'] }[lvl];
     let list = mine(lvl);
-    if (lvl === 'schwer' && list.length < 24) list = list.concat(mine('mittel').filter((q) => q.o.length >= 3 && !q.f));
-    if (list.length < 8) list = list.concat(mine(lvl === 'leicht' ? 'mittel' : 'leicht'));
+    for (const other of near) if (list.length < (lvl === 'schwer' ? 24 : 8)) list = list.concat(mine(other).filter((q) => lvl !== 'schwer' || (q.o.length >= 3 && !q.f)));
     if (!list.length) list = POOL[lvl];
     const by = {}; for (const q of shuffle(list, r)) (by[q.t] ??= []).push(q);
     const order = shuffle(Object.keys(by), r), out = [];
