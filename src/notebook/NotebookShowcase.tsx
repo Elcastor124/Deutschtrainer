@@ -2,20 +2,24 @@
 // El 3D va detrás; delante, un botón por tapa con su nombre (ratón o teclado): encima = se acerca, brilla y entreabre la tapa;
 // pulsar = saltito y se elige esa tapa. Sin WebGL quedan los botones con los nombres.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { SKINS, skinColors, type SkinId } from './skins.ts';
+import { SKINS as ALL_SKINS, skinColors, type Skin, type SkinId } from './skins.ts';
 import type { Showcase } from './scene3d.ts';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CELL = 160; // ancho mínimo de cada celda (px)
 
-export function NotebookShowcase({ current, onPick }: { current: SkinId; onPick: (id: SkinId) => void }) {
+/** `only` + `cell`: lupa para revisar unas pocas tapas en grande (/preview/libreta?tapas=fuego,kernel). */
+export function NotebookShowcase({ current, onPick, only, cell = CELL }: { current: SkinId; onPick: (id: SkinId) => void; only?: Skin[]; cell?: number }) {
+  const SKINS = only?.length ? only : ALL_SKINS;
   const box = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const sc = useRef<Showcase | null>(null);
   const [cols, setCols] = useState(6);
+  // La escena 3D llega más tarde (import dinámico): al crearla usa las columnas de AHORA, no las del primer render.
+  const colsRef = useRef(cols); colsRef.current = cols;
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
-    const fit = () => setCols(Math.max(2, Math.min(SKINS.length, Math.floor(el.clientWidth / CELL))));
+    const fit = () => setCols(Math.max(2, Math.min(SKINS.length, Math.floor(el.clientWidth / cell))));
     fit();
     const ro = new ResizeObserver(() => { fit(); sc.current?.resize(); }); ro.observe(el);
     return () => ro.disconnect();
@@ -25,7 +29,7 @@ export function NotebookShowcase({ current, onPick }: { current: SkinId; onPick:
     import('./scene3d.ts').then(({ createShowcase }) => {
       if (!live || !canvas.current) return;
       sc.current = createShowcase(canvas.current, SKINS.map((skin) => ({ skin, colors: skinColors(skin) })), { reduced: reduced() });
-      sc.current.columns(cols);
+      sc.current.columns(colsRef.current);
     }).catch(() => { /* sin WebGL: solo los botones */ });
     return () => { live = false; sc.current?.dispose(); sc.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
