@@ -289,9 +289,29 @@ export function NotebookPanel({ onClose, initialSlot, loginHref = '/entrar', hid
     else if (!typing && e.key === 'PageUp') goPage(pageIdx - 1);
     else if (!typing && !mod && !e.altKey && TOOLS.some((x) => x.key === e.key.toUpperCase())) setTool(TOOLS.find((x) => x.key === e.key.toUpperCase())!.id);
     else done = false;
-    if (done) { e.preventDefault(); e.stopPropagation(); }
+    if (done) e.preventDefault();
+    // Ninguna tecla sale de la libreta: escribir aquí no debe pasar diapositivas ni disparar atajos de la página de debajo
+    // (las presentaciones usan flechas, espacio, D, P, N…).
+    e.stopPropagation();
   }
   useEffect(() => { if (!hidden) (root.current?.querySelector('.nb-canvas') as HTMLElement | null)?.focus(); }, [phase, hidden, model]);
+  // Con la libreta abierta, la página de debajo no recibe teclas: si una tecla no va a la libreta (el foco se quedó en la
+  // página), se detiene antes de llegar a nadie (fase de captura en window) y el foco vuelve a la libreta. Así no pasan
+  // diapositivas ni se abren los atajos de las presentaciones (D, P, N, flechas, espacio…) mientras se escribe.
+  useEffect(() => {
+    if (hidden) return;
+    const guard = (e: KeyboardEvent) => {
+      const el = root.current;
+      if (!el || (e.target instanceof Node && el.contains(e.target))) return;
+      e.stopPropagation();
+      if (e.type === 'keydown') {
+        if (e.key !== 'Tab') e.preventDefault();
+        (el.querySelector('.nb-canvas') as HTMLElement | null)?.focus();
+      }
+    };
+    for (const t of ['keydown', 'keyup', 'keypress'] as const) addEventListener(t, guard, true);
+    return () => { for (const t of ['keydown', 'keyup', 'keypress'] as const) removeEventListener(t, guard, true); };
+  }, [hidden]);
 
   const pageLabel = open && page ? `Página ${pageIdx + 1} de ${pages.length} de la libreta ${slot + 1}${open.title ? ` «${open.title}»` : ''}. ${model ? `${model.ops.length} elementos.` : 'Cargando.'} Dibuja con el ratón, el lápiz o el dedo; Intro añade un texto.` : 'Libreta';
   const tools = phase === 'ready' && !!open && !!model;
@@ -345,7 +365,7 @@ export function NotebookPanel({ onClose, initialSlot, loginHref = '/entrar', hid
   // Portal a <body>: fuera de las capas animadas de la página (un `position: fixed` dentro de un `transform` quedaría atrapado).
   // La capa no captura el puntero: solo la hoja, las pestañas y la barra; el resto de la pantalla sigue siendo usable.
   return createPortal(
-    <div ref={root} className="nb" data-mode={mode} data-skin={skin ?? 'cuero'} data-hidden={hidden || undefined} onKeyDown={keys}>
+    <div ref={root} className="dt-nb" data-mode={mode} data-skin={skin ?? 'cuero'} data-hidden={hidden || undefined} onKeyDown={keys}>
       <div className="nb-xf" style={xfStyle}>
       {onXf && <div className="nb-grab" style={{ left: B.x - 14, top: B.y - 14, width: B.w + 28, height: B.h + 28 }} onPointerDown={grab('move')} title="Arrastra para mover el libro" aria-hidden="true" />}
       {onXf && (

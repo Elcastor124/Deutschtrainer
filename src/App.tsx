@@ -47,6 +47,7 @@ import { usePath } from './util.ts';
 import { SeasonLayer } from './season/SeasonLayer.tsx';
 import { Adviento } from './adviento/Adviento.tsx';
 import { Regalo } from './adviento/Regalo.tsx';
+import { StudyNotebook } from './notebook/StudyNotebook.tsx';
 
 export function App() {
   const path = usePath();
@@ -111,5 +112,5 @@ export function App() {
   else if (/^\/jugar\/?$/.test(path) || invited) screen = <GameSetup mode="blackcard" />;
   else if (path === '/' || path === '') screen = <Landing />;
   else screen = isKnownRoute(path) ? <Landing /> : <NotFound />;
-  return <><AmbientField path={path} search={search} /><SeasonLayer path={path} search={search} /><Intro path={path} search={search} />{!teacherOs && <LearningNav path={invited ? '/jugar' : path} />}{!teacherOs && <DailyNudge path={path} />}<PageTransition path={path}>{screen}</PageTransition><ScrollReveal path={path} /><AchievementWatcher path={path} />{!teacherOs && <HomeworkNotice path={path} />}</>;
+  return <><AmbientField path={path} search={search} /><SeasonLayer path={path} search={search} /><Intro path={path} search={search} />{!teacherOs && <LearningNav path={invited ? '/jugar' : path} />}{!teacherOs && <DailyNudge path={path} />}<PageTransition path={path}>{screen}</PageTransition><ScrollReveal path={path} /><AchievementWatcher path={path} />{!teacherOs && <StudyNotebook path={path} />}{!teacherOs && <HomeworkNotice path={path} />}</>;
 }

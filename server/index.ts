@@ -24,6 +24,7 @@ import { createNotebooksApi, FileNotebookStore } from './notebooks.ts';
 import { ExamSessions } from './exam-sessions.ts';
 import { ProgressLog, createProgressHandler, isAccountProfile, madridDay, recordEvent } from './progress.ts';
 import { creditBeforePrune } from './klaus-shop.ts';
+import { withNotebook } from '../shared/notebook-embed.ts';
 import { AccountStore } from './accounts.ts';
 import { STUDENT_COOKIE, readCookie } from './cookies.ts';
 import { createPlayApi, identify } from './play-api.ts';
@@ -733,6 +734,13 @@ function serve(req: IncomingMessage, res: ServerResponse) {
     file = join(DIST, 'index.html');
   }
   const ext = extname(file);
+  // Presentaciones: se sirven con la libreta de estudio añadida (el fichero en disco no cambia: conserva su huella).
+  if (status === 200 && ext === '.html' && /^\/presentaciones\/[\w-]+\.html$/.test(url.pathname)) {
+    let html: string;
+    try { html = readFileSync(file, 'utf8'); } catch { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('No encontrado.'); }
+    res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-cache' });
+    return res.end(withNotebook(html));
+  }
   res.writeHead(status, {
     'content-type': MIME[ext] ?? 'application/octet-stream',
     'cache-control': file.includes(`${join(DIST, 'assets')}`) ? 'public, max-age=31536000, immutable' : 'no-cache',

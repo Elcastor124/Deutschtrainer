@@ -401,3 +401,19 @@ describe('fin de examen: primero lo pendiente de la libreta (exam-bus)', () => {
     await flushExamNotes(); expect(calls).toBe(1);
   });
 });
+
+describe('la libreta en toda la web', () => {
+  it('se añade a las presentaciones antes del último </body>, una sola vez', async () => {
+    const { withNotebook } = await import('../shared/notebook-embed.ts');
+    const html = '<html><body><p>a</p><script>x("</body>")</script></body></html>';
+    const out = withNotebook(html);
+    expect(out).toBe('<html><body><p>a</p><script>x("</body>")</script><script type="module" src="/notebook-embed.js"></script></body></html>');
+    expect(withNotebook(out)).toBe(out);
+    expect(withNotebook('<p>sin body</p>', '/x.js')).toBe('<p>sin body</p><script type="module" src="/x.js"></script>');
+  });
+  it('sale en las páginas de estudio y no en exámenes, juegos, profesor ni vistas previas', async () => {
+    const { studyRoute } = await import('../src/notebook/StudyNotebook.tsx');
+    for (const p of ['/', '/curso', '/tema/1', '/biblioteca', '/teoria/lek-1', '/unterricht', '/practica', '/mision', '/hablar', '/escribir', '/mi']) expect(studyRoute(p), p).toBe(true);
+    for (const p of ['/examenes', '/examenes/horen-001', '/deck', '/jugar', '/jenga', '/profesor', '/preview/libreta', '/klaus', '/ranking', '/p/ABC']) expect(studyRoute(p), p).toBe(false);
+  });
+});

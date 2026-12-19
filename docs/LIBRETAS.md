@@ -2,7 +2,7 @@
 
 Cada alumno tiene una libreta pequeña en la esquina inferior derecha de la página. Se abre como un libro 3D, pasa las páginas hasta la última escrita y permite escribir, dibujar, subrayar, poner notas y hacer mapas mentales. Todo se guarda solo en su cuenta.
 
-> Estado: la Fase A (guardado y editor) está terminada, y las libretas de examen (Fase C) también: aparecen en los exámenes de práctica (Hören, Lesen y el simulacro A1/A2). Lo visual se revisa en `/preview/libreta`. **Todavía no está enlazada** desde las presentaciones ni el curso (Fase B).
+> Estado: fases A, B y C hechas. La libreta de estudio está en las páginas de estudio de la web y en las presentaciones; la de examen, en los exámenes de práctica. Lo visual se revisa en `/preview/libreta`.
 
 ## Qué tiene cada alumno
 
@@ -120,6 +120,20 @@ Decisión del 19-12-2026: **cuenta cualquier examen**, también el simulacro que
 - **Límites conocidos:**
   - Es débil a propósito: un alumno puede empezar un simulacro cuando quiera para abrir sus libretas de examen. Eso es lo que significa «cualquier examen».
   - Las sesiones viven en memoria. Si el servidor se reinicia a mitad de un examen, las libretas de examen se cierran hasta que se recargue la página del examen.
+
+## Dónde aparece (Fase B)
+
+- **En la web:** `StudyNotebook` (montado en `App.tsx`) pone el librito en las páginas de estudio, solo con sesión de alumno: inicio, curso, temas, biblioteca, teoría, Unterricht, práctica, misión, hablar, escribir y Mi espacio (`STUDY_ROUTES`).
+  - Queda fuera de los exámenes (llevan su libreta de examen), los juegos, el área del profesor y las vistas previas.
+  - Vive por encima de las rutas: al cambiar de página, el libro sigue ahí.
+- **En las presentaciones** (`/presentaciones/*.html`, que no se editan porque tienen huella): al servirlas, el servidor añade `<script type="module" src="/notebook-embed.js">` antes del último `</body>` (`shared/notebook-embed.ts`).
+  - En desarrollo, Vite hace lo mismo con `/src/notebook/embed.tsx`.
+  - El fichero en disco no cambia.
+  - Solo se monta si hay sesión de alumno, así que el profesor que proyecta no la ve.
+  - `vite.config.ts` compila esa entrada aparte con nombre fijo. La libreta se carga con un import dinámico, para que traiga su CSS.
+- **Convivencia con las presentaciones:**
+  - La raíz se llama `dt-nb`, porque las presentaciones ya usan `.nb` para sus botones.
+  - Con la libreta abierta, ninguna tecla llega a la página de debajo (captura en `window`), así que no pasan diapositivas ni se abren sus atajos.
 
 ## Cliente (`src/notebook/`)
 

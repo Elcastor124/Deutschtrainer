@@ -21,15 +21,16 @@
 .nb-dock.is-flat:hover { transform: rotate(-4deg) translateY(-12px); }
 
 /* ── Libreta abierta (estilo anime: tinta de contorno, colores planos, sombra de pegatina) ── */
-.nb {
+.dt-nb {
   --nb-bar-h: 70px;
   position: fixed; inset: 0; z-index: 2147481000; pointer-events: none;
   color: var(--dt-nb-ink-0); font-family: var(--dt-display); font-size: var(--dt-t-small);
 }
-.nb[data-hidden] { visibility: hidden; }
-.nb :focus-visible { outline: 3px solid var(--dt-gold); outline-offset: 2px; }
-.nb button { font: inherit; color: inherit; cursor: pointer; }
-.nb button:disabled { opacity: 0.45; cursor: default; }
+/* Raíz con nombre propio (dt-nb): las presentaciones ya usan .nb para sus botones de navegación (y nuestras reglas los tapaban). */
+.dt-nb[data-hidden] { visibility: hidden; }
+.dt-nb :focus-visible { outline: 3px solid var(--dt-gold); outline-offset: 2px; }
+.dt-nb button { font: inherit; color: inherit; cursor: pointer; }
+.dt-nb button:disabled { opacity: 0.45; cursor: default; }
 
 /* El librito abierto lo pinta la escena 3D; aquí solo van, encima de él, el título, las pestañas y la hoja editable. */
 .nb-book { position: absolute; pointer-events: none; }
@@ -43,6 +44,8 @@
   border: 1px solid var(--dt-hair-2); border-radius: 50%; background: var(--dt-ink-2); color: var(--dt-paper); box-shadow: var(--dt-shadow-1);
   opacity: 0.85; color: var(--dt-gold); transition: opacity var(--dt-fast) var(--dt-ease), background var(--dt-fast), border-color var(--dt-fast);
 }
+/* `.dt-nb button { color: inherit }` pesa más que `.nb-handle`: el dorado de los simbolitos va aquí. */
+.dt-nb .nb-handle { color: var(--dt-gold); }
 .nb-xf:hover .nb-handle, .nb-handle:focus-visible { opacity: 1; }
 .nb-handle:hover { background: var(--dt-red); border-color: var(--dt-red); color: var(--dt-black); }
 .nb-handle.is-move { cursor: grab; }
@@ -119,7 +122,7 @@
   background: var(--dt-ink-1); border-top: 1px solid var(--dt-hair-2); box-shadow: var(--dt-shadow-2); overflow-x: auto;
   color: var(--dt-paper); font-family: var(--dt-display);
 }
-.nb:not([data-hidden]) .nb-bar { animation: nb-bar-in var(--dt-med) var(--dt-ease) both; }
+.dt-nb:not([data-hidden]) .nb-bar { animation: nb-bar-in var(--dt-med) var(--dt-ease) both; }
 @keyframes nb-bar-in { from { transform: translateY(100%); } to { transform: none; } }
 .nb-key {
   flex-shrink: 0; position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -168,7 +171,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nb-tab, .nb-dock-label, .nb-key, .nb-btn, .nb-ink { transition: none; }
-  .nb:not([data-hidden]) .nb-bar { animation: none; }
+  .dt-nb:not([data-hidden]) .nb-bar { animation: none; }
 }
 /* Pantallas medianas: iconos sin texto (el nombre sigue en la etiqueta accesible y en el título). */
 @media (max-width: 1180px) { .nb-key:not(.is-exit) span { display: none; } .nb-key { min-width: 40px; height: 42px; } .nb-key.is-sq { min-width: 38px; } .nb-bar { gap: 5px; padding-left: 10px; padding-right: 10px; } .nb-inks { gap: 5px; } .nb-key.is-exit { padding: 0 12px; } .nb-sep { margin: 6px 0; } }
