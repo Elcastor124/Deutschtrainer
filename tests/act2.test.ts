@@ -259,7 +259,10 @@ describe('Wort-Jenga', () => {
     const pid = t.turn!;
     if (t.speak) return ctl(room, 'judge', undefined, undefined, good);
     const q = bank.get(t.q!.id)!;
-    return room.answer(pid, q.id, (good ? correct : wrong)(q, t.q!.inst)).ok;
+    const ok = room.answer(pid, q.id, (good ? correct : wrong)(q, t.q!.inst)).ok;
+    // Las de respuesta escrita (huecos, escribir…) las corrige el profesor: depende de qué pregunta toque en el sorteo
+    if (ok && (room.s.task as JengaTask).stage === 'judge') return ctl(room, 'judge', undefined, undefined, good);
+    return ok;
   };
 
   it('acertar = quitar 1 pieza; fallar = quitar 2; solo juega quien tiene el turno', () => {

@@ -38,7 +38,8 @@ export function correct(q: Question, inst: Instance): Answer {
 
 export function wrong(q: Question, inst: Instance): Answer {
   switch (q.type) {
-    case 'mc': return { choice: inst.opt!.findIndex((o) => o !== q.answer) };
+    // una opción que no sea ni la solución ni otra que también valga (las de «Sie ___» tienen dos buenas)
+    case 'mc': return { choice: inst.opt!.findIndex((o) => o !== q.answer && !q.also?.includes(o)) };
     case 'write': case 'build': return { text: 'qqq zzz' };
     case 'gap': return { gaps: q.gaps.map(() => 'qqq') };
     case 'order': return { order: q.tokens.map((_, i) => i).reverse().map((i) => inst.tok!.indexOf(i)) };

@@ -1,34 +1,27 @@
 // Deutsch Deck: junta games/deck/* en una sola página (public/deck/index.html) con las fuentes, el motor de Klaus
 // y la bolsa de preguntas sacada del banco de la web. Se ejecuta con `npm run deck` (y al compilar).
-//  - Opción múltiple del banco (sin las de lectura, que necesitan su texto), por dificultad: easy → Leicht, medium → Mittel,
-//    hard/special → Schwer.
-//  - Schwer se completa con «Fehlerjagd» (¿qué palabra está mal?) y «ordena la frase» convertidas en opción múltiple.
-//  - Más las preguntas propias del juego (games/deck/extra-questions.mjs).
+//  - Todo el banco común de preguntas (el mismo que usan la práctica, BlackCard y Wort-Jenga), sin las de lectura, que
+//    necesitan su texto. Por dificultad: easy → Leicht, medium → Mittel, hard/special → Schwer.
+//  - Lo que no es opción múltiple se convierte (scripts/deck-convert.mjs): huecos, respuestas escritas, parejas, construir
+//    y ordenar frase, y «Fehlerjagd» (¿qué palabra está mal?).
+//  - Los temas son los mismos que en el resto de la web (shared/rules.ts y el selector de temas), agrupados igual.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadBank } from '../server/bank/index.ts';
-import { EXTRA } from '../games/deck/extra-questions.mjs';
+import { TOPICS } from '../shared/rules.ts';
+import { TOPIC_GROUPS } from '../src/components/topic-groups.ts';
+import { buildToMc, gapToMc, matchToMc, writeToMc } from './deck-convert.mjs';
 import { KLAUS_SKINS } from '../shared/klaus-skins.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'games', 'deck');
 
-/** Grupos de temas que se eligen al empezar (y en la sala de clase). */
-export const GROUPS = {
-  wortschatz: { de: 'Wortschatz', es: 'der/die/das y vocabulario', of: ['vocab'] },
-  praesens: { de: 'Präsens', es: 'presente y verbos separables', of: ['praesens', 'trennbar'] },
-  perfekt: { de: 'Perfekt', es: 'haben/sein + Partizip II', of: ['perfekt'] },
-  akkusativ: { de: 'Akkusativ', es: 'einen · keinen · keine', of: ['akkusativ'] },
-  dativ: { de: 'Dativ', es: 'dativo y preposiciones', of: ['dativ', 'praep'] },
-  possessiv: { de: 'Possessivartikel', es: 'mein · dein · sein · ihr', of: ['possessiv'] },
-  modal: { de: 'Modalverben', es: 'können · müssen · wollen', of: ['modal'] },
-  imperativ: { de: 'Imperativ', es: 'Komm! · Kommt! · Kommen Sie!', of: ['imperativ'] },
-  komparativ: { de: 'Komparativ', es: 'schneller als · am schnellsten', of: ['adjektiv', 'komparativ'] },
-  nebensatz: { de: 'Nebensätze', es: 'weil · dass · wenn · orden', of: ['nebensatz', 'satzbau'] },
-  alltag: { de: 'Alltag', es: 'presentarse, horas, diálogos', of: ['alltag', 'vorstellen'] },
-};
-const groupOf = (topic) => Object.entries(GROUPS).find(([, g]) => g.of.includes(topic))?.[0] ?? null;
+/** Los temas que se eligen al empezar (y en la sala de clase): los mismos del resto de la web, sin la lectura, con sus
+ * categorías (Verben · Kasus · Satzbau · Wortschatz). Clave = tema del banco. */
+export const CATEGORIES = TOPIC_GROUPS.map((g) => ({ id: g.id, de: g.de, es: g.es, topics: g.topics.filter((t) => t !== 'lesen') }));
+export const GROUPS = Object.fromEntries(CATEGORIES.flatMap((c) => c.topics.map((t) => [t, { de: TOPICS[t].de, es: TOPICS[t].es, cat: c.id }])));
+const groupOf = (topic) => (GROUPS[topic] ? topic : null);
 const LEVEL = { easy: 'leicht', medium: 'mittel', hard: 'schwer', special: 'schwer' };
 const clean = (s) => s.replace(/\s+/g, ' ').trim();
 const bare = (s) => s.replace(/[.,!?;:«»"„“]+/g, '').toLowerCase().trim();
@@ -61,34 +54,51 @@ export function orderDistractors(ok) {
 export function buildPool() {
   const pool = { leicht: [], mittel: [], schwer: [] };
   const seen = new Set();
-  const add = (lvl, q) => { const k = `${q.p}|${q.o.join('/')}`; if (seen.has(k)) return; seen.add(k); pool[lvl].push(q); };
-  for (const q of loadBank().values()) {
-    if (q.topic === 'lesen' || (q.tags ?? []).some((t) => t.startsWith('text:'))) continue;
-    const g = groupOf(q.topic); if (!g) continue;
-    const x = clean(q.why ?? q.explain ?? '');
+  // Una pregunta repetida (mismo enunciado y mismas opciones en otro orden, p. ej. «Sie ___» para ella, ellos y usted) sale una vez
+  const add = (lvl, q) => { if (!q || q.o.length < 2 || q.o.length > 4) return; const k = `${bare(q.p)}|${q.o.map(bare).sort().join('/')}`; if (seen.has(k)) return; seen.add(k); pool[lvl].push(q); };
+  const bank = [...loadBank().values()].filter((q) => q.topic !== 'lesen' && !(q.tags ?? []).some((t) => t.startsWith('text:')) && groupOf(q.topic));
+  // Respuestas cortas de cada tema: de ahí salen opciones falsas cuando no hay una familia mejor (artículos, verbos…)
+  const answers = {};
+  for (const q of bank) {
+    const list = (answers[q.topic] ??= new Set());
+    if (q.type === 'gap') q.gaps.forEach((g) => list.add(g[0])); else if (q.type === 'write' && q.accept[0].split(' ').length <= 3) list.add(q.accept[0]);
+  }
+  const topicAnswers = Object.fromEntries(Object.entries(answers).map(([t, s]) => [t, [...s]]));
+  const n = { mc: 0, gap: 0, write: 0, match: 0, build: 0, order: 0, error: 0 };
+  for (const q of bank) {
+    const g = q.topic, lvl = LEVEL[q.diff], x = clean(q.why ?? q.explain ?? ''), es = (p) => (/[¿¡áéíóúñ]/i.test(p) ? { es: 1 } : {});
+    const put = (item, level = lvl) => {
+      if (!item) return; if (item.o.length === 2 && level !== 'leicht') return; // a cara o cruz solo en las fáciles
+      const long = item.o.some((o) => o.length > 28);
+      add(level, { t: g, p: clean(item.p), o: item.o, ...(item.a != null ? { a: item.a, f: 1 } : {}), ...(item.k?.length ? { k: item.k } : {}), x: item.x ?? x, ...(long || item.cols ? { cols: 1 } : {}), ...es(item.p) });
+      n[q.type]++;
+    };
     if (q.type === 'mc') {
       if (q.swatch || q.options.length < 2 || q.options.length > 4 || q.prompt.length > 120 || q.options.some((o) => o.length > 70)) continue;
       // La correcta, primera (el juego baraja). Las «fijas» (haben/sein, der/die/das…) conservan su orden.
       const o = q.fixed ? q.options.slice() : [q.options[q.answer], ...q.options.filter((_, i) => i !== q.answer)];
-      const lvl = LEVEL[q.diff];
-      if (q.options.length === 2 && lvl !== 'leicht') continue; // a cara o cruz solo en las fáciles
-      const long = o.some((s) => s.length > 28);
-      add(lvl, { t: g, p: clean(q.prompt), o, ...(q.fixed ? { a: q.answer, f: 1 } : {}), x, ...(long ? { cols: 1 } : {}), ...(/[¿¡áéíóúñ]/i.test(q.prompt) ? { es: 1 } : {}) });
-    } else if (q.type === 'error') {
+      // Otras respuestas que también valen («Sie ___» → kauft y kaufen): sus posiciones en o
+      const k = (q.also ?? []).map((i) => o.indexOf(q.options[i])).filter((i) => i > 0 || (q.fixed && i >= 0));
+      put({ p: q.prompt, o, ...(q.fixed ? { a: q.answer } : {}), k });
+    } else if (q.type === 'gap') put(gapToMc(q, topicAnswers[g] ?? []));
+    else if (q.type === 'write') put(writeToMc(q, topicAnswers[g] ?? [], orderDistractors));
+    else if (q.type === 'match') for (const item of matchToMc(q)) put(item);
+    else if (q.type === 'build') put(buildToMc(q, orderDistractors), 'schwer');
+    else if (q.type === 'error') {
       const words = q.tokens.map((t) => t.replace(/[.,!?;:]+$/, ''));
       const wrong = words[q.wrong];
-      const others = words.filter((w, i, a) => i !== q.wrong && w.length > 2 && bare(w) !== bare(wrong) && a.findIndex((x) => bare(x) === bare(w)) === i);
+      const others = words.filter((w, i, a) => i !== q.wrong && w.length > 2 && bare(w) !== bare(wrong) && a.findIndex((y) => bare(y) === bare(w)) === i);
       if (others.length < 2) continue;
       const pickN = others.filter((_, i) => i % Math.max(1, Math.floor(others.length / 3)) === 0).slice(0, 3);
-      add('schwer', { t: g, p: `¿Qué palabra está mal? «${q.tokens.join(' ')}»`, o: [wrong, ...pickN], x: clean(`${x} Correcto: ${q.fix[0]}.`), es: 1 });
+      put({ p: `¿Qué palabra está mal? «${q.tokens.join(' ')}»`, o: [wrong, ...pickN], x: clean(`${x} Correcto: ${q.fix[0]}.`) }, 'schwer');
     } else if (q.type === 'order') {
       const ok = q.accept[0]; if (q.tokens.length < 4 || q.tokens.length > 11) continue;
       const right = q.accept.map(bare), wrongs = orderDistractors(ok).filter((s, i, a) => !right.includes(bare(s)) && a.indexOf(s) === i);
       if (wrongs.length < 2) continue;
-      add('schwer', { t: g, p: '¿Qué orden es correcto?', o: [ok, ...wrongs.slice(0, 2)], x, cols: 1, es: 1 });
+      put({ p: '¿Qué orden es correcto?', o: [ok, ...wrongs.slice(0, 2)], cols: 1 }, 'schwer');
     }
   }
-  for (const q of EXTRA) add(q.d, { t: q.t, p: q.p, o: q.o, x: q.x, ...(q.cols ? { cols: q.cols } : {}), ...(q.es ? { es: 1 } : {}) });
+  buildPool.stats = n;
   return pool;
 }
 
@@ -108,7 +118,7 @@ function build() {
   // Música: la prepara «python -m music.compiler web …» en public/deck/music (MP3 + music.json). Sin ella, el juego va en silencio.
   const musicFile = join(ROOT, 'public', 'deck', 'music', 'music.json');
   const music = existsSync(musicFile) ? JSON.parse(readFileSync(musicFile, 'utf8')) : null;
-  const data = `const MUSIC = ${JSON.stringify(music)};\nconst SKINDEF = ${JSON.stringify(skins)};\nconst POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\n`;
+  const data = `const MUSIC = ${JSON.stringify(music)};\nconst SKINDEF = ${JSON.stringify(skins)};\nconst POOL = ${JSON.stringify(pool)};\nconst GROUPS = ${JSON.stringify(Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, { de: g.de, es: g.es }])))};\nconst CATS = ${JSON.stringify(CATEGORIES)};\n`;
   const js = ['core.js', 'cards.js', 'jokers.js', 'klaus.js', 'net.js', 'flow.js', 'shop.js', 'duel.js'].map(read).join('\n');
   const html = read('index.html')
     .replace('/*FONTS*/', () => fonts)

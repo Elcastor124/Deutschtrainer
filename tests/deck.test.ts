@@ -134,7 +134,7 @@ describe('salas de Deutsch Deck', () => {
     await new Promise<void>((ok) => srv.listen(0, ok));
     const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/deck`;
     const post = async (p: string, body: unknown) => { const r = await fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, json: await r.json() } };
-    const made = await post('/room', { topics: ['komparativ'], minutes: 5 });
+    const made = await post('/room', { topics: ['adjektiv'], minutes: 5 });
     expect(made.status).toBe(200);
     const code = made.json.room.code, key = made.json.key;
     expect(made.json.room).not.toHaveProperty('key');

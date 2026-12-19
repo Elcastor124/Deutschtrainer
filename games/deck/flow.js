@@ -40,7 +40,7 @@ function announceBoss(b) {
 }
 const peekQ = (lvl) => S.qq[lvl][S.qn[lvl] % S.qq[lvl].length];
 const takeQ = (lvl) => S.qq[lvl][S.qn[lvl]++ % S.qq[lvl].length];
-const rightOf = (q) => (q.f ? q.o[q.a] : q.o[0]);
+const rightOf = (q) => [q.f ? q.o[q.a] : q.o[0], ...(q.k ?? []).map((i) => q.o[i])].join(' / ');
 const topicName = (q) => GROUPS[q.t]?.de ?? q.t;
 
 // ───────── Cartas ─────────
@@ -202,7 +202,8 @@ async function ask(id, frozen) {
   const F = $('fuse'); F.className = 'fuse'; F.innerHTML = Array.from({ length: l.max }, (_, i) => `<div class="fc${i < l.min ? ' safe' : ''}"><span class="ember"></span><span class="char"></span><span class="paper" style="color:${INK[so[i % 4]]}">${svgUse(so[i % 4])}</span></div>`).join('') + `<span class="secs" id="secs">${Math.round(l.secs * (boss()?.id === 'mecha' ? .55 : 1) * (S.hex?.bomb > 0 ? .55 : 1))}</span>`;
   const cs = [...F.querySelectorAll('.fc')]; cs.forEach((c) => { c.j = jag(); });
   $('qTopic').innerHTML = `<span lang="de">${l.de} · ${topicName(q)}</span> <span class="q-stake">${S.bet ? `con ${num(S.bet)} fichas en juego` : 'sin apuesta'}</span>`; $('qText').innerHTML = esc(q.p).replace(/_{2,}/, '<u>&nbsp;</u>'); $('qText').lang = q.es ? 'es' : 'de'; $('qText').classList.toggle('long', q.p.length > 60);
-  const opts = q.f ? q.o.map((t, i) => ({ t, ok: i === q.a })) : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 }))), O = $('opts'); O.style.setProperty('--cols', q.cols ?? opts.length); O.style.setProperty('--mcols', q.cols ?? (opts.length === 3 ? 3 : 2));
+  // Hay preguntas con dos respuestas buenas («Sie ___» → kauft y kaufen): las dos cuentan como acierto
+  const opts = q.f ? q.o.map((t, i) => ({ t, ok: i === q.a || !!q.k?.includes(i) })) : shuffle(q.o.map((t, i) => ({ t, ok: i === 0 || !!q.k?.includes(i) }))), O = $('opts'); O.style.setProperty('--cols', q.cols ?? opts.length); O.style.setProperty('--mcols', q.cols ?? (opts.length === 3 ? 3 : 2));
   O.innerHTML = opts.map((o, i) => `<button class="opt" type="button" lang="de"><kbd aria-hidden="true">${i + 1}</kbd>${esc(o.t)}</button>`).join(''); const ob = [...O.children]; ob.forEach((b, i) => { b.ok = opts[i].ok; b.onclick = () => answer(b); });
   if (effects && !frozen) { $('sceneQ').animate([{ transform: 'perspective(900px) rotateY(-88deg) scale(1.1)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); cs.forEach((c, i) => { anim(c, [{ scale: 0, rotate: '-40deg' }, { scale: 1, rotate: '0deg' }], { duration: 460, delay: 130 + i * 58, easing: SPRING, fill: 'backwards' }); setTimeout(() => run === S.run && snd.up(i), 150 + i * 58); }); ob.forEach((b, i) => anim(b, [{ translate: '0 40px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, delay: 190 + i * 50, easing: SPRING, fill: 'backwards' })); }
   const bomb = !S.duel && S.hex?.bomb > 0; if (bomb) S.hex.bomb--; const fog = !S.duel && S.hex?.fog > 0; if (fog) S.hex.fog--;

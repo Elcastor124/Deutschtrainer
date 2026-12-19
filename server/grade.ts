@@ -134,7 +134,7 @@ export function grade(q: Question, inst: Instance, a: Answer, practice: boolean)
   switch (q.type) {
     case 'mc': {
       const orig = inst.opt?.[a.choice ?? -1];
-      return { status: orig === q.answer ? 'correct' : 'wrong', given };
+      return { status: orig === q.answer || (orig !== undefined && q.also?.includes(orig)) ? 'correct' : 'wrong', given };
     }
     case 'write':
     case 'build': {
@@ -189,6 +189,9 @@ export function describe(q: Question, inst: Instance, a: Answer): string {
     case 'match': return q.pairs.map((pr, i) => `${pr[0]} → ${q.pairs[inst.right?.[a.pairs?.[i] ?? -1] ?? -1]?.[1] ?? '?'}`).join(' · ');
   }
 }
+
+/** Las otras opciones que también eran correctas (opción múltiple con dos soluciones, ver bank/ambig.ts). */
+export function alsoRight(q: Question): string[] { return q.type === 'mc' ? (q.also ?? []).map((i) => q.options[i]) : []; }
 
 /** Solución modelo legible. */
 export function solution(q: Question): string {

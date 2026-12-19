@@ -13,7 +13,8 @@ export interface QProps {
   /** Respuesta anterior (Second Chance) para no perder lo escrito. */
   initial?: Answer | null;
   /** Corrección: opción correcta, opción elegida por este alumno y quién eligió cada opción (proyector). */
-  mark?: { right?: number; mine?: number; picks?: Record<number, string[]> };
+  /** right: la solución; alsoRight: otras opciones que también valían (preguntas con dos respuestas buenas). */
+  mark?: { right?: number; alsoRight?: number[]; mine?: number; picks?: Record<number, string[]> };
 }
 
 const DIFF_DOTS: Record<Difficulty, number> = { easy: 1, medium: 2, hard: 3, special: 4 };
@@ -86,9 +87,9 @@ function Mc({ q, mode, busy, onSubmit, mark }: QProps) {
     'opt', `n${opts.length}`,
     chosen === i ? 'picked' : '',
     chosen !== null && chosen !== undefined && chosen !== i && mark?.right === undefined ? 'dimmed' : '',
-    mark?.right === i ? 'right' : '',
-    mark?.right !== undefined && mark.right !== i && chosen === i ? 'wrongpick' : '',
-    mark?.right !== undefined && mark.right !== i && chosen !== i ? 'faded' : '',
+    mark?.right === i || mark?.alsoRight?.includes(i) ? 'right' : '',
+    mark?.right !== undefined && mark.right !== i && !mark.alsoRight?.includes(i) && chosen === i ? 'wrongpick' : '',
+    mark?.right !== undefined && mark.right !== i && !mark.alsoRight?.includes(i) && chosen !== i ? 'faded' : '',
   ].filter(Boolean).join(' ');
   if (mode === 'display') {
     return (

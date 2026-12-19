@@ -238,7 +238,7 @@ export function createLearning({ accounts, log, bank, store, levelOf, now = Date
     if (!Number.isInteger(choice) || (choice as number) < 0 || (choice as number) >= q.options.length) throw new LearningError(400, 'Opción no válida.');
     if (s.tries.includes(choice as number)) throw new LearningError(409, 'Ya probaste esa opción.');
     s.tries.push(choice as number);
-    const ok = choice === q.answer;
+    const ok = choice === q.answer || !!q.also?.includes(choice as number);
     const first = s.tries.length === 1;
     if (ok) { s.final = true; s.ok = true; s.assisted = !first || s.hints > 0; record(m, qid, true, s.assisted); }
     else { if (first) record(m, qid, false, false); if (s.tries.length >= MAX_TRIES) { s.final = true; s.revealed = true; } }

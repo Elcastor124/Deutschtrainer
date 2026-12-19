@@ -56,16 +56,22 @@ function goHome() {
 function stopGame() { clear(); phase('inicio'); $('klauses').innerHTML = ''; }
 
 // ───────── Temas y duración ─────────
-let pickTopics = LS.get('dd:topics') ?? Object.keys(GROUPS), pickMin = 15;
+// Temas guardados de antes que ya no existen (el Deck usaba grupos propios) se descartan; sin ninguno válido, todos
+let pickTopics = (LS.get('dd:topics') ?? []).filter((t) => GROUPS[t]), pickMin = 15;
+if (!pickTopics.length) pickTopics = Object.keys(GROUPS);
 function topicChips() {
-  const T = $('topics'); T.innerHTML = Object.entries(GROUPS).map(([id, g]) => `<button type="button" class="topic" data-t="${id}" aria-pressed="${pickTopics.includes(id)}"><b lang="de">${g.de}</b><span>${g.es}</span></button>`).join('')
-    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos</b><span>o ninguno</span></button>`;
+  // Los mismos temas y categorías que la práctica y los otros juegos, con cuántas preguntas tiene cada uno aquí
+  const n = {}; for (const l of Object.values(POOL)) for (const q of l) n[q.t] = (n[q.t] ?? 0) + 1;
+  const T = $('topics');
+  T.innerHTML = CATS.map((c) => `<div class="tcat"><p class="tcat-h"><b lang="de">${c.de}</b><span>${c.es}</span><button type="button" class="link tcat-all" data-c="${c.id}">Todos</button></p><div class="tcat-list">${c.topics.map((t) => `<button type="button" class="topic" data-t="${t}" aria-pressed="${pickTopics.includes(t)}"><b lang="de">${GROUPS[t].de}</b><span>${GROUPS[t].es}</span><em>${num(n[t] ?? 0)}</em></button>`).join('')}</div></div>`).join('')
+    + `<button type="button" class="topic topic-all" data-t="*"><b>Todos los temas</b><span>o ninguno</span><em>${num(Object.values(n).reduce((a, b) => a + b, 0))}</em></button>`;
+  const paint = () => { T.querySelectorAll('.topic[data-t]').forEach((x) => x.dataset.t !== '*' && x.setAttribute('aria-pressed', pickTopics.includes(x.dataset.t))); $('topicsErr').textContent = ''; };
   T.onclick = (e) => {
-    const b = e.target.closest('.topic'); if (!b) return; snd.key();
-    if (b.dataset.t === '*') pickTopics = pickTopics.length === Object.keys(GROUPS).length ? [] : Object.keys(GROUPS);
+    const c = e.target.closest('[data-c]'), b = e.target.closest('.topic'); if (!c && !b) return; snd.key();
+    if (c) { const ts = CATS.find((x) => x.id === c.dataset.c).topics, all = ts.every((t) => pickTopics.includes(t)); pickTopics = all ? pickTopics.filter((t) => !ts.includes(t)) : [...new Set([...pickTopics, ...ts])]; }
+    else if (b.dataset.t === '*') pickTopics = pickTopics.length === Object.keys(GROUPS).length ? [] : Object.keys(GROUPS);
     else pickTopics = pickTopics.includes(b.dataset.t) ? pickTopics.filter((t) => t !== b.dataset.t) : [...pickTopics, b.dataset.t];
-    T.querySelectorAll('.topic[data-t]').forEach((x) => x.dataset.t !== '*' && x.setAttribute('aria-pressed', pickTopics.includes(x.dataset.t)));
-    $('topicsErr').textContent = '';
+    paint();
   };
 }
 function minuteChips(box, current, onPick) {

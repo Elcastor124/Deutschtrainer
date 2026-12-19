@@ -62,14 +62,27 @@ un juego de clase, no un examen; un alumno con conocimientos técnicos podría i
 
 ## Preguntas
 
-`npm run deck` (y `npm run build`) genera `public/deck/index.html` con `scripts/build-deck.mjs`:
+`npm run deck` (y `npm run build`) genera `public/deck/index.html` con `scripts/build-deck.mjs`. El Deck usa **el banco
+común** (`server/bank`), el mismo de la práctica, BlackCard y Wort-Jenga, y **los mismos temas** (15, sin la lectura,
+en las cuatro categorías del selector de la web: Verben · Kasus · Satzbau · Wortschatz). Al crear una partida o una sala
+se eligen por categoría o uno a uno, y cada tema enseña cuántas preguntas tiene en el juego.
 
-- Opción múltiple del banco de la web (`server/bank`), sin las de comprensión lectora: easy → Leicht, medium → Mittel,
-  hard/special → Schwer. Las de dos opciones solo en Leicht.
-- Schwer se completa con «Fehlerjagd» (¿qué palabra está mal?) y «ordena la frase» convertidas a opción múltiple con
-  errores típicos (verbo en 2.ª posición en la subordinada, sujeto antes del verbo tras la subordinada…).
-- Preguntas propias del juego en `games/deck/extra-questions.mjs` (Komparativ y Superlativ, Lektion 9).
-- 11 temas para elegir; si un tema no tiene bastantes preguntas de un nivel, se completa con el nivel vecino.
+- Por dificultad: easy → Leicht, medium → Mittel, hard/special → Schwer. Las de dos opciones, solo en Leicht.
+- Lo que no es opción múltiple se convierte (`scripts/deck-convert.mjs`), porque en el juego se contesta con botones:
+  - **Huecos (uno o dos):** las opciones falsas salen de la misma familia que la respuesta. Artículos con artículos,
+    posesivos con la misma base, preposiciones, pronombres, partículas de los separables, números y colores. En los
+    verbos, otras personas del mismo verbo, imperativos reales o errores típicos del Partizip II (geessen, gegangt…).
+  - **Respuestas escritas:** las palabras se convierten con otras de la misma clase, y en los sustantivos del mismo
+    género. Las frases (unir con weil, obwohl…) llevan como falsas errores típicos de orden.
+  - **Parejas:** salen hasta tres preguntas «¿Qué significa…?» por juego de parejas.
+  - **Construir y ordenar frase, y Fehlerjagd:** pasan a Schwer.
+- Nunca es falsa una opción que el banco da por buena, y las preguntas repetidas (mismo enunciado y opciones) salen una
+  vez.
+- **Dos respuestas buenas:** en «Sie ___ am Montag. (kaufen)» valen «kauft» (ella) y «kaufen» (ellos, usted).
+  `server/bank/ambig.ts` las detecta al cargar el banco (Sie a principio de frase, o sie en minúscula junto al hueco)
+  y acepta las dos en todos los juegos. En el Deck las dos opciones cuentan como acierto y la solución las enseña.
+- Komparativ y Superlativ (Lektion 9) están en el banco común (`server/bank/komparativ.ts`, 128 preguntas, escritas a
+  mano y generadas desde una tabla de 28 adjetivos).
 
 Código del juego: `games/deck/` (core = física, partículas, sonido y CRT · cards = baraja y jugadas · klaus = los 12
 Klaus · net = inicio, salas y proyector · flow = la partida). Pruebas en navegador (con el servidor de desarrollo en marcha):

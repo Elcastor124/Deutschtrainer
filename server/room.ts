@@ -9,7 +9,7 @@ import {
 import type {
   Answer, BlockId, ChestTier, Difficulty, ErrorEntry, FinalView, Fx, GameStart, ItemId, Phase, PlayerResult, Question, RevealView, RoomView, Status, TaskKind, Topic,
 } from '../shared/types.ts';
-import { grade, makeInstance, publicView, solution, type Instance } from './grade.ts';
+import { alsoRight, grade, makeInstance, publicView, solution, type Instance } from './grade.ts';
 import { buildQueue, drawTopic, practiceQueue, wildTopics, type SelCtx, type Stat } from './select.ts';
 import { addTaskPlayer, autoPull, endTask, jengaAnswer, pendingStars, removeFromTask, startTask, taskNext, taskTick, taskView, type TaskState } from './tasks.ts';
 
@@ -735,7 +735,7 @@ export class Room {
         this.s.qTotal++;
       }
     }
-    this.s.reveal = { qid: q.id, solution: solution(q), explain: q.explain, results };
+    this.s.reveal = { qid: q.id, solution: solution(q), ...(alsoRight(q).length ? { also: alsoRight(q) } : {}), explain: q.explain, results };
     this.s.phase = 'reveal';
     this.s.timer = null;
     this.touch();

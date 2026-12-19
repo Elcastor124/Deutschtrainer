@@ -15,7 +15,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { SlidingLimiter } from './limits.ts';
 
-export const DECK_GROUPS = ['wortschatz', 'praesens', 'perfekt', 'akkusativ', 'dativ', 'possessiv', 'modal', 'imperativ', 'komparativ', 'nebensatz', 'alltag'] as const;
+/** Temas del Deck: los mismos del resto de la web (shared/rules.ts), sin la lectura. Iguales que GROUPS de scripts/build-deck.mjs (lo comprueba un test). */
+export const DECK_GROUPS = ['praesens', 'perfekt', 'modal', 'trennbar', 'imperativ', 'akkusativ', 'dativ', 'possessiv', 'praep', 'adjektiv', 'satzbau', 'nebensatz', 'vocab', 'alltag', 'vorstellen'] as const;
 export const DECK_LIMITS = { players: 60, minMinutes: 3, maxMinutes: 45, roomTtlMs: 12 * 3_600_000, emptyTtlMs: 3_600_000, endedTtlMs: 2 * 3_600_000, maxRooms: 300, createPerHour: 10, joinPer10Min: 80, name: 16 } as const;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

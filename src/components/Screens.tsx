@@ -86,7 +86,8 @@ export function MyReveal({ view }: { view: RoomView }) {
   if (!r) return null;
   const mine = me ? r.results[me.id] : undefined;
   const q = view.q;
-  const mcMark = q?.type === 'mc' && q.options ? { right: q.options.indexOf(r.solution), mine: mine ? q.options.indexOf(mine.given) : undefined } : null;
+  const also = (r.also ?? []).map((s) => q?.options?.indexOf(s) ?? -1).filter((i) => i >= 0);
+  const mcMark = q?.type === 'mc' && q.options ? { right: q.options.indexOf(r.solution), alsoRight: also, mine: mine ? q.options.indexOf(mine.given) : undefined } : null;
   return (
     <section className="reveal-me" aria-live="polite">
       {r.skipped ? <div className="alert calm">El profesor ha anulado esta pregunta. Los objetos usados se han devuelto.</div> : mine && (
@@ -110,7 +111,7 @@ export function ClassReveal({ view }: { view: RoomView }) {
   const r = view.reveal;
   if (!r) return null;
   const q = view.q;
-  let mark: { right: number; picks: Record<number, string[]> } | null = null;
+  let mark: { right: number; alsoRight: number[]; picks: Record<number, string[]> } | null = null;
   if (q?.type === 'mc' && q.options) {
     const picks: Record<number, string[]> = {};
     for (const p of view.players) {
@@ -118,7 +119,7 @@ export function ClassReveal({ view }: { view: RoomView }) {
       const i = x ? q.options.indexOf(x.given) : -1;
       if (i >= 0) (picks[i] ??= []).push(p.name);
     }
-    mark = { right: q.options.indexOf(r.solution), picks };
+    mark = { right: q.options.indexOf(r.solution), alsoRight: (r.also ?? []).map((s) => q.options!.indexOf(s)).filter((i) => i >= 0), picks };
   }
   return (
     <section className="stack class-reveal">

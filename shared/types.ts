@@ -33,7 +33,11 @@ interface QBase {
   swatch?: string;
   time?: number;
 }
-export interface QMc extends QBase { type: 'mc'; options: string[]; answer: number; fixed?: boolean }
+export interface QMc extends QBase {
+  type: 'mc'; options: string[]; answer: number; fixed?: boolean;
+  /** Otras opciones que también son correctas (p. ej. «Sie ___» admite «kauft» y «kaufen»; ver server/bank/ambig.ts). */
+  also?: number[];
+}
 export interface QWrite extends QBase { type: 'write' | 'build'; accept: string[]; parts?: string[]; strict?: boolean }
 export interface QGap extends QBase { type: 'gap'; text: string; gaps: string[][] }
 export interface QOrder extends QBase { type: 'order'; tokens: string[]; accept: string[] }
@@ -94,6 +98,8 @@ export interface PlayerResult {
 export interface RevealView {
   qid: string;
   solution: string;
+  /** Otras respuestas que también valían (opción múltiple con dos soluciones). */
+  also?: string[];
   explain: string;
   skipped?: boolean;
   results: Record<string, PlayerResult>;
