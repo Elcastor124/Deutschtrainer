@@ -312,30 +312,154 @@ h2{font-size:clamp(30px,4.4vw,66px);line-height:.95;letter-spacing:-.035em;font-
 .cj div.hl{border-color:var(--gold)}
 .cj div.hl b{color:var(--gold)}
 .cjb .b.on{background:var(--gold);color:#3d2500}
-/* legibilidad (mismos componentes; el texto claro no puede ir sobre fondo claro) */
-.score{background:var(--dt-paper);color:var(--dt-ink-0)}
-.q.right,.q.bad{color:#0a0a0a}
-.q.right .pick:not(.hit),.q.bad .pick:not(.miss){background:#fff;color:#334155;border-color:#cbd5e1}
-.bg-gold .rv{background:var(--dt-ink-2);border-color:rgba(255,255,255,.24)}
-.bg-gold .rv.open{background:var(--dt-ink-2);border-color:var(--gold)}
-.bg-gold .rv .back{color:var(--gold)}
-.bg-gold .rv .wrong{color:inherit}
-.dark .rv.open,.bg-gold .rv.open{background:var(--dt-ink-2)}
-.dark .rv.open *,.bg-gold .rv.open *{color:var(--dt-paper)}
-.dark .rv.open .back,.bg-gold .rv.open .back,.dark .rv.open .back *,.bg-gold .rv.open .back *{color:var(--gold)}
-
-/* Actualización de paleta: grafito cálido, papel y rojo de Deutschtrainer. */
-:root{--teal:#c58a70;--teal2:#9e4d46;--sky:#dd9b87;--orange:#db8b5b;--purple:#b57f78;--pink:#d99b94;--mint:#b65b50;--blue:#b6483f}
-.bg-blue,.bg-teal,.bg-purple,.bg-mint,.bg-pink{background:radial-gradient(circle at 82% 8%,#4a2925 0%,#201b1a 36%,#121110 100%);color:#f7f2ec}
-.bg-gold{background:radial-gradient(circle at 82% 8%,#544132 0%,#241e1a 40%,#121110 100%);color:#f7f2ec}
-.bg-light,.bg-navy{background:radial-gradient(circle at 85% 0%,#35201e 0%,#161313 43%,#0e0d0d 100%)}
 [hidden]{display:none!important}
-.q:not(.right):not(.bad) .pick{color:#f5eeea;border-color:#8b7772}
-#teamOpen{position:fixed;right:20px;top:78px;z-index:50;padding:10px 16px;border:1px solid #a44f46;border-radius:999px;background:#201918;color:#fff;font:700 14px var(--dt-display);cursor:pointer}
-#teamsDialog{position:fixed;inset:0;margin:auto;width:min(540px,92vw);max-height:90vh;overflow:auto;padding:24px;border:1px solid #ad5d52;border-radius:22px;background:#211c1a;color:#fff;box-shadow:0 18px 70px #000b}
-#teamsDialog::backdrop{background:#000b} #teamsDialog h2{font-size:clamp(26px,4vw,40px)}
-.team-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;margin:12px 0}.team-row input{width:100%;min-width:0;padding:10px;border:1px solid #74605a;border-radius:9px;background:#171313;color:#fff;font:inherit}.team-row output{min-width:40px;text-align:center;font-weight:900;font-size:22px}.team-row button,#teamsDialog .controls button{padding:9px 13px;border:1px solid #876259;border-radius:9px;background:#332522;color:#fff;cursor:pointer;font:700 14px var(--dt-display)}
-#teamsDialog .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#teamsDialog p{font-size:14px;line-height:1.4;color:#e1cfca;margin:10px 0}
+#teamOpen{position:fixed;right:20px;top:78px;z-index:50;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--dt-ink-2);color:var(--dt-paper);font:700 14px var(--dt-display);cursor:pointer}
+#teamsDialog{position:fixed;inset:0;margin:auto;width:min(540px,92vw);max-height:90vh;overflow:auto;padding:24px;border:1px solid var(--dt-hair-2);border-radius:22px;background:var(--dt-ink-2);color:var(--dt-paper);box-shadow:0 18px 70px color-mix(in srgb,var(--dt-ink-0) 70%,transparent)}
+#teamsDialog::backdrop{background:color-mix(in srgb,var(--dt-ink-0) 72%,transparent)} #teamsDialog h2{font-size:clamp(26px,4vw,40px)}
+.team-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;margin:12px 0}.team-row input{width:100%;min-width:0;padding:10px;border:1px solid var(--dt-hair-2);border-radius:9px;background:var(--dt-ink-1);color:var(--dt-paper);font:inherit}.team-row output{min-width:40px;text-align:center;font-weight:900;font-size:22px}.team-row button,#teamsDialog .controls button{padding:9px 13px;border:1px solid var(--dt-hair-2);border-radius:9px;background:var(--dt-ink-3);color:var(--dt-paper);cursor:pointer;font:700 14px var(--dt-display)}
+#teamsDialog .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#teamsDialog p{font-size:14px;line-height:1.4;color:var(--dt-paper-2);margin:10px 0}
+
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   colores didácticos fijos (género) y texto negro sobre cualquier relleno vivo.
+   Las tres reglas de la clase: Modalverb = oro (verbo conjugado, como .tok.v) · Possessivartikel = azul
+   (categoría) · Präfix separado = rojo · Infinitiv al final (y el verbo separable junto, «anrufen»,
+   como en la portada y la 15) = verde. */
+:root{
+  --teal:var(--dt-red); --teal2:var(--dt-red-deep); --coral:var(--dt-red);
+  --sky:var(--dt-k-weil); --orange:var(--dt-k-obwohl); --pink:var(--dt-k-wenn); --purple:var(--dt-k-deshalb);
+  --mint:var(--dt-ok); --gold:var(--dt-gold); --blue:var(--dt-blue);
+}
+/* escenarios: impacto/juego → rojo · pausa, regla clave y cierre → oro · sección neutra → tinta */
+.bg-navy{background:var(--dt-stage)}
+.bg-light{background:var(--dt-stage-grid)}
+.bg-teal,.bg-coral,.bg-pink{background:var(--dt-stage-red);color:var(--dt-paper)}
+.bg-gold,.bg-mint,.bg-purple{background:var(--dt-stage-gold);color:var(--dt-paper)}
+.bg-blue{background:var(--dt-stage-ink);color:var(--dt-paper)}
+section.slide::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dt-muted) 40%,transparent)}
+/* fichas de frase y etiquetas: relleno vivo → texto negro */
+.tok{background:color-mix(in srgb,var(--dt-paper) 10%,transparent);border-color:var(--dt-hair-2)}
+.bg-light .tok{background:var(--dt-ink-2);border-color:var(--line)}
+.tok.v,.tok.m{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent);box-shadow:0 6px 0 color-mix(in srgb,var(--dt-gold-deep) 70%,transparent)}
+.tok.po,.tok.d{background:var(--dt-blue);border-color:var(--dt-blue);color:var(--dt-on-accent)}
+.tok.inf,.tok.p{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.tok.pre{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.tok.c-weil{background:var(--dt-k-weil);border-color:var(--dt-k-weil);color:var(--dt-on-accent)}
+.tok.c-obwohl{background:var(--dt-k-obwohl);border-color:var(--dt-k-obwohl);color:var(--dt-on-accent)}
+.tok.c-dass{background:var(--dt-k-dass);border-color:var(--dt-k-dass);color:var(--dt-on-accent)}
+.k{color:var(--dt-on-accent)}
+.k.mod{background:var(--dt-gold)}.k.pos{background:var(--dt-blue)}.k.tre{background:var(--dt-ok)}
+.k.weil{background:var(--dt-k-weil)}.k.obwohl{background:var(--dt-k-obwohl)}.k.dass{background:var(--dt-k-dass)}
+.k.dat{background:var(--dt-ok)}
+.dk{color:var(--dt-blue)}.dark .dk,.bg-blue .dk{color:var(--dt-gold)}
+.vb,.dark .vb{color:var(--dt-red)}
+.wrong{text-decoration-color:var(--dt-red)}
+/* género: der azul · die rojo · das verde · Plural oro */
+.der{color:var(--dt-genus-m)}.die{color:var(--dt-genus-f)}.das{color:var(--dt-genus-n)}.pl{color:var(--dt-genus-pl)}
+.atab .hd{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.atab .hd.der{border-color:color-mix(in srgb,var(--dt-genus-m) var(--dt-tint-line),transparent)}
+.atab .hd.die{border-color:color-mix(in srgb,var(--dt-genus-f) var(--dt-tint-line),transparent)}
+.atab .hd.das{border-color:color-mix(in srgb,var(--dt-genus-n) var(--dt-tint-line),transparent)}
+.atab .hd.pl{border-color:color-mix(in srgb,var(--dt-genus-pl) var(--dt-tint-line),transparent)}
+.mrmn span{color:var(--dt-on-accent)}
+.mrmn span:nth-child(1){background:var(--dt-genus-m);box-shadow:0 8px 0 var(--dt-blue-deep)}
+.mrmn span:nth-child(2){background:var(--dt-genus-f);box-shadow:0 8px 0 var(--dt-red-deep)}
+.mrmn span:nth-child(3){background:var(--dt-genus-n);box-shadow:0 8px 0 var(--dt-ok-deep)}
+.mrmn span:nth-child(4){background:var(--dt-genus-pl);box-shadow:0 8px 0 var(--dt-gold-deep)}
+/* tarjetas «reveal»: oscuras cerradas, PAPEL con texto negro al abrirse (en cualquier escenario) */
+.rv,.dark .rv,.bg-gold .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:none}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back,.dark .rv .back,.bg-gold .rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open,.bg-gold .rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open *,.rv.open .back,.dark .rv.open .back,.bg-gold .rv.open .back{color:var(--dt-black)}
+.rv.open .back b{color:var(--dt-red-deep)}
+.prompt i{background:color-mix(in srgb,var(--dt-paper) 14%,transparent)}
+.rv.open .prompt i{background:color-mix(in srgb,var(--dt-black) 10%,transparent)}
+/* tarjetas que giran: cara oscura, reverso PAPEL (respuesta destapada) con la terminación en rojo */
+.flip .f,.dark .flip .f{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:none}
+.flip:hover .f{border-color:var(--dt-gold)}
+.flip .b,.dark .flip .b{background:var(--dt-paper);color:var(--dt-black);border:2px solid var(--dt-gold)}
+.flip .b .w b,.dark .flip .b .w b{color:var(--dt-red-deep)}
+.flip .hv{color:var(--dt-red)}.flip .sv{color:var(--dt-ok)}
+/* botones */
+.b{background:var(--dt-paper);color:var(--dt-black)}
+.b:hover{box-shadow:0 12px 26px color-mix(in srgb,var(--dt-ink-0) 60%,transparent)}
+.b.w{background:var(--dt-ink-2);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+.b.g{background:var(--dt-gold);color:var(--dt-on-accent)}
+.b.t{background:var(--dt-red);color:var(--dt-on-accent)}
+.b .rip{background:color-mix(in srgb,var(--dt-paper) 55%,transparent)}
+.cbtns .b.on,.cjb .b.on{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent)}
+.builder .tabs .b.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.chip{background:color-mix(in srgb,var(--dt-paper) 10%,transparent);border-color:var(--dt-hair-2)}
+.bg-light .chip{background:var(--dt-ink-2);border-color:var(--line)}
+.chip b{color:var(--dt-gold)}
+/* conjugación */
+.stage,.bg-light .stage{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.stage .sol,.bg-light .stage .sol{color:var(--dt-gold)}
+.cj div{background:var(--dt-ink-3);border-color:var(--dt-hair-2)}
+.cj div.hl{border-color:var(--dt-gold);background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2))}
+.cj div.hl b{color:var(--dt-gold)}
+/* quiz */
+.q{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.q .gap{border-bottom-color:var(--dt-muted)}
+.pick,.q:not(.right):not(.bad) .pick{background:var(--dt-ink-3);border-color:var(--dt-hair-2);color:var(--dt-paper-2)}
+.pick:hover,.q:not(.right):not(.bad) .pick:hover{border-color:var(--dt-gold);color:var(--dt-gold)}
+.q.right{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper)}
+.q.bad{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper)}
+.q.right .pick:not(.hit),.q.bad .pick:not(.miss){background:var(--dt-ink-2);color:var(--dt-muted);border-color:var(--dt-hair-2)}
+.pick.hit{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.miss{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.score{background:var(--dt-paper);color:var(--dt-black)}
+.rulebar div{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.rulebar b{color:var(--dt-gold)}
+/* constructor */
+.tile{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:0 4px 0 color-mix(in srgb,var(--dt-ink-0) 60%,transparent)}
+.tile:hover{border-color:var(--dt-gold)}
+.drop{background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent);border-color:var(--dt-muted)}
+.drop .tile{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop.ok{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--dt-ok) 18%,transparent)}
+.drop.ok .tile{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.drop.no{border-color:var(--dt-red)}
+/* checklist, cajas y avisos */
+.ck,.bg-light .ck{background:color-mix(in srgb,var(--dt-paper) 6%,var(--dt-ink-2));border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.ck .box,.bg-light .ck .box{border-color:var(--dt-muted)}
+.ck.on,.bg-light .ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.box2,.bg-light .box2{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.box2 .lead b{color:var(--dt-gold)}
+.g3>.step:nth-child(1) .box2 .lbl{color:var(--dt-gold);opacity:1}
+.g3>.step:nth-child(2) .box2 .lbl{color:var(--dt-blue);opacity:1}
+.g3>.step:nth-child(3) .box2 .lbl{color:var(--dt-ok);opacity:1}
+.warnbox,.bg-light .warnbox{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-left-color:var(--dt-gold);color:var(--dt-paper)}
+.warnbox b{color:var(--dt-gold)}
+/* leyendas con el mismo código que las fichas: Modalverb/verbo conjugado oro · Infinitiv (y verbo
+   separable junto al final) verde · Präfix rojo · Possessivartikel azul */
+.chip b:first-of-type{color:var(--dt-gold)}.chip b:last-of-type{color:var(--dt-ok)}
+#deck>section:nth-child(8) .rulebar div:first-child b:first-child,
+#deck>section:nth-child(8) .rulebar div:nth-child(2) b{color:var(--dt-gold)}
+#deck>section:nth-child(8) .rulebar div:first-child b:last-child,
+#deck>section:nth-child(8) .rulebar div:last-child b{color:var(--dt-ok)}
+#deck>section:nth-child(12) .rulebar div:first-child b{color:var(--dt-gold)}
+#deck>section:nth-child(12) .rulebar div:last-child b{color:var(--dt-red)}
+#deck>section:nth-child(14) .warnbox b:nth-of-type(1){color:var(--dt-gold)}
+#deck>section:nth-child(14) .warnbox b:nth-of-type(2){color:var(--dt-ok)}
+#deck>section:nth-child(14) .warnbox b:nth-of-type(3){color:var(--dt-paper)}
+.g3>.step:nth-child(2) .box2 .lead b{color:var(--dt-blue)}
+.g3>.step:nth-child(3) .box2 .lead b{color:var(--dt-ok)}
+#deck>section:nth-child(20) .box2 .lead b:nth-of-type(2){color:var(--dt-ok)}
+#deck>section:nth-child(20) .box2 .lead b:nth-of-type(3){color:var(--dt-blue)}
+/* cromo: barra, navegación, temporizador, notas, marcador */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+.nb{background:color-mix(in srgb,var(--dt-paper) 14%,transparent);color:var(--dt-paper)}
+.nb:hover{background:color-mix(in srgb,var(--dt-paper) 28%,transparent)}
+#num{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#timer.run{border-color:var(--dt-ok);box-shadow:0 0 18px color-mix(in srgb,var(--dt-ok) 50%,transparent)}
+#timer.low{border-color:var(--dt-red)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
+#hint{color:var(--dt-muted)}
+#teamOpen:hover{border-color:var(--dt-gold)}
+.team-row:nth-child(1) output{color:var(--dt-team-a)}.team-row:nth-child(2) output{color:var(--dt-team-b)}
 </style>
 </head>
 <body>
@@ -631,7 +755,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b');if(!b
 const cv=document.getElementById('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
 function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
 function boom(x=innerWidth/2,y=innerHeight/2,n=110){
-  const cols=['#2563eb','var(--dt-red)','#fbbf24','#0ea5e9','#a855f7','#14b8a6','#10b981','#ffffff'];
+  const tk=getComputedStyle(document.documentElement),cols=['--dt-red','--dt-gold','--dt-paper','--dt-ok','--dt-blue','--dt-red-deep','--dt-gold-deep','--dt-paper'].map(v=>tk.getPropertyValue(v).trim());
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0})}
   if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}
@@ -765,12 +889,12 @@ function bPop(){if(!BR._picked.length)return;BR._picked.pop().classList.remove('
 function bCheck(){const s=SENT[BR._i],got=norm(BR._picked.map(b=>b.textContent).join(' '));
   const ok=[s.a,...s.alt].some(x=>norm(x)===got),d=BR.querySelector('.drop'),m=BR.querySelector('.bmsg');
   d.classList.remove('ok','no');void d.offsetWidth;
-  if(ok){d.classList.add('ok');m.textContent='✓ Richtig!';m.style.color='var(--mint)';boomAt(d,120)}
-  else{d.classList.add('no');m.textContent=BR._picked.length<words(s.a).length?'… faltan palabras':'✗ Nochmal!';m.style.color='var(--coral)'}}
+  if(ok){d.classList.add('ok');m.textContent='✓ Richtig!';m.style.color='var(--dt-ok)';boomAt(d,120)}
+  else{d.classList.add('no');m.textContent=BR._picked.length<words(s.a).length?'… faltan palabras':'✗ Nochmal!';m.style.color='var(--dt-red)'}}
 function bShow(){const s=SENT[BR._i],d=BR.querySelector('.drop');d.innerHTML='';
   words(s.a).forEach(x=>{const e=document.createElement('span');e.className='tile';e.textContent=x;d.appendChild(e)});
   d.className='drop ok';BR.querySelectorAll('.tiles .tile').forEach(t=>t.classList.add('used'));BR._picked=[];
-  const m=BR.querySelector('.bmsg');m.textContent='→ '+s.a;m.style.color='var(--mint)'}
+  const m=BR.querySelector('.bmsg');m.textContent='→ '+s.a;m.style.color='var(--dt-ok)'}
 
 /* ===== TEMPORIZADOR ===== */
 let tTot=300,tLeft=300,tId=null;

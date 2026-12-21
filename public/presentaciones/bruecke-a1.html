@@ -11,19 +11,19 @@
 :root{
   --bg:var(--dt-ink-0); --bg2:var(--dt-ink-1); --card:var(--dt-ink-2); --card2:var(--dt-ink-3);
   --line:var(--dt-hair-2); --txt:var(--dt-paper); --dim:var(--dt-muted);
-  --neu:#38bdf8; --weiter:var(--dt-red); --ok:var(--dt-ok); --warn:var(--dt-gold);
+  --neu:var(--dt-team-a); --weiter:var(--dt-team-b); --ok:var(--dt-ok); --warn:var(--dt-gold);
   --acc:var(--dt-red);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
-  background:radial-gradient(1200px 700px at 50% -10%,#1b2338 0%,var(--bg) 60%);
+  background:var(--dt-stage);
   color:var(--txt);font-family:var(--dt-display);
   overflow:hidden;
 }
 /* ---------- HUD ---------- */
 #hud{position:fixed;top:0;left:0;right:0;height:62px;display:flex;align-items:center;
-  gap:14px;padding:0 18px;background:rgba(12,15,22,.82);backdrop-filter:blur(10px);
+  gap:14px;padding:0 18px;background:color-mix(in srgb,var(--dt-ink-0) 82%,transparent);backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);z-index:50}
 .brand{font-weight:800;letter-spacing:.5px;font-size:15px;color:var(--acc);white-space:nowrap}
 .sp{flex:1}
@@ -37,13 +37,13 @@ body{
 #timer{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;background:var(--card);
   border:1px solid var(--line);border-radius:12px;padding:4px 14px;cursor:pointer;min-width:104px;text-align:center}
 #timer.run{border-color:var(--ok);color:var(--ok)}
-#timer.low{border-color:#ef4444;color:#ef4444;animation:pulse .8s infinite}
+#timer.low{border-color:var(--dt-red);color:var(--dt-red);animation:pulse .8s infinite}
 @keyframes pulse{50%{opacity:.45}}
 .btn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;
   padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
 .btn:hover{border-color:var(--acc);background:var(--card2)}
 .btn.big{padding:14px 22px;font-size:17px;border-radius:14px}
-.btn.pri{background:linear-gradient(135deg,#6d28d9,#7c3aed);border-color:#8b5cf6}
+.btn.pri{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
 #pos{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 /* ---------- progreso ---------- */
 #prog{position:fixed;top:62px;left:0;height:3px;background:linear-gradient(90deg,var(--neu),var(--acc),var(--weiter));
@@ -64,15 +64,15 @@ h2{font-size:clamp(24px,3vw,36px);margin-bottom:8px;letter-spacing:-.5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 .card h3{font-size:19px;margin-bottom:10px}
 .pane{border-radius:20px;padding:22px;border:2px solid}
-.pane.neu{border-color:rgba(56,189,248,.5);background:linear-gradient(160deg,rgba(56,189,248,.10),rgba(56,189,248,.02))}
-.pane.weiter{border-color:rgba(244,114,182,.5);background:linear-gradient(160deg,rgba(244,114,182,.10),rgba(244,114,182,.02))}
+.pane.neu{border-color:color-mix(in srgb,var(--neu) var(--dt-tint-line),transparent)}
+.pane.weiter{border-color:color-mix(in srgb,var(--weiter) var(--dt-tint-line),transparent)}
 .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.6px;padding:5px 12px;border-radius:99px;margin-bottom:12px}
-.tag.neu{background:var(--neu);color:#06283b}.tag.weiter{background:var(--weiter);color:#4a0f2c}
-.tag.both{background:var(--acc);color:#2a0f52}
+.tag.neu{background:var(--neu);color:var(--dt-on-accent)}.tag.weiter{background:var(--weiter);color:var(--dt-on-accent)}
+.tag.both{background:var(--acc);color:var(--dt-on-accent)}
 ul{list-style:none;display:flex;flex-direction:column;gap:9px}
 li{font-size:17px;line-height:1.45;padding-left:18px;position:relative}
 li::before{content:"▸";position:absolute;left:0;color:var(--acc)}
-.de{font-weight:700;color:#fff}
+.de{font-weight:700;color:var(--dt-paper)}
 .es{color:var(--dim);font-size:.88em}
 /* reveal */
 .rev{cursor:pointer;border-radius:12px;padding:12px 16px;background:var(--card2);border:1px dashed var(--line);
@@ -80,7 +80,7 @@ li::before{content:"▸";position:absolute;left:0;color:var(--acc)}
 .rev:hover{border-color:var(--acc)}
 .rev .q{font-size:19px;font-weight:700}
 .rev .a{max-height:0;overflow:hidden;opacity:0;transition:.3s;color:var(--ok);font-size:18px;font-weight:600}
-.rev.open{border-style:solid;border-color:var(--ok);background:rgba(52,211,153,.08)}
+.rev.open{border-style:solid;border-color:var(--dt-gold);background:var(--dt-paper)}
 .rev.open .a{max-height:180px;opacity:1;margin-top:8px}
 .rev .hint{font-size:12px;color:var(--dim);margin-top:4px}
 /* juego */
@@ -94,15 +94,15 @@ li::before{content:"▸";position:absolute;left:0;color:var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:17px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
 th{color:var(--dim);font-size:13px;letter-spacing:1px;text-transform:uppercase}
-td.de{color:#fff}
-.note{border-left:3px solid var(--warn);background:rgba(251,191,36,.08);padding:12px 16px;border-radius:0 12px 12px 0;
-  color:#fde68a;font-size:15px;margin-top:14px}
-.tbar{position:fixed;bottom:0;left:0;right:0;padding:10px 18px;background:rgba(12,15,22,.85);
+td.de{color:var(--dt-paper)}
+.note{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));padding:12px 16px;border-radius:0 12px 12px 0;
+  color:color-mix(in srgb,var(--dt-gold) 35%,var(--dt-paper));font-size:15px;margin-top:14px}
+.tbar{position:fixed;bottom:0;left:0;right:0;padding:10px 18px;background:color-mix(in srgb,var(--dt-ink-0) 85%,transparent);
   backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;z-index:50}
 .tbar .tip{font-size:13px;color:var(--dim)}
 #stage{bottom:56px}
 /* overlay ayuda */
-#help{position:fixed;inset:0;background:rgba(6,8,13,.88);z-index:99;display:none;align-items:center;justify-content:center}
+#help{position:fixed;inset:0;background:color-mix(in srgb,var(--dt-ink-0) 88%,transparent);z-index:99;display:none;align-items:center;justify-content:center}
 #help.on{display:flex}
 #help .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;max-width:640px}
 kbd{background:var(--card2);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;
@@ -113,6 +113,49 @@ input.nm{background:var(--card2);border:1px solid var(--line);color:var(--txt);b
 .flash{animation:fl .5s}
 @keyframes fl{0%{transform:scale(.92);opacity:.2}100%{transform:none;opacity:1}}
 html,body{overflow-x:hidden}
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   NEU = alumno A (azul, --dt-team-a) · WEITER = alumno B (rojo, --dt-team-b), y texto negro sobre relleno vivo. */
+:root{
+  --neu:var(--dt-team-a); --weiter:var(--dt-team-b); --acc:var(--dt-red);
+  --ok:var(--dt-ok); --warn:var(--dt-gold);
+}
+/* escenarios por sección: juego → rojo · regla clave / cierre → oro · neutra → tinta · ejercicios → cuadrícula */
+.slide.bg-red{background:var(--dt-stage-red)}
+.slide.bg-gold{background:var(--dt-stage-gold)}
+.slide.bg-ink{background:var(--dt-stage-ink)}
+.slide.bg-grid{background:var(--dt-stage-grid)}
+.slide.bg-red .kicker,.slide.bg-gold .kicker{color:var(--dt-gold)}
+.slide.bg-red .sub,.slide.bg-gold .sub{color:var(--dt-paper-2)}
+/* texto alemán */
+.de,td.de{color:var(--dt-paper)}
+/* carriles NEU (azul) y WEITER (rojo): velo de categoría opaco */
+.pane.neu{border-color:color-mix(in srgb,var(--neu) var(--dt-tint-line),transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--neu) var(--dt-tint),var(--dt-ink-2)),color-mix(in srgb,var(--neu) 6%,var(--dt-ink-2)))}
+.pane.weiter{border-color:color-mix(in srgb,var(--weiter) var(--dt-tint-line),transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--weiter) var(--dt-tint),var(--dt-ink-2)),color-mix(in srgb,var(--weiter) 6%,var(--dt-ink-2)))}
+.pane.neu li::before{color:var(--neu)}
+.tag.neu{background:var(--neu);color:var(--dt-on-accent)}
+.tag.weiter{background:var(--weiter);color:var(--dt-on-accent)}
+.tag.both{background:var(--acc);color:var(--dt-on-accent)}
+/* botones: principal rojo con texto negro */
+.btn.pri{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.btn.pri:hover{background:color-mix(in srgb,var(--dt-red) 88%,var(--dt-paper));border-color:var(--dt-gold)}
+.btn:hover{border-color:var(--dt-gold)}
+/* cromo: progreso, temporizador */
+#prog{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+#timer.low{border-color:var(--dt-red);color:var(--dt-red)}
+/* tarjetas de revelar: oscuras cerradas, PAPEL con texto negro al abrirse */
+.rev{background:var(--dt-ink-3);border-color:var(--dt-hair-2)}
+.rev:hover{border-color:var(--dt-gold)}
+.rev.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rev.open .q{color:var(--dt-black)}
+.rev.open .a{color:var(--dt-ok-deep)}
+.rev.open .hint{color:color-mix(in srgb,var(--dt-black) 70%,var(--dt-paper))}
+/* notas del profesor: velo oro */
+.note{border-left-color:var(--dt-gold);background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));
+  color:color-mix(in srgb,var(--dt-gold) 35%,var(--dt-paper))}
+.note strong,.note b{color:var(--dt-paper)}
 </style>
 </head>
 <body>
@@ -143,7 +186,7 @@ html,body{overflow-x:hidden}
   <div style="max-width:960px;margin:4vh auto 0">
     <div class="kicker">Clase puente · 60 minutos · Nivel A1</div>
     <h1>Zwei Schüler.<br>Ein Thema.<br><span style="color:var(--acc)">Zwei Tiefen.</span></h1>
-    <p class="sub">Hoy trabajamos un solo tema — <strong>presentarse y preguntar datos personales</strong> — pero cada uno a su nivel. Azul = empieza hoy. Rosa = continúa.</p>
+    <p class="sub">Hoy trabajamos un solo tema — <strong>presentarse y preguntar datos personales</strong> — pero cada uno a su nivel. Azul = empieza hoy. Rojo = continúa.</p>
     <div class="grid g2" style="margin-top:20px">
       <div class="pane neu">
         <span class="tag neu">NEU · empieza hoy</span>
@@ -167,7 +210,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 1 DIAGNÓSTICO -->
-<section class="slide">
+<section class="slide bg-red">
   <div class="kicker">0–5 min · Diagnóstico camuflado</div>
   <h2>🎲 Blitz-Check</h2>
   <p class="sub">No es examen: es un juego. Pulsa la ruleta, di quién responde y cuenta el punto. <strong>Objetivo real:</strong> descubrir qué recuerda el antiguo y qué deduce el nuevo. Nadie pierde puntos por fallar.</p>
@@ -184,7 +227,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 2 BASE: SALUDOS -->
-<section class="slide">
+<section class="slide bg-ink">
   <div class="kicker">5–15 min · Base común</div>
   <h2>Begrüßungen — los 8 imprescindibles</h2>
   <p class="sub">Clic en cada tarjeta para revelar. Regla de oro: <strong>tú lo dices una vez, ellos lo repiten dos</strong>. Nada de explicar gramática aquí.</p>
@@ -209,7 +252,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 3 BASE: 4 PREGUNTAS -->
-<section class="slide">
+<section class="slide bg-gold">
   <div class="kicker">5–15 min · Base común · El núcleo del día</div>
   <h2>Die 4 Fragen · Las 4 preguntas</h2>
   <p class="sub">Todo lo demás de hoy cuelga de aquí. Revela una a una y haz que <em>los dos</em> contesten antes de pasar.</p>
@@ -233,7 +276,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 4 DIFERENCIADA -->
-<section class="slide">
+<section class="slide bg-grid">
   <div class="kicker">15–25 min · Trabajo diferenciado · EN PARALELO</div>
   <h2>Cada uno en su carril</h2>
   <p class="sub">Arranca al nuevo con su tarea (2 min contigo), luego pasa al antiguo. Ve alternando. Temporizador a 8 minutos.</p>
@@ -248,7 +291,7 @@ html,body{overflow-x:hidden}
         <li class="de">Ich komme aus Spanien.</li>
         <li class="de">Ich wohne in Sevilla.</li>
       </ul>
-      <div class="note" style="border-color:var(--neu);background:rgba(56,189,248,.08);color:#bae6fd">
+      <div class="note" style="border-color:var(--neu);background:color-mix(in srgb,var(--neu) var(--dt-tint),var(--dt-ink-2));color:color-mix(in srgb,var(--neu) 35%,var(--dt-paper))">
         Meta mínima de hoy: decir estas 4 frases <strong>sin leer</strong>. Si lo consigue, la clase ya ha sido un éxito para él.</div>
     </div>
     <div class="pane weiter">
@@ -262,14 +305,14 @@ html,body{overflow-x:hidden}
         <li class="de">Ich spreche Spanisch und ein bisschen Deutsch.</li>
         <li class="de">Ich mag Fußball, <span style="color:var(--warn)">aber</span> ich mag Tennis nicht.</li>
       </ul>
-      <div class="note" style="border-color:var(--weiter);background:rgba(244,114,182,.08);color:#fbcfe8">
+      <div class="note" style="border-color:var(--weiter);background:color-mix(in srgb,var(--weiter) var(--dt-tint),var(--dt-ink-2));color:color-mix(in srgb,var(--weiter) 35%,var(--dt-paper))">
         ⚠️ <strong>Punto de ajuste:</strong> si ya domina und/aber, sustituye por <em>denn</em> (porque) o <em>Ich möchte…</em>. Ver slide final.</div>
     </div>
   </div>
 </section>
 
 <!-- 5 ZAHLEN + DUELL -->
-<section class="slide">
+<section class="slide bg-red">
   <div class="kicker">25–35 min · Juego conjunto</div>
   <h2>🔢 Zahlen-Duell</h2>
   <p class="sub">Los dos compiten en igualdad: el nuevo puede ganar aquí, y eso importa. Sale un número → el primero que lo dice en alemán se lleva el punto.</p>
@@ -302,7 +345,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 6 CONTENIDO NUEVO -->
-<section class="slide">
+<section class="slide bg-ink">
   <div class="kicker">35–45 min · Contenido nuevo para LOS DOS</div>
   <h2>Sprachen &amp; das Verb <span style="color:var(--acc)">sprechen</span></h2>
   <p class="sub">Aquí el antiguo también aprende algo que no tenía. Nadie hace de profesor de nadie.</p>
@@ -340,7 +383,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 7 RETOS ALEATORIOS -->
-<section class="slide">
+<section class="slide bg-red">
   <div class="kicker">45–55 min · Desafío + conversación</div>
   <h2>⚡ Herausforderung — retos al azar</h2>
   <p class="sub">Ruleta doble: sale un reto Y sale quién lo hace. Pon 30 s. Si lo clava, punto. Si no, lo intenta el otro por medio punto.</p>
@@ -357,7 +400,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 8 BOSS -->
-<section class="slide">
+<section class="slide bg-red">
   <div class="kicker">55–60 min · FINAL BOSS</div>
   <h2>👑 Du triffst Lena aus Berlin</h2>
   <p class="sub">Tú eres Lena, 17 años, de Berlín, hablas alemán e inglés. Entras en escena y les hablas <strong>solo en alemán</strong>. Uno a uno. El resto escucha.</p>
@@ -390,7 +433,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 9 FINAL -->
-<section class="slide">
+<section class="slide bg-gold">
   <div class="kicker">Cierre</div>
   <h2>🏁 Geschafft! — Lo conseguisteis</h2>
   <div class="stagebox" style="margin-bottom:18px">
@@ -416,7 +459,7 @@ html,body{overflow-x:hidden}
 </section>
 
 <!-- 10 CHULETA -->
-<section class="slide">
+<section class="slide bg-ink">
   <div class="kicker">Solo para ti · no proyectar</div>
   <h2>📋 Chuleta del profesor</h2>
   <div class="grid g2">
@@ -565,7 +608,7 @@ function flashWho(txt,k){
     const e=document.getElementById(id); if(!e)return;
     e.textContent='👉 '+txt;
     e.style.background = k==='a'?'var(--neu)':'var(--weiter)';
-    e.style.color = k==='a'?'#06283b':'#4a0f2c';
+    e.style.color = 'var(--dt-on-accent)';
     e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');
   });
   document.getElementById('tip').textContent='🎲 Le toca a: '+txt;

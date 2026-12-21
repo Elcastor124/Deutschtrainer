@@ -43,6 +43,20 @@ Las fuentes (Space Grotesk, JetBrains Mono, Doto) las carga el bundle de la app;
 ## Boxeo
 El boxeo usa la navegación común y los tokens de la marca en todo su «cromo» (paneles, botones con recorrido, respuestas, avisos): sus variables `--bx-*` ya apuntan a tokens (bloque «Coherencia» al final de `src/boxing.css`). La ilustración del ring conserva su paleta propia.
 
+## Presentaciones: una sola paleta
+Todas las clases de `public/presentaciones/` comparten la paleta de la web. Los valores viven en `tokens.css` §6; cada presentación los aplica con un bloque `/* PALETA DE MARCA */` al final de su `<style>` que reasigna sus variables locales (`--teal`, `--sky`, `--purple`…) a tokens.
+- **Escenario (fondo de diapositiva):** `--dt-stage` (base: negro lacado con brillo rojo), `--dt-stage-red` (sección de impacto, problema, juego), `--dt-stage-gold` (pausa, premio, regla clave, cierre), `--dt-stage-ink` (sección neutra), `--dt-stage-grid` (ejercicios). **Nunca** un fondo teal, azul, morado, rosa, naranja o amarillo a pantalla completa, ni rojo/oro planos a pantalla completa.
+- **Texto:** `--dt-paper`; secundario `--dt-paper-2` / `--dt-muted`. Titular en papel con la palabra clave en rojo u oro.
+- **Acentos:** rojo = acción principal, error, verbo o énfasis; oro = premio, pista, resalte de palabra, botón secundario; `--dt-ok` = acierto; `--dt-blue` solo como categoría didáctica.
+- **Colores didácticos (iguales en todas las clases):** género **der** `--dt-genus-m` (azul) · **die** `--dt-genus-f` (rojo) · **das** `--dt-genus-n` (verde) · **Plural** `--dt-genus-pl` (oro). Conectores **weil** azul · **obwohl** oro · **dass** verde · **wenn** papel · **deshalb** rojo (`--dt-k-*`). Dos equipos o alumnos (marcador A · B): `--dt-team-a` azul · `--dt-team-b` rojo.
+- **Rellenos:** un relleno vivo (rojo, oro, verde, azul, papel) lleva texto `--dt-on-accent` (negro), como los botones de la web; `--dt-red-deep` y `--dt-ok-deep` llevan texto papel.
+- **Superficies:** tarjeta oscura `--dt-ink-2` + `--dt-hair(-2)`; tarjeta clara (respuesta destapada, tablas) `--dt-paper` + `--dt-black`; velo de categoría `color-mix(in srgb, <color> var(--dt-tint), var(--dt-ink-2))` con borde al `var(--dt-tint-line)`.
+- **Cromo:** barra de progreso roja (`--dt-red-deep → --dt-red`); temporizador y notas sobre tinta; confeti rojo · oro · papel · verde · azul.
+- **Canvas y JS:** `fillStyle` de un canvas no entiende `var()`: lee el token con `getComputedStyle(document.documentElement).getPropertyValue('--dt-red')`.
+- **Ilustraciones** (escenas, 3D, emojis, mapas) conservan su paleta como el ring del boxeo; sus rótulos y tarjetas siguen estas reglas.
+- **Comprobación:** `node scripts/pres-shots.mjs [id]` captura cada estado en `shots/pres/<id>/` y escribe `contraste.json` (texto contra su fondo real, AA 4.5:1 o 3:1 en grande); `REVEAL=1` también abre las tarjetas de respuesta. Objetivo: 0 avisos.
+- Al tocar una presentación, actualiza **solo** su `sha256` en `catalogo.json` (no relances `import-presentations.mjs`: reimporta desde `../` y pisaría los cambios). Los PDF no se regeneran.
+
 ## Deuda conocida (no tocada en este PR, a propósito)
 - `editorial.css` sobrescribe `--dt-black` a `#080808` en la portada (el token global es `#0A0A0A`); `intro-v2.css` y `weekly-points.css` repiten hex como `--intro-*`/`--wp-*`. Unificar en un PR visual aparte.
 - **Presentaciones (`public/presentaciones/`)**: migradas a los tokens de marca (fondos negro lacado, texto papel, rojo para acentos, Space Grotesk / JetBrains Mono / Doto, y `/design-tokens.css` enlazado). Los colores semánticos se conservan (acierto/error, categorías de conectores). Las huellas de `catalogo.json` se actualizaron tras la migración (solo el campo `sha256`, mismo procedimiento que el script de importación). Pendiente: títulos grandes que se cortan en móvil en algunas presentaciones (tamaños fijos pensados para proyección).

@@ -529,6 +529,102 @@ section.slide>.scene,section.slide>.scene-shade,section.slide>.story-bg,section.
 }
 @media(max-height:780px){.mcard{height:40vh}.mc-t{margin-top:26vh}.qstage{min-height:22vh;padding:3.4vh 3vw}.mgrid{padding-bottom:9vh}}
 @media (prefers-reduced-motion:reduce){.slide.on .scene .art,.slide.on .drift,.slide.on .rain,.slide.on .pulse,.slide.on .steam,.slide.on .twinkle{animation:none!important}}
+
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   colores didácticos fijos (conectores y género) y texto negro sobre cualquier relleno vivo.
+   Las escenas ilustradas (mercado, café, estación, hotel, restaurante, tienda, parque) conservan su paleta. */
+:root{
+  --teal:var(--dt-red); --teal2:var(--dt-red-deep); --coral:var(--dt-red);
+  --sky:var(--dt-k-weil); --orange:var(--dt-k-obwohl); --pink:var(--dt-k-wenn); --purple:var(--dt-k-deshalb);
+  --mint:var(--dt-ok); --gold:var(--dt-gold); --blue:var(--dt-red);
+}
+/* escenarios: base, rejilla (ejercicios), rojo (juego), oro (regla clave / corrección), tinta (neutra) */
+.bg-navy{background:var(--dt-stage)}
+.bg-light{background:var(--dt-stage-grid)}
+.bg-teal,.bg-sky,.bg-blue,.bg-purple,.bg-ink{background:var(--dt-stage-ink);color:var(--dt-paper)}
+.bg-coral,.bg-pink{background:var(--dt-stage-red);color:var(--dt-paper)}
+.bg-gold,.bg-mint{background:var(--dt-stage-gold);color:var(--dt-paper)}
+.scene-slide{background:var(--dt-ink-0)}
+/* didácticos: conectores y género, iguales en todas las clases */
+.k{color:var(--dt-on-accent)}
+.k.weil{background:var(--dt-k-weil)}.k.obwohl{background:var(--dt-k-obwohl)}.k.dass{background:var(--dt-k-dass)}
+.k.wenn{background:var(--dt-k-wenn)}.k.deshalb{background:var(--dt-k-deshalb)}
+.der{color:var(--dt-genus-m)}.die{color:var(--dt-genus-f)}.das{color:var(--dt-genus-n)}.pl{color:var(--dt-genus-pl)}
+/* botones: papel / oro / rojo con texto negro; contorno y tinta con texto papel */
+.b{background:var(--dt-paper);color:var(--dt-black)}
+.b:hover{box-shadow:0 12px 26px color-mix(in srgb,var(--dt-black) 55%,transparent)}
+.b.g{background:var(--dt-gold);color:var(--dt-on-accent)}
+.b.t{background:var(--dt-red);color:var(--dt-on-accent)}
+.b.w{background:var(--dt-ink-2);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+.b.w:hover{border-color:var(--dt-gold)}
+.b.o{background:transparent;color:inherit}
+.b .rip{background:color-mix(in srgb,var(--dt-paper) 55%,transparent)}
+.tabs .b.on,.builder .tabs .b.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.cbtns .b.on{background:var(--dt-gold);color:var(--dt-on-accent)}
+.chip{background:color-mix(in srgb,var(--dt-paper) 8%,var(--dt-ink-2));border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.vocab .chip{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-color:color-mix(in srgb,var(--dt-gold) var(--dt-tint-line),transparent);color:var(--dt-paper)}
+.fchip:hover{background:var(--dt-red);color:var(--dt-on-accent)}
+/* tarjetas «reveal» (Werkzeugkiste): oscuras cerradas, PAPEL con texto negro al abrirse */
+.rv,.dark .rv,.bg-light .rv,.bg-gold .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:none}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back,.dark .rv .back,.bg-gold .rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open,.bg-light .rv.open,.bg-gold .rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open *,.dark .rv.open *,.bg-light .rv.open *,.bg-gold .rv.open *,.rv.open .back .tl{color:var(--dt-black)}
+.rv.open .tn,.dark .rv.open .tn,.bg-gold .rv.open .tn{color:var(--dt-red-deep)}
+.rv.open .tl{border-top-color:color-mix(in srgb,var(--dt-black) 14%,transparent)}
+.tl{border-top-color:var(--dt-hair-2)}
+/* números de la línea de tiempo: relleno rojo → texto negro */
+.tl-n{background:var(--dt-red);color:var(--dt-on-accent)}
+.tline::before{background:linear-gradient(90deg,var(--dt-gold),var(--dt-red))}
+.sp.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--dt-red) 30%,transparent)}
+/* misiones: tarjetas de tinta sobre la escena */
+.mcard{background:var(--dt-ink-0)}
+.mcard::after{background:linear-gradient(0deg,color-mix(in srgb,var(--dt-ink-0) 95%,transparent) 10%,color-mix(in srgb,var(--dt-ink-0) 20%,transparent) 60%,color-mix(in srgb,var(--dt-ink-0) 40%,transparent))}
+.mcard:hover,.mcard:focus-visible{box-shadow:0 30px 60px -20px var(--dt-red-glow)}
+.mcard.done::before{background:var(--dt-gold);color:var(--dt-on-accent)}
+.scene-slide>.sq,.mpanel,.mside>*,.mside .xcol>*,.mside .ycol>*{background:color-mix(in srgb,var(--dt-ink-1) 86%,transparent);border-color:var(--dt-hair-2)}
+.scene-slide>.sq,.mpanel{border-left-color:var(--dt-red)}
+.mside.wide>*{background:none!important}
+.board{background:var(--dt-ink-1)!important}
+.board-r{border-top-color:var(--dt-hair)}
+.menu-r i{border-bottom-color:var(--dt-hair-2)}
+.twist{border-color:var(--dt-red);background:linear-gradient(120deg,color-mix(in srgb,var(--dt-red) 28%,var(--dt-ink-2)),color-mix(in srgb,var(--dt-ink-1) 92%,transparent))}
+.plan.on,.lv.on,.stars button.on{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent)}
+/* aciertos y casillas */
+.ck{background:color-mix(in srgb,var(--dt-paper) 6%,transparent);border-color:var(--dt-hair-2)}
+.ck .box,.bg-light .ck .box{border-color:var(--dt-muted)}
+.ck.on,.bg-light .ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.q.right{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.q.bad{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.q .gap{border-color:var(--dt-muted)}
+.pick:hover{border-color:var(--dt-gold);color:var(--dt-gold)}
+.pick.hit{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.miss{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.box2,.bg-light .box2{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.warnbox,.bg-light .warnbox{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper);border-color:var(--dt-gold)}
+.score{background:var(--dt-paper);color:var(--dt-black)}
+/* 4–3–2, temas, feedback y Fehlerwerkstatt */
+.rlist span.on{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-3))}
+.tp:hover{border-color:var(--dt-gold)}
+.tp.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.fw input{background:color-mix(in srgb,var(--dt-ink-1) 70%,transparent)}
+.fw-card{background:color-mix(in srgb,var(--dt-ink-1) 78%,transparent);border-color:color-mix(in srgb,var(--dt-gold) var(--dt-tint-line),transparent)}
+.fw-sol{color:var(--dt-ok)}
+/* cromo: barra, navegación, contador, notas, paneles */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+.nb{background:color-mix(in srgb,var(--dt-paper) 14%,transparent);color:var(--dt-paper)}
+.nb:hover{background:color-mix(in srgb,var(--dt-paper) 28%,transparent)}
+#num{background:color-mix(in srgb,var(--dt-ink-1) 80%,transparent);color:var(--dt-paper)}
+#hint{color:var(--dt-muted)}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#timer.run{border-color:var(--dt-ok);box-shadow:0 0 18px color-mix(in srgb,var(--dt-ok) 50%,transparent)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
+#toolsBtn,#helpBtn{background:color-mix(in srgb,var(--dt-ink-1) 88%,transparent)}
+#tools{background:color-mix(in srgb,var(--dt-ink-1) 97%,transparent)}
+#help{background:color-mix(in srgb,var(--dt-ink-1) 96%,transparent)}
+.ring circle{stroke:var(--dt-hair-2)}
 </style>
 </head>
 <body>
@@ -546,7 +642,7 @@ section.slide>.scene,section.slide>.scene-shade,section.slide>.story-bg,section.
 <div class="eyebrow a">Aufwärmen · 1</div><h2 class="a">Wie geht's?</h2><div class="qstage mt3 a"><div class="qcount" id="wieN">1 / 8</div><div class="qbig" id="wieQ"></div></div><div class="row mt2 a"><button class="b g" onclick="wieNext()">Nächste Frage (R)</button><button class="b o" onclick="wieFollow()">Nachfragen</button></div><div class="follow mt2 a" id="follow"><span class="fchip" style="--k:0">Warum?</span><span class="fchip" style="--k:1">Mit wem?</span><span class="fchip" style="--k:2">Wann?</span><span class="fchip" style="--k:3">Wo?</span><span class="fchip" style="--k:4">Wie lange?</span><span class="fchip" style="--k:5">Und danach?</span><span class="fchip" style="--k:6">Hat es dir gefallen?</span></div>
 </section>
 <!-- 03 -->
-<section class="slide bg-navy dark" data-min="7–10" data-note="Werkzeugkiste: leedla juntos (30 s por columna) y pide a cada uno que elija UNA expresión que va a usar hoy. Desde aquí, la caja está siempre en el botón «Werkzeugkiste» (o W). Espacio abre las columnas una a una." >
+<section class="slide bg-gold dark" data-min="7–10" data-note="Werkzeugkiste: leedla juntos (30 s por columna) y pide a cada uno que elija UNA expresión que va a usar hoy. Desde aquí, la caja está siempre en el botón «Werkzeugkiste» (o W). Espacio abre las columnas una a una." >
 <div class="eyebrow a">Aufwärmen · 2</div><h2 class="a">Deine sprachliche Werkzeugkiste</h2><div class="tools mt3"><div class="tool rv a" onclick="rv(this)"><div class="front"><span class="tn">01</span>Zeit gewinnen<span class="tiny">Para ganar tiempo</span></div><div class="back"><span class="tl">Also …</span><span class="tl">Na ja …</span><span class="tl">Lass mich kurz überlegen.</span><span class="tl">Wie soll ich das sagen?</span></div></div><div class="tool rv a" onclick="rv(this)"><div class="front"><span class="tn">02</span>Ideen verbinden<span class="tiny">Para conectar ideas</span></div><div class="back"><span class="tl">und</span><span class="tl">aber</span><span class="tl">weil</span><span class="tl">deshalb</span><span class="tl">außerdem</span><span class="tl">zum Beispiel</span><span class="tl">danach</span></div></div><div class="tool rv a" onclick="rv(this)"><div class="front"><span class="tn">03</span>Meinung sagen<span class="tiny">Para expresar opiniones</span></div><div class="back"><span class="tl">Ich finde, dass …</span><span class="tl">Ich denke, dass …</span><span class="tl">Meiner Meinung nach …</span><span class="tl">Für mich ist … wichtig.</span></div></div><div class="tool rv a" onclick="rv(this)"><div class="front"><span class="tn">04</span>Um Hilfe bitten<span class="tiny">Para pedir ayuda</span></div><div class="back"><span class="tl">Wie sagt man das auf Deutsch?</span><span class="tl">Kannst du das bitte wiederholen?</span><span class="tl">Was bedeutet das?</span><span class="tl">Ich habe das nicht verstanden.</span><span class="tl">Kannst du bitte langsamer sprechen?</span></div></div></div><p class="tiny mt2 a">Immer da: Taste W oder unten rechts „Werkzeugkiste“.</p>
 </section>
 <!-- 04 -->
@@ -730,11 +826,11 @@ section.slide>.scene,section.slide>.scene-shade,section.slide>.story-bg,section.
 <div class="eyebrow a">Freies Sprechen · 4–3–2</div><h2 class="a">Mein perfektes Wochenende</h2><div class="free mt2"><div class="rounds a"><div class="rlist" id="rlist"></div><div class="big-t" id="frT">01:00</div><div class="row"><button class="b g" onclick="frStart()">Start</button><button class="b w" onclick="frPause()">Pause</button><button class="b w" onclick="frReset()">Neu</button><button class="b o sm" onclick="frAdj(-30)">−30 s</button><button class="b o sm" onclick="frAdj(30)">+30 s</button><button class="b t" onclick="frRound(1)">Nächste Runde →</button></div><p class="tiny mt1">Notizen: nur Stichwörter, kein ganzer Text.</p></div><div class="wq-list a"><span>Was machst du am Samstag?</span><span>Mit wem verbringst du das Wochenende?</span><span>Wohin möchtest du gehen?</span><span>Was möchtest du essen?</span><span>Warum gefällt dir dieses Wochenende?</span><span>Was machst du am Sonntag?</span></div></div>
 </section>
 <!-- 17 -->
-<section class="slide bg-light" data-min="66–70" data-note="Para quien termine antes o para otra ronda corta: elige tema (o R). Nivel ajusta el reto: leicht = frases cortas; normal = weil/deshalb; stark = weil + deshalb + Modalverb + Perfekt. Las preguntas son opcionales." data-r="themaRand" data-help="frei">
+<section class="slide bg-ink" data-min="66–70" data-note="Para quien termine antes o para otra ronda corta: elige tema (o R). Nivel ajusta el reto: leicht = frases cortas; normal = weil/deshalb; stark = weil + deshalb + Modalverb + Perfekt. Las preguntas son opcionales." data-r="themaRand" data-help="frei">
 <div class="eyebrow a">Freies Sprechen</div><h2 class="a">Neue Themen</h2><div class="topics mt2 a"><button class="tp" onclick="themaPick(0)">Mein Traumurlaub</button><button class="tp" onclick="themaPick(1)">Mein bester Freund</button><button class="tp" onclick="themaPick(2)">Meine Lieblingsstadt</button><button class="tp" onclick="themaPick(3)">Meine Zukunft</button><button class="tp" onclick="themaPick(4)">Ein besonderer Tag</button><button class="tp" onclick="themaPick(5)">Mein Lieblingshobby</button><button class="tp" onclick="themaPick(6)">Mein Alltag</button><button class="tp" onclick="themaPick(7)">Ein Tag in Deutschland</button></div><div class="tbox mt2 a"><div class="lvl"><span class="lbl">Niveau</span><button class="b w sm lv" data-l="leicht" onclick="lvl('leicht')">leicht</button><button class="b w sm lv" data-l="normal" onclick="lvl('normal')">normal</button><button class="b w sm lv" data-l="stark" onclick="lvl('stark')">stark</button></div><div class="ttitle" id="thT">Wähle ein Thema</div><ul class="tqs" id="thQ"></ul><div class="chs" id="thC"></div></div>
 </section>
 <!-- 18 -->
-<section class="slide bg-light" data-min="70–72" data-note="Rúbrica orientativa y PRIVADA (se guarda solo en este navegador, no se envía a ningún sitio). El acento no cuenta. No hay análisis automático del habla: todo lo anotas tú. «Ocultar» antes de proyectar si hace falta." data-help="frei">
+<section class="slide bg-ink" data-min="70–72" data-note="Rúbrica orientativa y PRIVADA (se guarda solo en este navegador, no se envía a ningún sitio). El acento no cuenta. No hay análisis automático del habla: todo lo anotas tú. «Ocultar» antes de proyectar si hace falta." data-help="frei">
 <div class="eyebrow a">Feedback</div><h2 class="a">Was kannst du jetzt?</h2><div class="fb mt2 a"><div class="fb-top"><input id="fbName" placeholder="Name (optional)" aria-label="Name"><button class="b o sm" onclick="fbHide()" id="fbHideB">Verbergen</button><button class="b w sm" onclick="fbNew()">Nächste Person</button><span class="tiny">Privat · nur in diesem Browser</span></div><div id="fbBody"><div class="rub" id="rub"></div><div class="fb3"><label><span>Das war gut</span><textarea id="fbGood" rows="2"></textarea></label><label><span>Das üben wir noch</span><textarea id="fbWork" rows="2"></textarea></label><label><span>Neuer Ausdruck</span><textarea id="fbExpr" rows="2"></textarea></label></div><div class="tiny" id="fbSaved"></div></div></div>
 </section>
 <!-- 19 -->
@@ -809,7 +905,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b');if(!b
 const cv=document.getElementById('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
 function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
 function boom(x=innerWidth/2,y=innerHeight/2,n=110){
-  const cols=['#2563eb','var(--dt-red)','#fbbf24','#0ea5e9','#a855f7','#14b8a6','#10b981','#ffffff'];
+  const tk=getComputedStyle(document.documentElement),cols=['--dt-red','--dt-gold','--dt-paper','--dt-ok','--dt-blue','--dt-red-deep','--dt-gold-deep','--dt-paper'].map(v=>tk.getPropertyValue(v).trim()||'#F2F1EE');
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0})}
   if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}

@@ -199,6 +199,73 @@ h3{font-size:clamp(20px,2.3vw,34px);font-weight:800;letter-spacing:-.02em}
 @media(max-width:900px){.split,.split.rev{grid-template-columns:1fr}.g5,.g4{grid-template-columns:repeat(2,1fr)}}
 html,body{overflow-x:hidden}
 #deck,main,body>section{overflow-x:clip}
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   colores didácticos fijos (género) y texto negro sobre cualquier relleno vivo. */
+:root{--sea:var(--dt-paper-2); --lav:var(--dt-red); --rose:var(--dt-red); --mint:var(--dt-ok); --gold:var(--dt-gold)}
+.s::-webkit-scrollbar-thumb{background:var(--dt-hair-2)}
+/* escenarios: base · tinta (repaso, neutro) · oro (situación, regla clave, cierre) · rojo (problema, juego rápido) */
+.bg-cream{background:var(--dt-stage);color:var(--dt-paper)}
+.bg-deep,.bg-ink{background:var(--dt-stage-ink);color:var(--dt-paper)}
+.bg-gold,.bg-sea,.bg-mint{background:var(--dt-stage-gold);color:var(--dt-paper)}
+.bg-rose,.bg-lav{background:var(--dt-stage-red);color:var(--dt-paper)}
+/* ilustración del banco: mármol papel, tejado rojo, tarjeta roja y monedas de oro */
+.scene{filter:drop-shadow(0 22px 40px color-mix(in srgb,var(--dt-black) 70%,transparent))}
+.col{background:linear-gradient(90deg,var(--dt-muted),var(--dt-paper) 40%,var(--dt-paper-2))}
+.pill{background:var(--dt-gold)}
+.coin{background:radial-gradient(circle at 34% 30%,color-mix(in srgb,var(--dt-gold) 45%,var(--dt-paper)),var(--dt-gold));
+  box-shadow:0 8px 18px var(--dt-gold-glow);color:var(--dt-on-accent)}
+.cardart{background:linear-gradient(130deg,var(--dt-red),var(--dt-red-deep));box-shadow:0 16px 34px var(--dt-red-glow)}
+.cardart .chip{background:linear-gradient(135deg,color-mix(in srgb,var(--dt-gold) 45%,var(--dt-paper)),var(--dt-gold))}
+.cardart .ln{background:color-mix(in srgb,var(--dt-paper) 55%,transparent)}
+/* tarjetas «reveal»: oscuras cerradas, PAPEL con texto negro al abrirse (en cualquier escenario) */
+.rv,.dark .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:none}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back,.dark .rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open{background:var(--dt-paper)!important;border-color:var(--dt-gold)!important;color:var(--dt-black)!important}
+.rv.open *,.dark .rv.open *{color:var(--dt-black)!important}
+/* género: der azul · die rojo · das verde (tono profundo sobre papel) */
+.rv .der{color:var(--g,var(--dt-muted));opacity:.95}
+.rv.open .der,.dark .rv.open .der{color:var(--gd,var(--dt-black))!important}
+/* botones: rojo = acción principal · tinta = secundario · oro = solución/premio */
+.b{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.b.w{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.b.g{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent)}
+.b.o{background:transparent;color:var(--dt-paper)}
+.b:hover{box-shadow:0 12px 26px color-mix(in srgb,var(--dt-black) 55%,transparent)}
+/* aciertos y errores */
+.pick.hit{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.miss{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.sit.right{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.sit.wrong{background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+/* möchte */
+.slot{background:var(--dt-gold);color:var(--dt-on-accent);box-shadow:0 8px 0 var(--dt-gold-deep)}
+.slot.empty{background:color-mix(in srgb,var(--dt-paper) 12%,transparent);color:var(--dt-paper);border-color:color-mix(in srgb,var(--dt-paper) 55%,transparent)}
+.exline{border-bottom-color:var(--dt-hair-2)}
+/* constructor de frases */
+.tile:hover{border-color:var(--dt-gold)}
+.drop{border-color:var(--dt-muted);background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent)}
+.drop.ok{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.drop .tile{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop.ok .tile{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* diálogo: empleado en tinta, cliente en rojo profundo con texto papel */
+.bub.emp{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.bub.cli{background:var(--dt-red-deep);color:var(--dt-paper)}
+/* ruleta de situaciones, pistas, checklist */
+.slot-big{border-color:var(--dt-hair-2)}
+.hint{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.hint:hover{background:var(--dt-ink-3);border-color:var(--dt-gold)}
+.hint.open{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-gold)}
+.hint .val{color:var(--dt-gold)}
+.ck{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.ck .box{border-color:var(--dt-muted)}
+.ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* cromo: barra roja, navegación sobre tinta */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+.nb{background:color-mix(in srgb,var(--dt-paper) 10%,transparent);color:var(--dt-paper)}
+.nb:hover{background:color-mix(in srgb,var(--dt-paper) 22%,transparent)}
+#num,#kb{color:var(--dt-paper)}
 </style>
 </head>
 <body>
@@ -259,7 +326,7 @@ html,body{overflow-x:hidden}
     </div>
   </div>
   <div class="row fade d3" style="gap:2.5vw;margin-bottom:2.5vh">
-    <div><span style="font-size:clamp(20px,2.4vw,36px);font-weight:900;color:var(--lav)">du</span>
+    <div><span style="font-size:clamp(20px,2.4vw,36px);font-weight:900;color:var(--dt-gold)">du</span>
       <span class="es" style="font-size:clamp(14px,1.5vw,22px)"> = informal</span></div>
     <div><span style="font-size:clamp(20px,2.4vw,36px);font-weight:900;color:var(--rose)">Sie</span>
       <span class="es" style="font-size:clamp(14px,1.5vw,22px)"> = formal (mayúscula siempre)</span></div>
@@ -285,14 +352,14 @@ html,body{overflow-x:hidden}
       <h2 class="fade d1">DU BIST IN<br>DEUTSCHLAND 🇩🇪</h2>
       <div class="fade d2" style="font-size:clamp(18px,2.3vw,36px);font-weight:800;line-height:1.35;margin-top:1.5vh">
         Du gehst zur Bank.<br>
-        Du möchtest ein <span style="background:#3d2500;color:var(--gold);padding:.2vh .9vw;border-radius:12px">Bankkonto</span> eröffnen.
+        Du möchtest ein <span style="background:var(--dt-gold);color:var(--dt-on-accent);padding:.2vh .9vw;border-radius:12px">Bankkonto</span> eröffnen.
       </div>
     </div>
     <div class="stack center">
       <div style="font-size:clamp(70px,13vw,190px);line-height:1;animation:fl1 4s ease-in-out infinite">🏦</div>
-      <div class="rv fade d3" onclick="rv(this)" style="width:100%;background:rgba(61,37,0,.1);border-color:rgba(61,37,0,.28)">
+      <div class="rv fade d3" onclick="rv(this)" style="width:100%">
         <div class="front">¿Qué necesitarías saber decir?</div>
-        <div class="back" style="color:#3d2500">Saludar · decir qué quieres · entender preguntas · dar tus datos · despedirte</div>
+        <div class="back">Saludar · decir qué quieres · entender preguntas · dar tus datos · despedirte</div>
       </div>
       <div class="tiny">⏱ Déjale pensar 60 segundos antes de abrir</div>
     </div>
@@ -304,17 +371,17 @@ html,body{overflow-x:hidden}
   <div class="eyebrow fade">Wortschatz</div>
   <h2 class="fade d1" style="margin-bottom:2.5vh">DIE WÖRTER 📖</h2>
   <div class="grid g5 fade d2" style="gap:1.1vw">
-    <div class="rv" onclick="rv(this)"><span class="der">DIE</span><div class="art">🏦</div><div class="front">die Bank</div><div class="back">el banco</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DAS</span><div class="art">📊</div><div class="front">das Bankkonto</div><div class="back">la cuenta bancaria</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DIE</span><div class="art">💳</div><div class="front">die Karte</div><div class="back">la tarjeta</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DAS</span><div class="art">💶</div><div class="front">das Geld</div><div class="back">el dinero</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DER</span><div class="art">🪪</div><div class="front">der Ausweis</div><div class="back">el DNI / carné</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DER</span><div class="art">🛂</div><div class="front">der Reisepass</div><div class="back">el pasaporte</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DIE</span><div class="art">✍️</div><div class="front">die Unterschrift</div><div class="back">la firma</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DAS</span><div class="art">📄</div><div class="front">das Formular</div><div class="back">el formulario</div></div>
-    <div class="rv" onclick="rv(this)"><span class="der">DIE</span><div class="art">🏠</div><div class="front">die Adresse</div><div class="back">la dirección</div></div>
-    <div class="rv" onclick="rv(this)" style="background:linear-gradient(150deg,#0b3a5c,#155e75);color:#fff;border-color:var(--dt-gold)">
-      <div class="art">💡</div><div class="front">Trick</div><div class="back" style="color:var(--gold)">-ung / -e / -schrift → meist DIE</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-f);--gd:var(--dt-red-deep)">DIE</span><div class="art">🏦</div><div class="front">die Bank</div><div class="back">el banco</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-n);--gd:var(--dt-ok-deep)">DAS</span><div class="art">📊</div><div class="front">das Bankkonto</div><div class="back">la cuenta bancaria</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-f);--gd:var(--dt-red-deep)">DIE</span><div class="art">💳</div><div class="front">die Karte</div><div class="back">la tarjeta</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-n);--gd:var(--dt-ok-deep)">DAS</span><div class="art">💶</div><div class="front">das Geld</div><div class="back">el dinero</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-m);--gd:var(--dt-blue-deep)">DER</span><div class="art">🪪</div><div class="front">der Ausweis</div><div class="back">el DNI / carné</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-m);--gd:var(--dt-blue-deep)">DER</span><div class="art">🛂</div><div class="front">der Reisepass</div><div class="back">el pasaporte</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-f);--gd:var(--dt-red-deep)">DIE</span><div class="art">✍️</div><div class="front">die Unterschrift</div><div class="back">la firma</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-n);--gd:var(--dt-ok-deep)">DAS</span><div class="art">📄</div><div class="front">das Formular</div><div class="back">el formulario</div></div>
+    <div class="rv" onclick="rv(this)"><span class="der" style="--g:var(--dt-genus-f);--gd:var(--dt-red-deep)">DIE</span><div class="art">🏠</div><div class="front">die Adresse</div><div class="back">la dirección</div></div>
+    <div class="rv" onclick="rv(this)" style="background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper);border-color:var(--dt-gold)">
+      <div class="art">💡</div><div class="front">Trick</div><div class="back">-ung / -e / -schrift → meist DIE</div></div>
   </div>
   <p class="tiny fade d3" style="margin-top:2.5vh">Di la palabra en alemán → él adivina → clic para confirmar</p>
 </section>
@@ -360,8 +427,8 @@ html,body{overflow-x:hidden}
     <div class="rv" onclick="rv(this)"><div class="front">Wie ist Ihre Adresse?</div><div class="back">¿Cuál es su dirección?</div></div>
     <div class="rv" onclick="rv(this)"><div class="front">Unterschreiben Sie bitte hier.</div><div class="back">Firme aquí, por favor.</div></div>
     <div class="rv" onclick="rv(this)"><div class="front">Brauchen Sie sonst noch etwas?</div><div class="back">¿Necesita algo más?</div></div>
-    <div class="rv" onclick="rv(this)" style="background:rgba(245,185,66,.16);border-color:var(--gold)">
-      <div class="front">Tus respuestas salvavidas</div><div class="back" style="color:#fff">Ja, hier bitte. · Nein, danke. · Wie bitte? · Noch einmal, bitte.</div></div>
+    <div class="rv" onclick="rv(this)" style="background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-gold)">
+      <div class="front">Tus respuestas salvavidas</div><div class="back">Ja, hier bitte. · Nein, danke. · Wie bitte? · Noch einmal, bitte.</div></div>
   </div>
 </section>
 
@@ -452,7 +519,7 @@ html,body{overflow-x:hidden}
         👨‍💼 <span style="opacity:.6">Profesor:</span> <b>Bankangestellter</b><br>
         🧑 <span style="opacity:.6">Alumno:</span> <b>Kunde</b>
       </div>
-      <div class="fade d3" style="background:rgba(245,185,66,.14);border:2px solid var(--gold);border-radius:20px;
+      <div class="fade d3" style="background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border:2px solid var(--gold);border-radius:20px;
         padding:2.2vh 1.8vw;margin-top:2.5vh">
         <div class="tiny" style="color:var(--gold);opacity:1">🎯 Geheime Mission</div>
         <div style="font-size:clamp(17px,2.1vw,32px);font-weight:900;margin-top:.8vh" id="mission">Du möchtest ein Konto eröffnen.</div>

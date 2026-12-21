@@ -564,6 +564,200 @@ h2{letter-spacing:-.055em;text-wrap:balance}
 @media(max-height:780px){.pts-dialog{padding:14px 18px}.pts-team .pv{font-size:46px}.pts-head h2{font-size:24px}.pts-list{max-height:28vh}.dc{padding:9px 13px}}
 @media(prefers-reduced-motion:reduce){.dict-dialog.in .dict-device,.pv.flash,#ptsHud.flash{animation:none}}
 @media print{#ptsHud{display:none}}
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   colores didácticos fijos (conectores y género) y texto negro sobre cualquier relleno vivo.
+   Va al final para ganar a los dos :root y a los dos juegos de fondos .bg-* de arriba. */
+:root{
+  --teal:var(--dt-red); --teal2:var(--dt-red-deep); --coral:var(--dt-red);
+  --sky:var(--dt-k-weil); --orange:var(--dt-k-obwohl); --pink:var(--dt-k-wenn); --purple:var(--dt-k-deshalb);
+  --mint:var(--dt-ok); --gold:var(--dt-gold);
+}
+/* escenarios: repaso y preguntas → tinta · juegos y ejercicios rápidos → rojo · regla clave y cierre → oro */
+.bg-sky{background:var(--dt-stage-ink);color:var(--dt-paper)}
+.bg-teal,.bg-purple,.bg-coral,.bg-pink{background:var(--dt-stage-red);color:var(--dt-paper)}
+.bg-mint,.bg-gold{background:var(--dt-stage-gold);color:var(--dt-paper)}
+.bg-navy{background:var(--dt-stage)}
+.bg-clinic{background:var(--dt-stage-grid)}
+/* conectores: mismo color en todas las clases; relleno vivo → texto negro */
+.k{color:var(--dt-on-accent)}
+.k.weil{background:var(--dt-k-weil)}.k.obwohl{background:var(--dt-k-obwohl)}.k.dass{background:var(--dt-k-dass)}
+.k.wenn{background:var(--dt-k-wenn)}.k.deshalb{background:var(--dt-k-deshalb)}
+.k.inv.weil{color:var(--dt-k-weil)}.k.inv.obwohl{color:var(--dt-k-obwohl)}.k.inv.dass{color:var(--dt-k-dass)}
+.k.inv.wenn{color:var(--dt-k-wenn)}.k.inv.deshalb{color:var(--dt-k-deshalb)}
+.tok.c-weil{background:var(--dt-k-weil);border-color:var(--dt-k-weil);color:var(--dt-on-accent)}
+.tok.c-obwohl{background:var(--dt-k-obwohl);border-color:var(--dt-k-obwohl);color:var(--dt-on-accent)}
+.tok.c-dass{background:var(--dt-k-dass);border-color:var(--dt-k-dass);color:var(--dt-on-accent)}
+.tok.c-wenn{background:var(--dt-k-wenn);border-color:var(--dt-k-wenn);color:var(--dt-on-accent)}
+.tok.c-deshalb{background:var(--dt-k-deshalb);border-color:var(--dt-k-deshalb);color:var(--dt-on-accent)}
+.tok{background:color-mix(in srgb,var(--dt-paper) 10%,transparent);border-color:var(--dt-hair-2)}
+.tok.v{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent)}
+.tok.p{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* género (también en las fórmulas del Dativ, que antes lo pisaban en gris) */
+.der,.formula .from.der{color:var(--dt-genus-m)}.die,.formula .from.die{color:var(--dt-genus-f)}.das,.formula .from.das{color:var(--dt-genus-n)}
+/* tarjetas y botones */
+.rv,.flip .f,.q,.quiz-card{border-color:var(--dt-hair-2)}
+.rv:hover,.flip:hover{filter:drop-shadow(0 10px 15px var(--dt-gold-glow))}
+.flip:hover .f{border-color:var(--dt-gold)}
+.flip .b{background:linear-gradient(150deg,var(--dt-red),var(--dt-red-deep));color:var(--dt-paper)}
+.b{background:var(--dt-paper);color:var(--dt-black)}
+.b.w{background:var(--dt-ink-2);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+.b.o{background:transparent;color:inherit}
+.b.g{background:var(--dt-gold);color:var(--dt-on-accent)}
+.b.t{background:var(--dt-red);color:var(--dt-on-accent)}
+.b .rip{background:color-mix(in srgb,var(--dt-paper) 55%,transparent)}
+.b:focus-visible,.pick:focus-visible,.nb:focus-visible,.rv:focus-visible{outline-color:var(--dt-gold)}
+.builder .tabs .b.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop .tile{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop.ok{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--dt-ok) 18%,transparent)}
+.drop.ok .tile{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.hit{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.miss{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.mini-exercise .pick.selected{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.q.right{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.q.bad{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.q .gap,.drop{border-color:var(--dt-muted)}
+.drop{background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent)}
+.tile{box-shadow:none}.tile:hover{border-color:var(--dt-gold)}
+.score,.mini-score{background:var(--dt-paper);color:var(--dt-black)}
+.ck.on{background:color-mix(in srgb,var(--dt-ok) 20%,transparent);border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.bg-clinic .ck .box{border-color:var(--dt-muted)}
+.bg-clinic .ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.mission{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2))}
+.warnbox{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2))}
+.bg-clinic .warnbox{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper);border-color:var(--dt-gold)}
+.team-card output{color:var(--dt-team-a)}.team-card button{background:var(--dt-team-a);color:var(--dt-on-accent)}
+.team-card.dani output{color:var(--dt-team-b)}.team-card.dani button{background:var(--dt-team-b);color:var(--dt-on-accent)}
+/* tarjetas «reveal»: oscuras cerradas, PAPEL con texto negro al abrirse (en cualquier escenario) */
+.rv{color:var(--dt-paper)}
+.bg-gold .rv,.dark .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back,.dark .rv .back,.bg-gold .rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open,.bg-gold .rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open *,.rv.open .back,.dark .rv.open .back,.bg-gold .rv.open .back{color:var(--dt-black)}
+/* portada: electro rojo y cruz con brillo de marca */
+.ecg path.ghost{stroke:color-mix(in srgb,var(--dt-red) 15%,transparent)}
+.cross::before,.cross::after{box-shadow:0 0 40px var(--dt-red-glow)}
+.miniecg path{stroke:var(--dt-ok)}
+/* marcos de los modelos 3D (los modelos conservan su paleta de ilustración) */
+.model3d{border-color:var(--dt-hair-2);background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--dt-red) 14%,transparent),transparent 57%),linear-gradient(125deg,var(--dt-ink-2),var(--dt-ink-0));box-shadow:inset 0 0 32px color-mix(in srgb,var(--dt-red) 6%,transparent),0 17px 45px -20px var(--dt-ink-0)}
+.model3d::after{color:color-mix(in srgb,var(--dt-paper) 62%,transparent)}
+.model3d.hero{background:radial-gradient(ellipse at 48% 45%,color-mix(in srgb,var(--dt-red) 12%,transparent),transparent 58%);box-shadow:none}
+.model3d.hero canvas{filter:drop-shadow(0 0 32px var(--dt-red-glow))}
+.model3d.small{border-color:var(--dt-hair)}
+.model-panel{border-color:var(--dt-hair-2);box-shadow:none}
+.model-panel p{color:var(--dt-muted)}.model-panel p b{color:var(--dt-paper)}
+.mlabel{color:var(--dt-paper)}
+/* repaso Dativ */
+.formula{border-color:var(--dt-hair-2)}
+.formula .to{color:var(--dt-red)}
+.case-pill{border-color:var(--dt-hair-2)}.case-pill b{color:var(--dt-gold)}
+/* ejercicios por niveles */
+.quiz-score{color:var(--dt-gold)}
+.quiz-card .qnum{color:var(--dt-muted)}
+.quiz-card .q-options button{border-color:var(--dt-hair-2)}
+.quiz-card .q-options button:hover{border-color:var(--dt-gold)}
+.quiz-card .q-options button.correct{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.quiz-card .q-options button.wrong{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.quiz-card .q-explain{color:var(--dt-paper-2)}
+.quiz-card.solved{border-color:var(--dt-ok)}
+.prep-card{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.prep-card:hover{background:var(--dt-ink-3);border-color:var(--dt-gold)}.prep-card b{color:var(--dt-gold)}
+.prep-card.open{background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2));border-color:color-mix(in srgb,var(--dt-red) var(--dt-tint-line),transparent)}
+.path-chip{border-color:var(--dt-hair-2)}.path-chip:hover{border-color:var(--dt-gold)}.path-chip .path-back{color:var(--dt-gold)}
+.highlight-word{background:var(--dt-gold);color:var(--dt-on-accent)}
+/* lectura: glosario en oro; gafas de gramática con velo de categoría (Perfekt verde · Dativ azul · conectores oro) */
+.ltext{box-shadow:none}
+.ltext .gl{border-bottom-color:var(--dt-gold)}
+.ltext .gl:hover{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2))}
+.ltext .gl.act{background:var(--dt-gold);color:var(--dt-on-accent)}
+.ltext.sP .gP{background:color-mix(in srgb,var(--dt-ok) 28%,var(--dt-ink-2));box-shadow:0 0 0 2px color-mix(in srgb,var(--dt-ok) 28%,var(--dt-ink-2))}
+.ltext.sD .gD{background:color-mix(in srgb,var(--dt-blue) 28%,var(--dt-ink-2));box-shadow:0 0 0 2px color-mix(in srgb,var(--dt-blue) 28%,var(--dt-ink-2))}
+.ltext.sN .gN{background:color-mix(in srgb,var(--dt-gold) 28%,var(--dt-ink-2));box-shadow:0 0 0 2px color-mix(in srgb,var(--dt-gold) 28%,var(--dt-ink-2))}
+.lchip{border-color:var(--dt-hair-2)}
+.lchip.P.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.lchip.D.on{background:color-mix(in srgb,var(--dt-blue) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-blue)}
+.lchip.N.on{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-gold)}
+.ldict{background:var(--dt-ink-1);color:var(--dt-paper);box-shadow:inset 0 0 0 1px var(--dt-hair-2)}
+.ldict .lw{color:var(--dt-gold)}
+.lqcol .q .why{color:var(--dt-ok)}
+/* pistas del Final Boss: tarjeta oscura; abierta con filo de oro */
+.hint{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.hint:hover{background:var(--dt-ink-3)}
+.hint.open{background:var(--dt-ink-3);border-color:var(--dt-gold)}
+/* cromo: barra, navegación, temporizador, notas, marcador */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+.nb{background:color-mix(in srgb,var(--dt-ink-2) 80%,transparent);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.nb:hover{background:var(--dt-ink-3);border-color:var(--dt-gold)}
+#num{background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent);color:var(--dt-paper)}
+#hint{color:var(--dt-muted)}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+#timer.run{border-color:var(--dt-ok);box-shadow:0 0 18px color-mix(in srgb,var(--dt-ok) 50%,transparent)}
+#timer.low{border-color:var(--dt-red)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
+#ptsHud{background:color-mix(in srgb,var(--dt-ink-1) 85%,transparent);color:var(--dt-paper)}
+#ptsHud b{color:var(--dt-gold)}
+@keyframes hudFlash{0%{opacity:1;box-shadow:0 0 0 0 color-mix(in srgb,var(--dt-gold) 80%,transparent)}100%{opacity:.55;box-shadow:0 0 0 18px transparent}}
+/* diálogo de puntos (P): tinta; equipo A azul y equipo B rojo con texto negro */
+.pts-dialog{background:var(--dt-ink-1);color:var(--dt-paper);box-shadow:0 30px 80px -20px var(--dt-ink-0),0 0 0 1px var(--dt-hair-2)}
+.pts-dialog::backdrop{background:color-mix(in srgb,var(--dt-ink-0) 60%,transparent)}
+.pts-eyebrow{color:var(--dt-gold)}
+.pts-head h2{color:var(--dt-paper)}
+.pts-rw{background:var(--dt-ink-3)}
+.pts-rw button{color:var(--dt-paper-2)}
+.pts-rw button.on{background:var(--dt-gold);color:var(--dt-on-accent)}
+.pts-team{background:var(--dt-team-a);color:var(--dt-on-accent)}
+.pts-team.dani{background:var(--dt-team-b)}
+.pts-team.sel,.pts-row.sel{border-color:var(--dt-paper)}
+.pts-team .pts-name{border-bottom-color:color-mix(in srgb,var(--dt-on-accent) 35%,transparent)}
+.pts-name:focus{border-bottom-color:var(--dt-gold);background:color-mix(in srgb,var(--dt-paper) 8%,transparent)}
+.pts-team .pts-name:focus{border-bottom-color:var(--dt-on-accent);background:color-mix(in srgb,var(--dt-paper) 25%,transparent)}
+.pts-btns button,.pts-row button{background:color-mix(in srgb,var(--dt-paper) 16%,transparent);color:var(--dt-paper)}
+.pts-btns button{background:color-mix(in srgb,var(--dt-paper) 40%,transparent);color:var(--dt-on-accent)}
+.pts-btns button.plus,.pts-row button.plus{background:var(--dt-ink-2);color:var(--dt-paper)}
+.pts-sub b{color:var(--dt-paper-2)}
+.pts-add input{border-color:var(--dt-hair-2);background:var(--dt-ink-0);color:var(--dt-paper)}
+.pts-add input:focus{border-color:var(--dt-gold)}
+.pts-add button{background:var(--dt-red);color:var(--dt-on-accent)}
+.pts-row{background:var(--dt-ink-3)}
+.pts-row .pv{color:var(--dt-gold)}
+.pts-row .pts-del{background:transparent;color:var(--dt-red)}
+.pts-empty{border-color:var(--dt-hair-2)}
+.pts-acts button{border-color:var(--dt-hair-2);background:var(--dt-ink-3);color:var(--dt-paper)}
+.pts-msg{color:var(--dt-ok)}
+.pts-burst{color:var(--dt-gold);text-shadow:0 2px 12px var(--dt-ink-0)}
+@keyframes pvFlash{0%{transform:scale(1.45);color:var(--dt-gold);text-shadow:0 0 22px var(--dt-gold)}100%{transform:scale(1)}}
+/* diccionario (D): aparato de tinta con filo rojo → oro; artículos con los colores de género */
+.dict-dialog::backdrop{background:color-mix(in srgb,var(--dt-ink-0) 60%,transparent)}
+.dict-device{background:linear-gradient(160deg,var(--dt-ink-3) 0%,var(--dt-ink-1) 55%,var(--dt-ink-0) 100%);color:var(--dt-paper);
+  box-shadow:inset 0 1px 0 var(--dt-hair-2),0 40px 90px -30px var(--dt-ink-0),0 0 0 2px color-mix(in srgb,var(--dt-red) 35%,transparent)}
+.dict-device::before{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red),var(--dt-gold))}
+.dict-led{background:var(--dt-red);box-shadow:0 0 12px var(--dt-red)}
+.dict-brand{color:var(--dt-gold)}
+.dict-count,.dict-hint,.dn-s,.dict-none small,.dict-foot,.dc-meta,.dc-src{color:var(--dt-muted)}
+.dict-x{background:var(--dt-ink-2);color:var(--dt-paper)}
+.dict-x:hover{background:var(--dt-red);color:var(--dt-on-accent)}
+.dict-screen{background:var(--dt-ink-2);box-shadow:0 0 0 3px var(--dt-hair-2)}
+.dict-screen:focus-within{box-shadow:0 0 0 3px var(--dt-gold)}
+#dictQ{color:var(--dt-paper);caret-color:var(--dt-red)}
+#dictQ::placeholder{color:var(--dt-muted)}
+.dc{background:var(--dt-ink-2);color:var(--dt-paper);border-left-color:var(--dt-red)}
+.dc:has(.dc-art.der){border-left-color:var(--dt-genus-m)}.dc:has(.dc-art.die){border-left-color:var(--dt-genus-f)}.dc:has(.dc-art.das){border-left-color:var(--dt-genus-n)}
+.dc-art{color:var(--dt-on-accent)}
+.dc-art.der{background:var(--dt-genus-m)}.dc-art.die{background:var(--dt-genus-f)}.dc-art.das{background:var(--dt-genus-n)}
+.dc-say{background:var(--dt-red-deep);color:var(--dt-paper)}
+.dc-say:hover{background:var(--dt-red);color:var(--dt-on-accent)}
+.dc-es{color:var(--dt-gold)}
+.dc-ex{background:var(--dt-ink-3);color:var(--dt-paper)}
+.dict-chips button{background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper)}
+.dict-chips button:hover{background:var(--dt-red);color:var(--dt-on-accent)}
+.dict-none{background:var(--dt-ink-2);border-color:color-mix(in srgb,var(--dt-red) var(--dt-tint-line),transparent)}
+.dn-t{color:var(--dt-red)}
+.dict-none a{color:var(--dt-gold)}
+.dc.online{border-left-color:var(--dt-gold)}
+.dict-load{color:var(--dt-paper-2)}
+.dl-dot{background:var(--dt-red)}
 </style>
 </head>
 <body>
@@ -642,7 +836,7 @@ h2{letter-spacing:-.055em;text-wrap:balance}
 <section class="slide bg-purple dark" data-min="10–13" data-note="DATIV-BLITZ (3 min). Viene de la lectura: mit dem Fahrrad, nach dem Spiel, vom Fahrrad… Ritmo rápido: lees la tarjeta, 3 segundos para decir la forma, Espacio para girar. Si dudan, no expliques aún: la tabla viene justo después.">
   <div class="eyebrow a">Warm-up · 3 Minuten</div>
   <div class="row a" style="justify-content:space-between;align-items:flex-end"><h2>Dativ-Blitz ⚡</h2><span class="tiny" style="opacity:.8">3 Sekunden pro Karte! · Espacio = girar</span></div>
-  <div class="row a mt1" style="gap:.5vw"><span class="chip">aus</span><span class="chip">außer</span><span class="chip">bei</span><span class="chip">mit</span><span class="chip">nach</span><span class="chip">seit</span><span class="chip">von</span><span class="chip">zu</span><span class="chip">gegenüber</span><span class="chip" style="background:var(--gold);color:#3d2500;border-color:var(--gold)">+ DATIV</span></div>
+  <div class="row a mt1" style="gap:.5vw"><span class="chip">aus</span><span class="chip">außer</span><span class="chip">bei</span><span class="chip">mit</span><span class="chip">nach</span><span class="chip">seit</span><span class="chip">von</span><span class="chip">zu</span><span class="chip">gegenüber</span><span class="chip" style="background:var(--dt-gold);color:var(--dt-on-accent);border-color:var(--dt-gold)">+ DATIV</span></div>
   <div class="grid g4 mt2" style="gap:1vw">
     <div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">mit ___ Bus</div><div class="t" style="opacity:.6">(der Bus)</div></div><div class="b"><div class="w">mit <u>dem</u> Bus</div><div class="t">der → dem</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">bei ___ Oma</div><div class="t" style="opacity:.6">(meine Oma)</div></div><div class="b"><div class="w">bei <u>meiner</u> Oma</div><div class="t">meine → meiner</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">aus ___ Haus</div><div class="t" style="opacity:.6">(das Haus)</div></div><div class="b"><div class="w">aus <u>dem</u> Haus</div><div class="t">das → dem</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">zu ___ Schule</div><div class="t" style="opacity:.6">(die Schule)</div></div><div class="b"><div class="w"><u>zur</u> Schule</div><div class="t">zu + der = zur</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">mit ___ Freunden</div><div class="t" style="opacity:.6">(die Freunde · Pl.)</div></div><div class="b"><div class="w">mit <u>den</u> Freunde<u>n</u></div><div class="t">Plural: den + -n</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">seit ___ Jahr</div><div class="t" style="opacity:.6">(ein Jahr)</div></div><div class="b"><div class="w">seit <u>einem</u> Jahr</div><div class="t">ein → einem</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">Das ist von ___.</div><div class="t" style="opacity:.6">(ich)</div></div><div class="b"><div class="w">Das ist von <u>mir</u>.</div><div class="t">ich → mir</div></div></div></div><div class="flip a" onclick="rv(this)"><div class="in"><div class="f"><div class="w">Ich helfe ___.</div><div class="t" style="opacity:.6">(du)</div></div><div class="b"><div class="w">Ich helfe <u>dir</u>.</div><div class="t">helfen + Dativ</div></div></div></div>
   </div>
@@ -651,12 +845,12 @@ h2{letter-spacing:-.055em;text-wrap:balance}
 <!-- 05 · REPASO DATIV -->
 <section class="slide bg-clinic" data-min="13–15" data-note="REPASO 1/3 · Dativ (2 min). Tapa la tabla y que te lo digan ellos: der→?, die→?, das→?, Plural→? Truco -m -r -m -n. Pronombres en voz alta y las 4 contracciones.">
  <div class="eyebrow a">Wiederholung 1 · Dativ</div>
- <h2 class="a">Wem? Wo? Woher? → <span style="color:var(--teal)">Dativ</span></h2>
+ <h2 class="a">Wem? Wo? Woher? → <span style="color:var(--dt-red)">Dativ</span></h2>
  <div class="grid g4 mt2">
   <div class="formula a"><div class="from der">der</div><div class="arr">↓</div><div class="to">dem</div><div class="ex">mit <b>dem</b> Bus</div></div>
   <div class="formula a"><div class="from die">die</div><div class="arr">↓</div><div class="to">der</div><div class="ex">bei <b>der</b> Oma</div></div>
   <div class="formula a"><div class="from das">das</div><div class="arr">↓</div><div class="to">dem</div><div class="ex">aus <b>dem</b> Haus</div></div>
-  <div class="formula a"><div class="from" style="color:#ad67d7">die · Plural</div><div class="arr">↓</div><div class="to">den + n</div><div class="ex">mit <b>den</b> Freunde<b>n</b></div></div>
+  <div class="formula a"><div class="from" style="color:var(--dt-genus-pl)">die · Plural</div><div class="arr">↓</div><div class="to">den + n</div><div class="ex">mit <b>den</b> Freunde<b>n</b></div></div>
  </div>
  <div class="row a mt2" style="justify-content:center;gap:10px">
   <span class="case-pill">ein → <b>einem</b> · eine → <b>einer</b></span><span class="case-pill">mein → <b>meinem</b> · meine → <b>meiner</b></span>
@@ -693,11 +887,11 @@ h2{letter-spacing:-.055em;text-wrap:balance}
   <div class="eyebrow a">Wiederholung 3 · Nebensätze</div>
   <h2 class="a">Wo steht das Verb? 🧭</h2>
   <table class="sum mt1">
-    <tr class="a"><td><span class="k weil">weil</span></td><td>Ich bin müde, weil ich schlecht geschlafen <span class="vb">habe</span>.</td><td class="rule" style="color:var(--sky)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k obwohl">obwohl</span></td><td>Ich gehe raus, obwohl es <span class="vb">regnet</span>.</td><td class="rule" style="color:var(--orange)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k dass">dass</span></td><td>Ich glaube, dass er krank <span class="vb">ist</span>.</td><td class="rule" style="color:var(--teal)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k wenn">wenn</span></td><td>Ruf mich an, wenn du Zeit <span class="vb">hast</span>.</td><td class="rule" style="color:var(--pink)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k deshalb">deshalb</span></td><td>Es regnet. Deshalb <span class="vb">bleibe</span> ich zu Hause.</td><td class="rule" style="color:var(--purple)">Verb → Pos. 2</td></tr>
+    <tr class="a"><td><span class="k weil">weil</span></td><td>Ich bin müde, weil ich schlecht geschlafen <span class="vb">habe</span>.</td><td class="rule" style="color:var(--dt-k-weil)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k obwohl">obwohl</span></td><td>Ich gehe raus, obwohl es <span class="vb">regnet</span>.</td><td class="rule" style="color:var(--dt-k-obwohl)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k dass">dass</span></td><td>Ich glaube, dass er krank <span class="vb">ist</span>.</td><td class="rule" style="color:var(--dt-k-dass)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k wenn">wenn</span></td><td>Ruf mich an, wenn du Zeit <span class="vb">hast</span>.</td><td class="rule" style="color:var(--dt-k-wenn)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k deshalb">deshalb</span></td><td>Es regnet. Deshalb <span class="vb">bleibe</span> ich zu Hause.</td><td class="rule" style="color:var(--dt-k-deshalb)">Verb → Pos. 2</td></tr>
     <tr class="a"><td>⭐ <span class="k wenn">Wenn…</span></td><td>Wenn ich Zeit <span class="vb">habe</span>, <span class="vb">spiele</span> ich Fußball.</td><td class="rule" style="color:var(--coral)">Verb , Verb</td></tr>
     <tr class="a"><td>⭐ + Perfekt</td><td>…, weil ich den Bus verpasst <span class="vb">habe</span>.</td><td class="rule" style="color:var(--coral)">Hilfsverb → Ende</td></tr>
   </table>
@@ -990,7 +1184,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b');if(!b
 const cv=document.getElementById('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
 function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
 function boom(x=innerWidth/2,y=innerHeight/2,n=110){
-  const cols=['#14b8a6','var(--dt-red)','#fbbf24','#0ea5e9','#a855f7','#ec4899','#10b981','#ffffff'];
+  const tk=getComputedStyle(document.documentElement),cols=['--dt-red','--dt-gold','--dt-paper','--dt-ok','--dt-blue','--dt-red-deep','--dt-gold-deep','--dt-paper'].map(n=>tk.getPropertyValue(n).trim());
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0,plus:Math.random()<.35})}
   if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}
@@ -1582,7 +1776,7 @@ function dativRender(kind){
  host.innerHTML='';const first=q.page*3,last=Math.min(first+3,q.data.length);
  for(let n=first;n<last;n++){
   const item=q.data[n],div=document.createElement('div');div.className='quiz-card'+(q.done.has(n)?' solved':'');
-  div.innerHTML='<div class="qnum">AUFGABE '+(n+1)+' / '+q.data.length+'</div><strong>'+item.t.replace('___','<span style="color:#0aafa1;border-bottom:3px dashed #14b8a6">___</span>')+'</strong><div class="q-options"></div><div class="q-explain"></div>';
+  div.innerHTML='<div class="qnum">AUFGABE '+(n+1)+' / '+q.data.length+'</div><strong>'+item.t.replace('___','<span style="color:var(--dt-gold);border-bottom:3px dashed var(--dt-muted)">___</span>')+'</strong><div class="q-options"></div><div class="q-explain"></div>';
   const opts=div.querySelector('.q-options'),feedback=div.querySelector('.q-explain');
   item.o.forEach(option=>{const b=document.createElement('button');b.textContent=option;
    if(q.done.has(n)&&option===item.a)b.className='correct';
@@ -1714,7 +1908,7 @@ function modelPaint(m,tm){const {canvas,ctx,mesh,kind}=m;
  if(kind==='heart'){const ph=(tm/850)%1;scale*=1+.07*Math.exp(-Math.pow((ph-.08)/.05,2))+.04*Math.exp(-Math.pow((ph-.24)/.05,2))}
  // soft neon floor/rings add depth context
  ctx.save();ctx.translate(w/2,h*.52);
- for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(0,h*.34-j*4,scale*(.85+j*.18),scale*(.11+j*.012),0,0,Math.PI*2);ctx.strokeStyle=`rgba(47,238,220,${.24-j*.064})`;ctx.lineWidth=1.6*dpr;ctx.stroke()}
+ for(let j=0;j<3;j++){ctx.beginPath();ctx.ellipse(0,h*.34-j*4,scale*(.85+j*.18),scale*(.11+j*.012),0,0,Math.PI*2);ctx.strokeStyle=`rgba(233,185,73,${.24-j*.064})`;ctx.lineWidth=1.6*dpr;ctx.stroke()}
  ctx.restore();
  const fs=[];
  const zc=kind==='body'?-.1:kind==='hospital'?.2:0;

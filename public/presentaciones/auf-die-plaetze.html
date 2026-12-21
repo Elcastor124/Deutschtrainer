@@ -446,6 +446,116 @@ body.on-stadium #hint{opacity:.85;background:rgba(7,11,23,.72);padding:.35em .9e
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .slide.on>.flood{animation:none!important}
 }
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   El estadio de noche pasa del azul marino al negro lacado de la marca. Pista, focos, medallas y tablilla
+   son ilustración. Personas fijas en toda la clase: du rojo · ihr oro · Sie azul. Equipos: Rot = --dt-team-b, Blau = --dt-team-a.
+   Calles: 1 Imperativ rojo · 2 Komparativ plata (papel 2) · 3 Superlativ oro · 4 Training verde. Relleno vivo → texto negro. */
+:root{
+  --night:var(--dt-ink-0);--night-2:var(--dt-ink-1);--night-3:var(--dt-ink-2);--night-4:var(--dt-ink-3);
+  --tartan:var(--dt-red);--tartan-deep:var(--dt-red-deep);--tartan-hi:var(--dt-red);
+  --chalk:var(--dt-paper);--chalk-2:var(--dt-paper-2);--hair:var(--dt-hair-2);--gold:var(--dt-gold);
+  --du:var(--dt-red);--ihr:var(--dt-gold);--sie:var(--dt-blue);--ok:var(--dt-ok);--bad:var(--dt-red);
+}
+[data-part="1"]{--lc:var(--dt-red);--lt:var(--dt-on-accent)}[data-part="2"]{--lc:var(--dt-paper-2);--lt:var(--dt-on-accent)}
+[data-part="3"]{--lc:var(--dt-gold);--lt:var(--dt-on-accent)}[data-part="4"]{--lc:var(--dt-ok);--lt:var(--dt-on-accent)}
+/* escenarios: juego → rojo · regla clave, premio, resumen → oro · ejercicio → rejilla · resto → tinta */
+section.slide{background:var(--dt-stage-ink)}
+section.slide[data-help="warm"],section.slide[data-help="coach"],section.slide[data-help="sprint"],
+section.slide[data-help="tipps"],section.slide[data-help="staffel"]{background:var(--dt-stage-red)}
+section.slide[data-help="tabelle"],section.slide[data-help="adjT"],section.slide[data-help="podest"],section.slide[data-help="spick"]{background:var(--dt-stage-gold)}
+section.slide[data-help="ueb1"],section.slide[data-help="sowie"],section.slide[data-help="ueb2"]{background:var(--dt-stage-grid)}
+section.slide::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dt-paper) 25%,transparent)}
+section.slide:not(.stadium)::after{background:repeating-radial-gradient(42vw 52vh at calc(100% - 12vw) calc(100% + 12vh),transparent 0 5.6%,color-mix(in srgb,var(--dt-paper) 10%,transparent) 5.6% 5.9%),color-mix(in srgb,var(--dt-red-deep) 14%,transparent)}
+/* estadio (portada, meta, cierre): cielo negro lacado con brillo rojo; la meta y el cierre, con brillo oro */
+section.slide.stadium{background:var(--dt-ink-0)}
+section.slide>.sky{background:radial-gradient(70vw 50vh at 50% 112%,color-mix(in srgb,var(--dt-red) 20%,transparent),transparent 70%),linear-gradient(180deg,var(--dt-ink-0) 0%,var(--dt-ink-1) 58%,color-mix(in srgb,var(--dt-red-deep) 22%,var(--dt-ink-1)) 100%)}
+section.slide.ziel>.sky,section.slide[data-help="ende"]>.sky{background:radial-gradient(70vw 50vh at 50% 112%,color-mix(in srgb,var(--dt-gold) 16%,transparent),transparent 70%),linear-gradient(180deg,var(--dt-ink-0) 0%,var(--dt-ink-1) 58%,color-mix(in srgb,var(--dt-gold-deep) 18%,var(--dt-ink-1)) 100%)}
+section.slide>.lamps{background:var(--dt-ink-3);box-shadow:0 0 0 1px var(--dt-hair-2)}
+section.slide>.track{background:repeating-linear-gradient(90deg,transparent 0 12%,color-mix(in srgb,var(--dt-paper) 88%,transparent) 12% 12.5%),radial-gradient(color-mix(in srgb,var(--dt-black) 22%,transparent) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(180deg,color-mix(in srgb,var(--dt-red-deep) 70%,var(--dt-ink-0)),var(--dt-red-deep) 55%,color-mix(in srgb,var(--dt-red) 55%,var(--dt-red-deep)))}
+.track.finish::after,.lanetrack .fin{background:repeating-conic-gradient(var(--dt-black) 0 25%,var(--dt-paper) 0 50%) 0 0/3.2vh 3.2vh}
+.lanetrack .fin{background-size:14px 14px}
+.count .c3{text-shadow:-.05em 0 0 color-mix(in srgb,var(--dt-red) 60%,transparent),-.1em 0 0 color-mix(in srgb,var(--dt-red) 28%,transparent)}
+.tape i::after{color:var(--dt-red-deep)}
+/* marcador LED, cronómetro, rodillos y VAR: tinta de la marca, cifras en oro */
+.led,.score,.reel{background:var(--dt-ink-0)}
+.led{box-shadow:inset 0 0 0 2px var(--dt-ink-3),inset 0 0 0 8px var(--dt-ink-1),inset 0 0 40px color-mix(in srgb,var(--dt-black) 80%,transparent),0 24px 60px -24px var(--dt-black)}
+.led.bolts::before{background:radial-gradient(circle at 6px 6px,var(--dt-hair-2) 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) 6px,var(--dt-hair-2) 2.5px,transparent 3px),radial-gradient(circle at 6px calc(100% - 6px),var(--dt-hair-2) 2.5px,transparent 3px),radial-gradient(circle at calc(100% - 6px) calc(100% - 6px),var(--dt-hair-2) 2.5px,transparent 3px)}
+.score{box-shadow:inset 0 0 0 2px var(--dt-ink-3)}
+.reel{box-shadow:inset 0 0 0 2px var(--dt-ink-3),0 24px 50px -24px var(--dt-black)}
+.reel::after{background:linear-gradient(180deg,color-mix(in srgb,var(--dt-ink-0) 90%,transparent),transparent 30%,transparent 70%,color-mix(in srgb,var(--dt-ink-0) 90%,transparent))}
+.varcard{background-color:var(--dt-ink-0);box-shadow:inset 0 0 0 2px var(--dt-ink-3)}
+.varbadge{color:var(--dt-red);text-shadow:0 0 4px color-mix(in srgb,var(--dt-red) 90%,transparent),0 0 18px var(--dt-red-glow)}
+.watch::before{background:var(--dt-paper-2);box-shadow:0 6px 0 -2px var(--dt-muted)}
+.watch{background:radial-gradient(closest-side,var(--dt-ink-2) 80%,transparent 81%),conic-gradient(var(--dt-gold) calc(var(--p)*1turn),color-mix(in srgb,var(--dt-paper) 10%,transparent) 0);box-shadow:0 0 0 6px var(--dt-ink-2),0 0 0 8px var(--dt-hair-2)}
+/* equipos del relevo: Rot = equipo B (rojo), Blau = equipo A (azul) */
+.scorebar .tr,.scorebar #stR{color:var(--dt-team-b);text-shadow:0 0 4px color-mix(in srgb,var(--dt-team-b) 90%,transparent),0 0 18px color-mix(in srgb,var(--dt-team-b) 40%,transparent)}
+.scorebar .tb,.scorebar #stB{color:var(--dt-team-a);text-shadow:0 0 4px color-mix(in srgb,var(--dt-team-a) 90%,transparent),0 0 18px color-mix(in srgb,var(--dt-team-a) 40%,transparent)}
+/* botones: papel, oro, rojo y azul con texto negro; oscuros en tinta */
+.b{background:var(--dt-paper);color:var(--dt-black);box-shadow:0 4px 0 var(--dt-muted)}
+.b:hover{box-shadow:0 6px 0 var(--dt-muted)}.b:active{box-shadow:0 1px 0 var(--dt-muted)}
+.b.g,.b.on,.b.w.on{background:var(--dt-gold);color:var(--dt-on-accent);box-shadow:0 4px 0 var(--dt-gold-deep)}
+.b.w{background:var(--dt-ink-3);color:var(--dt-paper);box-shadow:0 4px 0 var(--dt-ink-0),inset 0 0 0 1px var(--dt-hair-2)}
+.b.t{background:var(--dt-red);color:var(--dt-on-accent);box-shadow:0 4px 0 var(--dt-red-deep)}
+.b.bl{background:var(--dt-team-a);color:var(--dt-on-accent);box-shadow:0 4px 0 var(--dt-blue-deep)}
+/* personas du / ihr / Sie: fichas de relleno vivo con texto negro */
+.wb{color:var(--dt-on-accent);border-color:var(--wc);background:var(--wc)}
+.rv.bib .wb,.rv.bib .wb.du,.rv.bib .wb.ihr,.rv.bib .wb.sie{color:var(--dt-on-accent);border-color:transparent}
+.rv.bib .wb.du{--wc:var(--du)}.rv.bib .wb.ihr{--wc:var(--ihr)}.rv.bib .wb.sie{--wc:var(--sie)}
+/* reglas, prefijos y tarjetas */
+.rule{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-left-color:var(--dt-gold)}
+mark{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--dt-gold) 42%,transparent) 60%)}
+.pf{background:var(--dt-gold);color:var(--dt-on-accent)}
+.flip .bk{background:var(--dt-red);color:var(--dt-on-accent)}
+.flip .bk .pf{background:var(--dt-paper);color:var(--dt-red-deep)}
+.twist{background:var(--dt-red);color:var(--dt-on-accent)}
+.mrow{background:linear-gradient(90deg,color-mix(in srgb,var(--dt-red-deep) 40%,transparent),color-mix(in srgb,var(--dt-red-deep) 10%,transparent) 72%,transparent)}
+.mrow .tag.drop{color:color-mix(in srgb,var(--dt-red) 45%,var(--dt-paper))}
+.rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.rv:hover{border-color:var(--dt-gold)}
+.rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open .front,.rv.open .back{color:var(--dt-black)}
+.rv.bib{background:var(--dt-paper);color:var(--dt-black);box-shadow:0 18px 30px -18px var(--dt-black)}
+.rv.bib::after{background:radial-gradient(circle at 11px 11px,var(--dt-muted) 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 11px) 11px,var(--dt-muted) 3px,transparent 3.6px),radial-gradient(circle at 11px calc(100% - 11px),var(--dt-muted) 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 11px) calc(100% - 11px),var(--dt-muted) 3px,transparent 3.6px)}
+.bib .top{background:var(--dt-red);color:var(--dt-on-accent)}
+.rv.bib .back,.rv.bib.open .back{color:var(--dt-red-deep)}
+.pick.hit{background:var(--dt-ok);color:var(--dt-on-accent);border-color:var(--dt-ok)}
+.pick.miss{background:var(--dt-red);color:var(--dt-on-accent);border-color:var(--dt-red)}
+.q.right{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+/* carrera y foto-finish (ilustración en la paleta de la marca) */
+.lanebar{background:linear-gradient(90deg,color-mix(in srgb,var(--dt-red-deep) 60%,var(--dt-ink-1)),color-mix(in srgb,var(--dt-red-deep) 32%,var(--dt-ink-1)))}
+.photo{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--dt-paper) 4.5%,transparent) 0 1px,transparent 1px 7px),linear-gradient(180deg,var(--dt-ink-3),var(--dt-ink-1))}
+.ph-lane{background:linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--dt-red-deep) 32%,transparent))}
+/* tablas: Komparativ en plata (papel 2), Superlativ en oro */
+.gt.deg tr.uml{--rc:var(--dt-paper-2)}.gt.deg tr.irr{--rc:var(--dt-red)}
+.gt.deg td:nth-of-type(2){color:var(--dt-paper-2)}.gt.deg td:nth-of-type(3){color:var(--dt-gold)}
+/* meta A1, casillas y cierre */
+.a1list li{background:color-mix(in srgb,var(--dt-ink-1) 82%,transparent);border-color:var(--dt-hair-2)}
+.a1list li::before{background:var(--dt-ok);color:var(--dt-on-accent)}
+.a1list li.now{border-color:var(--dt-gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--dt-gold) 25%,transparent)}
+.ck{background:color-mix(in srgb,var(--dt-ink-1) 84%,transparent)}
+.ck .box{border-color:color-mix(in srgb,var(--dt-paper) 50%,transparent)}
+.ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-1));border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* tablilla: papel con tinta de la marca; la madera y la pinza son ilustración */
+.sheet{background-color:var(--dt-paper);color:var(--dt-black);background-image:linear-gradient(color-mix(in srgb,var(--dt-black) 7%,transparent) 1px,transparent 1px)}
+.sheet .imp{--hc:var(--dt-red);--hd:var(--dt-red-deep)}
+.sheet .adj{--hc:var(--dt-gold);--hd:color-mix(in srgb,var(--dt-gold-deep) 70%,var(--dt-black))}
+.links a{background:var(--dt-ink-2);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+/* cromo: progreso rojo, navegación, notas, Trainertasche y ayuda sobre tinta */
+#prog{background:color-mix(in srgb,var(--dt-red-deep) 35%,transparent)}
+#prog::before{background:color-mix(in srgb,var(--dt-paper) 35%,transparent)}
+#fill{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+#fill::after{background:var(--dt-paper);box-shadow:0 0 10px 2px color-mix(in srgb,var(--dt-paper) 60%,transparent)}
+#a1flag{background:repeating-conic-gradient(var(--dt-black) 0 25%,var(--dt-paper) 0 50%) 0 0/7px 7px}
+.nb{background:color-mix(in srgb,var(--dt-ink-3) 85%,transparent);color:var(--dt-paper);box-shadow:inset 0 0 0 1px var(--dt-hair-2)}
+.nb:hover{background:var(--dt-ink-3)}
+#num{background:color-mix(in srgb,var(--dt-ink-0) 85%,transparent);color:var(--dt-gold);text-shadow:0 0 4px color-mix(in srgb,var(--dt-gold) 80%,transparent)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 97%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
+body.on-stadium #hint{background:color-mix(in srgb,var(--dt-ink-0) 72%,transparent)}
+#toolsBtn,#helpBtn{background:color-mix(in srgb,var(--dt-ink-1) 90%,transparent);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+#tools{background:color-mix(in srgb,var(--dt-ink-0) 98%,transparent);border-left-color:var(--dt-red)}
+#tools .grp span{background:var(--dt-ink-2)}
+#help{background:color-mix(in srgb,var(--dt-ink-0) 97%,transparent);border-color:var(--dt-hair-2)}
 </style>
 </head>
 <body>
@@ -784,9 +894,14 @@ function go(n){
 /* ===== CONFETI ===== */
 const cv=$('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
 function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+/* confeti de la marca: rojo · oro · papel · verde · azul (el canvas no entiende var(), se leen los tokens) */
+let cfCols=null;
+function CF_COLS(){if(cfCols)return cfCols;const cs=getComputedStyle(document.documentElement);
+  const v=['--dt-red','--dt-gold','--dt-paper','--dt-ok','--dt-blue'].map(n=>cs.getPropertyValue(n).trim()).filter(Boolean);
+  return v.length===5?(cfCols=v):['#FF3832','#E9B949','#F2F1EE','#5fd38d','#8cc4e8']}
 function boom(x=innerWidth/2,y=innerHeight/2,n=110){
   if(RM.matches)return;
-  const cols=['#E9B949','#C2452D','#F4F2EC','#8CC4E8','#CFCFCB'];
+  const cols=CF_COLS();
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0})}
   if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}

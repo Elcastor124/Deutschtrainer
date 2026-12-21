@@ -151,6 +151,53 @@ table.t th{font-family:var(--mono);font-size:.9rem;color:var(--g);letter-spacing
 .help div{padding:.35rem 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fresh .dm .c{opacity:1}}
 html,body{overflow-x:hidden}
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Motor propio ya en rojo/negro: escenario de marca (--dt-stage en todos los bloques: el texto rojo
+   pequeño y .kick no llegan a AA sobre --dt-stage-red/-gold), grises secundarios subidos a --dt-muted /
+   --dt-paper, rellenos vivos con texto negro y colores didácticos fijos (weil/obwohl, género). */
+:root{--bg:var(--dt-ink-1);--panel:var(--dt-ink-2);--bg2:var(--dt-ink-3);--g:var(--dt-muted);--g2:var(--dt-hair-2)}
+body{background:var(--dt-stage)}
+body::before{background-image:radial-gradient(circle,var(--dt-hair) 1px,transparent 1.4px)}
+body::after{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--dt-paper) 2%,transparent) 0 1px,transparent 1px 3px)}
+/* cromo: barra de bloques roja (pasado --dt-red-deep, actual --dt-red), rótulos legibles sobre la barra inferior */
+#top{border-bottom-color:var(--dt-hair)} #bot{border-top-color:var(--dt-hair)}
+#tl div{background:var(--dt-hair-2)}
+#tl div.past{background:var(--dt-red-deep)}
+#tl div.cur{background:var(--dt-red);box-shadow:0 0 .6rem var(--dt-red-glow)}
+#tl div span{background:var(--bg);color:var(--dt-muted)}
+#tl div.cur span{color:var(--dt-red)}
+/* superficies: tarjeta oscura --dt-ink-2 + --dt-hair-2 */
+.panel,.sb,.help,#timer{border-color:var(--dt-hair-2)}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent)}
+#tip{box-shadow:0 1rem 3rem var(--dt-black)}
+.ov{background:color-mix(in srgb,var(--dt-ink-0) 90%,transparent)}
+table.t td,table.t th{border-bottom-color:var(--dt-hair)}
+/* fichas de palabra: verbo = relleno rojo con texto negro */
+.w.v{color:var(--dt-on-accent)}
+/* conectores (iguales en todas las clases): weil azul, obwohl oro, con velo de categoría */
+.k-weil{color:var(--dt-k-weil)} .k-obwohl{color:var(--dt-k-obwohl)}
+.w.cj.k-weil{color:var(--dt-k-weil);border-color:color-mix(in srgb,var(--dt-k-weil) var(--dt-tint-line),transparent);background:color-mix(in srgb,var(--dt-k-weil) var(--dt-tint),var(--dt-ink-2))}
+.w.cj.k-obwohl{color:var(--dt-k-obwohl);border-color:color-mix(in srgb,var(--dt-k-obwohl) var(--dt-tint-line),transparent);background:color-mix(in srgb,var(--dt-k-obwohl) var(--dt-tint),var(--dt-ink-2))}
+/* género: der azul · die rojo · das verde · Plural oro */
+.g-m,table.t th.g-m{color:var(--dt-genus-m)} .g-f,table.t th.g-f{color:var(--dt-genus-f)}
+.g-n,table.t th.g-n{color:var(--dt-genus-n)} .g-pl,table.t th.g-pl{color:var(--dt-genus-pl)}
+/* opciones: acierto con velo verde, selección sobre tinta */
+.opts button.sel{background:var(--dt-ink-3)}
+.opts button.right{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--dt-ok) 70%,transparent)}100%{box-shadow:0 0 0 1.6rem color-mix(in srgb,var(--dt-ok) 0%,transparent)}}
+/* alfabeto y números: letras apagadas legibles (--dt-muted), difíciles en papel, la elegida en rojo */
+.abc button{color:var(--dt-muted)}
+.abc button.f{color:var(--dt-paper)}
+.abc button.on{color:var(--dt-red);border-color:var(--dt-red);text-shadow:0 0 1rem var(--dt-red)}
+@keyframes pw{0%{color:var(--dt-ink-1);text-shadow:none}50%{color:var(--dt-red);text-shadow:0 0 1rem var(--dt-red)}}
+/* puntos: premio en oro; alumno seleccionado con velo rojo */
+.st{border-bottom-color:var(--dt-hair)}
+.st.sel{background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.st .pts.flash{color:var(--dt-gold);text-shadow:0 0 1.5rem var(--dt-gold-glow)}
+.float{color:var(--dt-gold)}
+/* plano de la ciudad (ilustración): solo el destino con el brillo de marca */
+.bld.to{box-shadow:0 .8rem 0 var(--dt-red-deep),0 0 2rem var(--dt-red-glow)}
 </style>
 </head>
 <body>
@@ -197,7 +244,7 @@ function lookup(q){q=base(q);if(!q)return null;const fq=fold(q);
   for(const c of [q+'n',q.replace(/(e|st|t)$/,'')+'en']){e=G.find(x=>fold(lemma(x))===fold(c));if(e)return{e,dir:'de',form:true}}
   e=G.find(x=>x[1].toLowerCase().split(/[;,()]/).map(s=>base(s)).includes(q));if(e)return{e,dir:'es'};
   return null}
-function entryHTML(e,note=''){return `<div class="wd">${e[0]}</div><div class="mid">${e[1]}</div><div class="small">${e[2]}${e[3]?' · Artikel: <b class="red">'+ART[e[3]]+'</b>':''}${e[4]?' · Plural: '+e[4]:''}</div><div style="margin-top:.6rem">„${e[5]}" <button data-say="${e[5]}">▶ hören</button></div>${note}`}
+function entryHTML(e,note=''){return `<div class="wd">${e[0]}</div><div class="mid">${e[1]}</div><div class="small">${e[2]}${e[3]?' · Artikel: <b class="g-'+e[3]+'">'+ART[e[3]]+'</b>':''}${e[4]?' · Plural: '+e[4]:''}</div><div style="margin-top:.6rem">„${e[5]}" <button data-say="${e[5]}">▶ hören</button></div>${note}`}
 /* ================= AUDIO (play / stop) ================= */
 let deVoice=null,speaking=null;function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];deVoice=v.find(x=>/^de/i.test(x.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
@@ -255,8 +302,8 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 /* ===== BLOQUE 1 ===== */
 add(0,1,'01 // <em>Guten Morgen</em>','Abrir la clase, tono y objetivo.',{steps:3,render:st=>`<div class="center"><h1 class="dm">${dm('GUTEN MORGEN.')}</h1>${st>=1?`<h1 class="dm red" style="font-size:5rem;margin-top:2rem"><span class="flipin">HEUTE SPRECHEN WIR DEUTSCH.</span></h1>`:''}${st>=2?`<div class="kick flipin" style="margin-top:3rem">120 MINUTEN. EIN ZIEL: DEUTSCH SPRECHEN.</div>`:''}</div>`});
 add(0,2,'01 // Drei Sätze','Activar weil/obwohl/Dativ. Clic en palabras para explicar.',{render:()=>`<div class="center" style="gap:2.5rem">
-<div class="mid">Wir lernen Deutsch, <span class="w cj" data-x="Conjunción subordinante: manda el verbo conjugado al final.">weil</span> wir besser sprechen <span class="w v" data-x="Verbo conjugado: al final de la subordinada.">möchten</span>.</div>
-<div class="mid"><span class="w cj" data-x="Contraste: algo sucede a pesar de otra cosa.">Obwohl</span> Deutsch manchmal schwierig <span class="w v" data-x="Verbo al final de la subordinada.">ist</span>, <span class="w v" data-x="La subordinada ocupa la posición 1 → el verbo principal va justo después de la coma.">machen</span> wir weiter.</div>
+<div class="mid">Wir lernen Deutsch, <span class="w cj k-weil" data-x="Conjunción subordinante: manda el verbo conjugado al final.">weil</span> wir besser sprechen <span class="w v" data-x="Verbo conjugado: al final de la subordinada.">möchten</span>.</div>
+<div class="mid"><span class="w cj k-obwohl" data-x="Contraste: algo sucede a pesar de otra cosa.">Obwohl</span> Deutsch manchmal schwierig <span class="w v" data-x="Verbo al final de la subordinada.">ist</span>, <span class="w v" data-x="La subordinada ocupa la posición 1 → el verbo principal va justo después de la coma.">machen</span> wir weiter.</div>
 <div class="mid">Ich spreche <span class="w cj" data-x="mit + Dativ, siempre.">mit</span> <span class="w p" data-x="mein → meinem: Dativ masculino (der → dem).">meinem</span> Freund Deutsch.</div>
 <div class="small" id="xpl" style="min-height:3rem;color:var(--w)">Clic en una palabra marcada →</div></div>`});
 add(0,5,'01 // Aufwärmen','Que hablen. H pista, E traducción, A respuesta modelo.',qa([
@@ -271,9 +318,9 @@ add(0,5,'01 // Aufwärmen','Que hablen. H pista, E traducción, A respuesta mode
 /* ===== BLOQUE 2 ===== */
 add(1,2,'02 // Nebensätze','Momento B: el verbo viaja al final. Espacio avanza, ⌫ retrocede.',seq([
 [['Ich'],['bleibe','v'],['zu'],['Hause.','','ha'],['Ich','','i2'],['bin','v','bin'],['krank.','','kr']],
-[['Ich'],['bleibe','v'],['zu'],['Hause,','','ha'],['weil','cj'],['ich','','i2'],['bin','v','bin'],['krank.','','kr']],
-[['Ich'],['bleibe','v'],['zu'],['Hause,','','ha'],['weil','cj'],['ich','','i2'],['krank','','kr'],['bin.','v','bin']]],
-['Zwei Hauptsätze. Verb auf Position 2.','<span class="red">weil</span> verbindet …','… und das Verb reist <span class="red">ans Ende</span>. → WEIL = VERB AM ENDE']),{title:'WEIL'});
+[['Ich'],['bleibe','v'],['zu'],['Hause,','','ha'],['weil','cj k-weil'],['ich','','i2'],['bin','v','bin'],['krank.','','kr']],
+[['Ich'],['bleibe','v'],['zu'],['Hause,','','ha'],['weil','cj k-weil'],['ich','','i2'],['krank','','kr'],['bin.','v','bin']]],
+['Zwei Hauptsätze. Verb auf Position 2.','<span class="k-weil">weil</span> verbindet …','… und das Verb reist <span class="red">ans Ende</span>. → WEIL = VERB AM ENDE']),{title:'WEIL'});
 add(1,2,'02 // weil · Wörter ordnen','Ordenar: clic en piezas, Enter comprueba. Espacio = siguiente ejercicio.',builder([
 {task:'1 · Ich trinke Kaffee, weil …',tiles:['ich','müde','bin'],sol:[['ich','müde','bin']],end:'.',why:'En la subordinada con weil el verbo conjugado va al final.'},
 {task:'2 · Ich lerne Deutsch, weil …',tiles:['ich','in Berlin','möchte','arbeiten'],sol:[['ich','in Berlin','arbeiten','möchte']],end:'.',why:'El verbo conjugado (möchte) va al final, detrás del infinitivo.'},
@@ -292,9 +339,9 @@ add(1,2,'02 // weil · zwei Sätze → ein Satz','Transformar y producir oralmen
 {q:'Warum bist du heute müde?',h:'Ich bin müde, weil …',a:'Ich bin müde, weil ich spät ins Bett gegangen bin.'}]));
 add(1,2,'02 // Obwohl','Contraste. Subordinada al principio: verbo, verbo.',seq([
 [['Es','','es'],['regnet.','v','reg'],['Ich','','ich'],['gehe','v','geh'],['spazieren.','p','spa']],
-[['Ich','','ich'],['gehe','v','geh'],['spazieren,','p','spa'],['obwohl','cj','ob'],['es','','es'],['regnet.','v','reg']],
-[['Obwohl','cj','ob'],['es','','es'],['regnet,','v','reg'],['gehe','v','geh'],['ich','','ich'],['spazieren.','p','spa']]],
-['weil = Grund ✓ logisch · obwohl = Gegensatz ⚡ Überraschung','Obwohl → Verb am Ende.','Nebensatz zuerst → <span class="red">Verb , Verb</span>: regnet, gehe']),{title:'OBWOHL'});
+[['Ich','','ich'],['gehe','v','geh'],['spazieren,','p','spa'],['obwohl','cj k-obwohl','ob'],['es','','es'],['regnet.','v','reg']],
+[['Obwohl','cj k-obwohl','ob'],['es','','es'],['regnet,','v','reg'],['gehe','v','geh'],['ich','','ich'],['spazieren.','p','spa']]],
+['<span class="k-weil">weil</span> = Grund ✓ logisch · <span class="k-obwohl">obwohl</span> = Gegensatz ⚡ Überraschung','Obwohl → Verb am Ende.','Nebensatz zuerst → <span class="red">Verb , Verb</span>: regnet, gehe']),{title:'OBWOHL'});
 add(1,2,'02 // Zwei Situationen','Construir frase con obwohl.',qa([
 {q:'Es ist kalt. ⚡ Ich trage ein T-Shirt.',a:'Ich trage ein T-Shirt, obwohl es kalt ist.'},
 {q:'Ich bin müde. ⚡ Ich gehe zum Stadtfest.',a:'Obwohl ich müde bin, gehe ich zum Stadtfest.'},
@@ -308,7 +355,7 @@ add(1,2,'02 // weil oder obwohl?','Elegir 1/2, revelar con A.',choice([
 {q:'Sie kommt mit, ___ sie gern tanzt.',a:'weil'},{q:'Er arbeitet, ___ er krank ist.',a:'obwohl'}],['weil','obwohl']));
 add(1,2,'02 // Dativ','Wem? Artículos que cambian. Espacio = transformar.',{steps:2,render:st=>`<h2 class="dm">${dm('DATIV · WEM?')}</h2>
 <table class="t"><tr><th></th><th>NOMINATIV</th><th>DATIV</th></tr>
-${[['maskulin','der','dem'],['feminin','die','der'],['neutral','das','dem'],['Plural','die','den (+n)']].map((r,i)=>`<tr><td class="grey">${r[0]}</td><td>${r[1]}</td><td class="red">${st>=1?`<span class="flipin" style="animation-delay:${i*150}ms">${r[2]}</span>`:'<span class="grey">?</span>'}</td></tr>`).join('')}</table>
+${[['maskulin','der','dem'],['feminin','die','der'],['neutral','das','dem'],['Plural','die','den (+n)']].map((r,i)=>`<tr><td class="grey">${r[0]}</td><td class="${['g-m','g-f','g-n','g-pl'][i]}">${r[1]}</td><td class="red">${st>=1?`<span class="flipin" style="animation-delay:${i*150}ms">${r[2]}</span>`:'<span class="grey">?</span>'}</td></tr>`).join('')}</table>
 <div class="mid" style="margin-top:2rem">Ich fahre mit <span class="red">dem</span> Bus. · Ich spreche mit <span class="red">meiner</span> Mutter. · Ich gehe zu <span class="red">meinem</span> Freund.</div>`});
 add(1,2,'02 // Dativ · üben','Elegir artículo.',choice([
 {q:'Ich fahre mit ___ Zug.',a:'dem',why:'der Zug → dem'},{q:'Ich spreche mit ___ Lehrerin.',a:'der',why:'die Lehrerin → der'},
@@ -386,7 +433,7 @@ add(5,2,'06 // Welche Farbe hat …?','Frases simples (sin declinar adjetivos).'
 add(6,2,'07 // Grundbauplan','Momento A: las piezas vuelan y se ensamblan.',seq([
 [['DEUTSCH','','d'],['ICH','','i'],['HEUTE','','h'],['LERNE','v','l']],[['ICH','','i'],['LERNE','v','l'],['HEUTE','','h'],['DEUTSCH','','d']]],['Vier Teile … (Espacio)','Position 1 · <span class="red">Verb: Position 2</span> · Mittelfeld'],true),{title:'EIN SATZ IST EINE MASCHINE.'});
 add(6,4,'07 // Positionen','Espacio: cada regla. ⌫ vuelve.',seq([
-[['Ich','','ich'],['lerne','v','v'],['heute','','h'],['Deutsch.','','d']],[['Heute','','h'],['lerne','v','v'],['ich','','ich'],['Deutsch.','','d']],[['Lernst','v','v'],['du','','ich'],['Deutsch?','','d']],[['Wann','cj','w'],['lernst','v','v'],['du','','ich'],['Deutsch?','','d']],[['Ich','','ich'],['möchte','v','v'],['heute','','h'],['Deutsch','','d'],['lernen.','p','inf']],[['Ich','','ich'],['lerne','v','v2'],['Deutsch,','','d'],['weil','cj','w'],['ich','','ich2'],['in Deutschland','','h'],['arbeiten','p','inf'],['möchte.','v','v']]],
+[['Ich','','ich'],['lerne','v','v'],['heute','','h'],['Deutsch.','','d']],[['Heute','','h'],['lerne','v','v'],['ich','','ich'],['Deutsch.','','d']],[['Lernst','v','v'],['du','','ich'],['Deutsch?','','d']],[['Wann','cj','w'],['lernst','v','v'],['du','','ich'],['Deutsch?','','d']],[['Ich','','ich'],['möchte','v','v'],['heute','','h'],['Deutsch','','d'],['lernen.','p','inf']],[['Ich','','ich'],['lerne','v','v2'],['Deutsch,','','d'],['weil','cj k-weil','w'],['ich','','ich2'],['in Deutschland','','h'],['arbeiten','p','inf'],['möchte.','v','v']]],
 ['1 · Aussage: Verb auf Position 2','2 · Inversion: anderes Element auf Position 1 → Verb bleibt auf 2','3 · Ja/Nein-Frage: Verb auf Position 1','4 · W-Frage: W-Wort + Verb','5 · Konjugiertes Verb (2) ≠ Infinitiv (Ende)','6 · weil/obwohl: konjugiertes Verb am Ende']));
 add(6,6,'07 // Satzbaumaschine','6 construcciones, varias soluciones válidas.',builder([
 {task:'1 · Aussage',tiles:['ich','wohne','in Madrid'],sol:[['ich','wohne','in Madrid']],end:'.',why:'Verbo conjugado en posición 2.'},
@@ -429,7 +476,7 @@ add(8,2,'09 // Mein Tag','Narrar el día con verbos separables.',{render:()=>`<h
 
 /* ===== BLOQUE 10 ===== */
 add(9,3,'10 // kein · keine · keinen','Terminaciones según género, número y caso.',{steps:3,render:st=>`<h2 class="dm">${dm('EIN → KEIN')}</h2>
-<table class="t"><tr><th></th><th>MASK.</th><th>FEM.</th><th>NEUTR.</th><th>PLURAL</th></tr>
+<table class="t"><tr><th></th><th class="g-m">MASK.</th><th class="g-f">FEM.</th><th class="g-n">NEUTR.</th><th class="g-pl">PLURAL</th></tr>
 <tr><td class="grey">Nominativ</td><td>ein → <b class="red"><i class="kdrop">k</i>ein</b></td><td>eine → <b class="red"><i class="kdrop">k</i>eine</b></td><td>ein → <b class="red"><i class="kdrop">k</i>ein</b></td><td>– → <b class="red pop">keine</b></td></tr>
 ${st>=1?`<tr><td class="grey">Akkusativ</td><td>einen → <b class="red"><i class="kdrop">k</i>einen</b></td><td>eine → <b class="red">keine</b></td><td>ein → <b class="red">kein</b></td><td>– → <b class="red">keine</b></td></tr>`:''}</table>
 <div class="mid" style="margin-top:1.5rem">Ich habe ein Auto → kein Auto · eine Tasche → keine Tasche${st>=1?' · Ich sehe einen Hund → <span class="red">keinen</span> Hund · keine Bücher':''}</div>
@@ -526,7 +573,7 @@ dq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dSearch
 const SK='dt120-scoreboard';let SB;try{SB=JSON.parse(localStorage.getItem(SK))}catch(e){}
 if(!SB||!Array.isArray(SB.st))SB={st:[{n:'Robe',p:0},{n:'Dani',p:0}],rw:[1,5,10],ri:0,sel:0,hist:[]};
 function saveSB(){try{localStorage.setItem(SK,JSON.stringify(SB))}catch(e){}}
-function paintSB(fl,from,v){document.getElementById('rew').innerHTML=SB.rw.map((r,i)=>`<button style="${i===SB.ri?'border-color:var(--r);color:var(--r)':''}" onclick="SB.ri=${i};paintSB()">+${r}</button>`).join(' ');
+function paintSB(fl,from,v){document.getElementById('rew').innerHTML=SB.rw.map((r,i)=>`<button style="${i===SB.ri?'border-color:var(--dt-gold);color:var(--dt-gold)':''}" onclick="SB.ri=${i};paintSB()">+${r}</button>`).join(' ');
   document.getElementById('slist').innerHTML=SB.st.map((s,i)=>`<div class="st ${i===SB.sel?'sel':''}" onclick="SB.sel=${i};paintSB()"><span class="key">${String(i+1).padStart(2,'0')}</span><span class="nm" ondblclick="ren(${i})">${s.n}</span><button onclick="event.stopPropagation();addPts(${i},-1)">−</button><button onclick="event.stopPropagation();addPts(${i},1)">+</button><span class="pts ${fl===i?'flash':''}" id="pts${i}">${s.p}</span><button onclick="event.stopPropagation();delSt(${i})" title="eliminar">×</button>${fl===i&&v?`<span class="float">${v>0?'+':''}${v}</span>`:''}</div>`).join('');
   if(fl!=null&&from!=null){const el=document.getElementById('pts'+fl);if(el){countUp(el,from,SB.st[fl].p);setTimeout(()=>el.classList.remove('flash'),900)}}saveSB()}
 function addPts(i,sign){if(!SB.st[i])return;const v=SB.rw[SB.ri]*sign;const from=SB.st[i].p;SB.hist.push({i,v});SB.st[i].p+=v;SB.sel=i;paintSB(i,from,v)}

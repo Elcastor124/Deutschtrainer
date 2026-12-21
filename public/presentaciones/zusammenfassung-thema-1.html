@@ -188,6 +188,85 @@ h3{font-size:clamp(19px,1.95vw,33px)}
 .slide:has(.sec) .big{font-size:clamp(24px,2.9vw,50px)!important}
 @media(max-height:780px){.toc{margin-top:2vh}.toc button{padding:1.1vh .8vw}.mini td{font-size:clamp(14px,1.35vw,22px)}}
 html,body{overflow-x:hidden}
+
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Escenario negro lacado con brillo rojo u oro, tarjetas de tinta, texto negro sobre cualquier
+   relleno vivo, respuestas destapadas en papel y colores didácticos fijos (género y conectores). */
+/* escenarios: base · teoría en tinta · ejercicios en rejilla · juegos en rojo · pausa y cierre en oro */
+.slide{background:var(--dt-stage)}
+.slide:has(.sec){background:var(--dt-stage-ink)}
+.slide:has(.quiz),.slide:has(.lab),.slide:has(.bld){background:var(--dt-stage-grid)}
+.slide:has(#warm),.slide:has(.hsbox),.slide:has(.rou){background:var(--dt-stage-red)}
+.slide:has(.pause),.slide:has(.check){background:var(--dt-stage-gold)}
+.slide::before{background:linear-gradient(90deg,var(--dt-black) 0 33%,var(--dt-red) 33% 66%,var(--dt-gold) 66%)}
+.slide:has(#warm) .kick b,.slide:has(.hsbox) .kick b,.slide:has(.rou) .kick b{color:var(--dt-paper)}
+.rou .cat{color:var(--dt-gold)}
+/* superficies */
+.card{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.card.r{border-color:color-mix(in srgb,var(--dt-red) var(--dt-tint-line),transparent)}
+.card.g{border-color:color-mix(in srgb,var(--dt-gold) var(--dt-tint-line),transparent)}
+.tag{background:var(--dt-ink-3)}
+.chip{background:var(--dt-ink-2)}
+.rule{background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.rule.g{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2))}
+.unit,.toc button{background:color-mix(in srgb,var(--dt-ink-2) 85%,transparent)}
+/* colores didácticos: género y conectores (iguales en todas las clases) */
+.der,th.der{color:var(--dt-genus-m)}.die,th.die{color:var(--dt-genus-f)}.das,th.das{color:var(--dt-genus-n)}.pl,th.pl{color:var(--dt-genus-pl)}
+.kw-weil,.k.kw-weil{color:var(--dt-k-weil)}.kw-obwohl,.k.kw-obwohl{color:var(--dt-k-obwohl)}.kw-dass,.k.kw-dass{color:var(--dt-k-dass)}
+.kw-wenn,.k.kw-wenn{color:var(--dt-k-wenn)}.kw-deshalb,.k.kw-deshalb{color:var(--dt-k-deshalb)}
+.box.kw-deshalb{border-color:var(--dt-k-deshalb);color:var(--dt-k-deshalb)}
+.card.kc-weil{border-color:color-mix(in srgb,var(--dt-k-weil) var(--dt-tint-line),transparent);box-shadow:inset 0 3px 0 var(--dt-k-weil)}
+.card.kc-obwohl{border-color:color-mix(in srgb,var(--dt-k-obwohl) var(--dt-tint-line),transparent);box-shadow:inset 0 3px 0 var(--dt-k-obwohl)}
+.card.kc-deshalb{border-color:color-mix(in srgb,var(--dt-k-deshalb) var(--dt-tint-line),transparent);box-shadow:inset 0 3px 0 var(--dt-k-deshalb)}
+.card.kc-weil .tag{color:var(--dt-k-weil)}.card.kc-obwohl .tag{color:var(--dt-k-obwohl)}.card.kc-deshalb .tag{color:var(--dt-k-deshalb)}
+/* bloques de la frase: verbo = velo rojo, palabra clave = oro */
+.box{border-color:var(--dt-hair-2)}
+.box.v,.tile.v{background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-red);color:var(--dt-paper)}
+.box.k{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-gold);color:var(--dt-gold)}
+.box.k.kw-deshalb{background:var(--dt-k-deshalb);border-color:var(--dt-k-deshalb);color:var(--dt-on-accent)}
+/* conector dentro de la frase = chip relleno (texto negro), distinto del verbo en rojo */
+b.k.kw-weil,b.k.kw-obwohl,b.k.kw-deshalb{color:var(--dt-on-accent);border-radius:.14em;margin-inline:.12em}
+b.k.kw-weil{background:var(--dt-k-weil);box-shadow:0 0 0 .14em var(--dt-k-weil)}
+b.k.kw-obwohl{background:var(--dt-k-obwohl);box-shadow:0 0 0 .14em var(--dt-k-obwohl)}
+b.k.kw-deshalb{background:var(--dt-k-deshalb);box-shadow:0 0 0 .14em var(--dt-k-deshalb)}
+/* warm-up: frente de tinta, solución en PAPEL con texto negro */
+.flip .fa{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.flip .fb{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.flip .fb p{color:var(--dt-black)}
+.flip .fb .n{color:var(--dt-red-deep)}
+.flip .fb small{color:color-mix(in srgb,var(--dt-black) 72%,var(--dt-paper))}
+/* Satz-Labor: tarjetas oscuras cerradas, PAPEL con texto negro al abrirse */
+.rv:hover{border-color:var(--dt-gold)}
+.rv.open,.card.rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open p,.rv.open .ans{color:var(--dt-black)}
+.rv.open .task{color:var(--dt-red-deep)}
+/* quiz y juego haben/sein: relleno vivo → texto negro */
+.q{background:var(--dt-ink-2)}
+.opt{background:var(--dt-ink-3);border-color:color-mix(in srgb,var(--dt-paper) 22%,transparent);color:var(--dt-paper)}
+.opt.ok{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.opt.no{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.pill{background:var(--dt-ink-3)}
+.btn{background:var(--dt-ink-3);border-color:color-mix(in srgb,var(--dt-paper) 22%,transparent)}
+.btn.p{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.sec .no{background:var(--dt-red);color:var(--dt-on-accent)}
+/* constructor de frases */
+.drop{border-color:color-mix(in srgb,var(--dt-paper) 26%,transparent);background:color-mix(in srgb,var(--dt-ink-0) 60%,transparent)}
+.drop.ok{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.drop.no{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.tile{background:var(--dt-ink-3);border-color:color-mix(in srgb,var(--dt-paper) 22%,transparent);color:var(--dt-paper)}
+.tile:hover{border-color:var(--dt-gold)}
+.drop .tile{background:color-mix(in srgb,var(--dt-paper) 8%,var(--dt-ink-2))}
+.drop .tile.v{background:color-mix(in srgb,var(--dt-red) 22%,var(--dt-ink-2))}
+/* cromo: barra roja, temporizador, notas, marcador y ayuda sobre tinta */
+#hud{background:linear-gradient(0deg,color-mix(in srgb,var(--dt-ink-0) 87%,transparent),transparent)}
+#bar{background:var(--dt-ink-3)}#bar i{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+#hud button{background:var(--dt-ink-2)}
+#notes,#score{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent)}
+#timer{background:var(--dt-ink-2);color:var(--dt-paper)}
+#timer.end{background:var(--dt-red);color:var(--dt-on-accent)}
+#score input{background:var(--dt-ink-2)}
+#score button{background:var(--dt-ink-3)}
+#help{background:color-mix(in srgb,var(--dt-ink-0) 80%,transparent)}
 </style>
 </head>
 <body>
@@ -268,7 +347,7 @@ html,body{overflow-x:hidden}
    <div class="rule g"><p>Bank · Arzt · Chef → <b>Sie</b><br>Freund · Familie → <b>du</b></p></div></div>
   <div class="card r"><span class="tag">Ich möchte + … + Infinitiv</span><p>Ich möchte ein Konto <span class="v">eröffnen</span>.<br>Ich möchte Geld <span class="v">abheben</span>.<br>Ich möchte Geld <span class="v">einzahlen</span>.<br>Ich möchte eine Karte <span class="v">beantragen</span>.</p>
    <div class="rule"><p>Problem? <b>Entschuldigung</b>, meine Karte funktioniert nicht. · Ich habe meine Karte verloren. · Wie bitte? · Noch einmal, bitte.</p></div></div>
-  <div class="card"><span class="tag">Wörter mit Artikel</span><p><b class="gold">die</b> Bank · <b class="gold">die</b> Karte<br><b class="gold">das</b> Konto · <b class="gold">das</b> Geld<br><b class="gold">der</b> Ausweis · <b class="gold">der</b> Reisepass<br><b class="gold">die</b> Unterschrift · <b class="gold">die</b> Adresse<br><b class="gold">das</b> Formular</p><p class="mut" style="margin-top:.6vh">Truco: -ung / -schrift → meist <b>die</b></p></div>
+  <div class="card"><span class="tag">Wörter mit Artikel</span><p><b class="die">die</b> Bank · <b class="die">die</b> Karte<br><b class="das">das</b> Konto · <b class="das">das</b> Geld<br><b class="der">der</b> Ausweis · <b class="der">der</b> Reisepass<br><b class="die">die</b> Unterschrift · <b class="die">die</b> Adresse<br><b class="das">das</b> Formular</p><p class="mut" style="margin-top:.6vh">Truco: -ung / -schrift → meist <b>die</b></p></div>
  </div>
 </section>
 <section class="slide" data-min="22–26" data-note="Quiz B: formal, möchte, vocabulario del banco y frases del problema.">
@@ -280,10 +359,10 @@ html,body{overflow-x:hidden}
 <section class="slide" data-min="29–31" data-note="Bloque C (1/2). weil = causa lógica; obwohl = sorpresa; deshalb = consecuencia y NO es subordinada (verbo en posición 2, sujeto detrás). Coma siempre antes de weil/obwohl." id="id-neben">
 <div class="orig"><a href="blackcard/public/presentaciones/nebensaetze-perfekt.html" target="_blank">↗ Warum? Deshalb!</a></div><div class="kick"><span class="sec"><span class="no">C</span>Nebensätze</span></div><h2>weil · obwohl · deshalb 🔗</h2>
  <div class="grid g3">
-  <div class="card g"><span class="tag">weil = porque · Grund</span><p>Ich bleibe zu Hause.<br>Ich bin krank.</p><p style="margin-top:.6vh">→ Ich bleibe zu Hause, <b class="k">weil</b> ich krank <span class="v">bin</span>.</p><p class="mut" style="margin-top:.6vh">Modalverb: …, weil er arbeiten <span class="v">muss</span>.</p></div>
-  <div class="card r"><span class="tag">obwohl = aunque · Überraschung</span><p>Es regnet.<br>Ich gehe spazieren.</p><p style="margin-top:.6vh">→ Ich gehe spazieren, <b class="k">obwohl</b> es <span class="v">regnet</span>.</p><p class="mut" style="margin-top:.6vh">weil ✔ lógico · obwohl ⚡ sorpresa</p></div>
-  <div class="card g"><span class="tag">deshalb = por eso · Folge</span><p>Ich bin müde.</p><p style="margin-top:.6vh">→ <b class="k">Deshalb</b> <span class="v">gehe</span> ich ins Bett.</p>
-   <div class="flowrow" style="margin-top:1vh"><span class="box k">Deshalb</span><span class="box v">gehe</span><span class="box">ich</span><span class="box">ins Bett.</span></div>
+  <div class="card kc-weil"><span class="tag">weil = porque · Grund</span><p>Ich bleibe zu Hause.<br>Ich bin krank.</p><p style="margin-top:.6vh">→ Ich bleibe zu Hause, <b class="k kw-weil">weil</b> ich krank <span class="v">bin</span>.</p><p class="mut" style="margin-top:.6vh">Modalverb: …, weil er arbeiten <span class="v">muss</span>.</p></div>
+  <div class="card kc-obwohl"><span class="tag">obwohl = aunque · Überraschung</span><p>Es regnet.<br>Ich gehe spazieren.</p><p style="margin-top:.6vh">→ Ich gehe spazieren, <b class="k kw-obwohl">obwohl</b> es <span class="v">regnet</span>.</p><p class="mut" style="margin-top:.6vh">weil ✔ lógico · obwohl ⚡ sorpresa</p></div>
+  <div class="card kc-deshalb"><span class="tag">deshalb = por eso · Folge</span><p>Ich bin müde.</p><p style="margin-top:.6vh">→ <b class="k kw-deshalb">Deshalb</b> <span class="v">gehe</span> ich ins Bett.</p>
+   <div class="flowrow" style="margin-top:1vh"><span class="box k kw-deshalb">Deshalb</span><span class="box v">gehe</span><span class="box">ich</span><span class="box">ins Bett.</span></div>
    <p class="mut" style="margin-top:.6vh">kein Nebensatz → Verb auf Position 2 (= deswegen)</p></div>
  </div>
 </section>
@@ -291,16 +370,16 @@ html,body{overflow-x:hidden}
 <div class="orig"><a href="blackcard/public/presentaciones/krankenhaus.html" target="_blank">↗ Krankenhaus</a></div><div class="kick"><span class="sec"><span class="no">C</span>Nebensätze</span></div><h2>dass · wenn · Wo steht das Verb? 🧭</h2>
  <table class="mini">
   <tr><th>Wort</th><th>Bedeutung</th><th>Beispiel</th><th>Verb</th></tr>
-  <tr><td class="k">weil</td><td>porque</td><td>…, weil ich krank <span class="v">bin</span>.</td><td class="end">→ Ende</td></tr>
-  <tr><td class="k">obwohl</td><td>aunque</td><td>…, obwohl es <span class="v">regnet</span>.</td><td class="end">→ Ende</td></tr>
-  <tr><td class="k">dass</td><td>que</td><td>Ich glaube, dass er krank <span class="v">ist</span>.</td><td class="end">→ Ende</td></tr>
-  <tr><td class="k">wenn</td><td>si / cuando</td><td>Ruf mich an, wenn du Zeit <span class="v">hast</span>.</td><td class="end">→ Ende</td></tr>
-  <tr><td class="k">deshalb</td><td>por eso</td><td>Es regnet. Deshalb <span class="v">bleibe</span> ich zu Hause.</td><td class="end">→ Pos. 2</td></tr>
+  <tr><td class="k kw-weil">weil</td><td>porque</td><td>…, weil ich krank <span class="v">bin</span>.</td><td class="end">→ Ende</td></tr>
+  <tr><td class="k kw-obwohl">obwohl</td><td>aunque</td><td>…, obwohl es <span class="v">regnet</span>.</td><td class="end">→ Ende</td></tr>
+  <tr><td class="k kw-dass">dass</td><td>que</td><td>Ich glaube, dass er krank <span class="v">ist</span>.</td><td class="end">→ Ende</td></tr>
+  <tr><td class="k kw-wenn">wenn</td><td>si / cuando</td><td>Ruf mich an, wenn du Zeit <span class="v">hast</span>.</td><td class="end">→ Ende</td></tr>
+  <tr><td class="k kw-deshalb">deshalb</td><td>por eso</td><td>Es regnet. Deshalb <span class="v">bleibe</span> ich zu Hause.</td><td class="end">→ Pos. 2</td></tr>
  </table>
  <div class="grid g3" style="margin-top:1.4vh;flex:none">
   <div class="rule"><p>⭐ <b>Wenn</b> ich Zeit <span class="v">habe</span>, <span class="v">spiele</span> ich Fußball. → <b>Verb, Verb</b></p></div>
-  <div class="rule g"><p>sagen · glauben · denken · hoffen · wissen + <b>, dass …</b></p></div>
-  <div class="rule"><p>⚠️ das ≠ <b>dass</b> · wenn ≠ <b>wann?</b> (¿cuándo?)</p></div>
+  <div class="rule g"><p>sagen · glauben · denken · hoffen · wissen + <b class="kw-dass">, dass …</b></p></div>
+  <div class="rule"><p>⚠️ das ≠ <b class="kw-dass">dass</b> · wenn ≠ <b>wann?</b> (¿cuándo?)</p></div>
  </div>
 </section>
 <section class="slide" data-min="34–39" data-note="Quiz C: 10 frases. Pide siempre el porqué: ¿lógico o sorpresa? ¿causa o consecuencia?">
@@ -356,7 +435,7 @@ html,body{overflow-x:hidden}
 <section class="slide" data-min="72–74" data-note="Bloque E. Partes del cuerpo con artículo. Doler: Mir tut … weh (dativo; plural tun). Reportar a la médica: dass … sollen (sollen al final)." id="id-kh">
 <div class="orig"><a href="blackcard/public/presentaciones/krankenhaus.html" target="_blank">↗ Krankenhaus</a><a href="blackcard/public/presentaciones/krankenhaus-remaster.html" target="_blank">↗ 3D</a></div><div class="kick"><span class="sec"><span class="no">E</span>Im Krankenhaus</span></div><h2>Was fehlt Ihnen? 🤒</h2>
  <div class="grid g3">
-  <div class="card"><span class="tag">der Körper</span><p><b class="gold">der</b> Kopf · Arm · Bauch · Rücken · Fuß · Hals · Zahn<br><b class="gold">die</b> Nase · Hand<br><b class="gold">das</b> Auge · Ohr · Bein</p>
+  <div class="card"><span class="tag">der Körper</span><p><b class="der">der</b> Kopf · Arm · Bauch · Rücken · Fuß · Hals · Zahn<br><b class="die">die</b> Nase · Hand<br><b class="das">das</b> Auge · Ohr · Bein</p>
    <p class="mut" style="margin-top:.6vh">die Notaufnahme · der Krankenwagen · die Ärztin · das Rezept · die Tablette · der Gips</p></div>
   <div class="card g"><span class="tag">Mir tut … weh</span><p>Mir <span class="v">tut</span> der Kopf weh.<br>Mir <span class="v">tun</span> die Füße weh. <span class="mut">(Plural)</span><br>Ich habe Kopfschmerzen / Bauchschmerzen.<br>Ich habe Fieber / Husten / Schnupfen.<br>Mir ist schlecht. · Mir ist schwindelig.</p></div>
   <div class="card r"><span class="tag">dass … soll</span><p>„Trinken Sie viel Wasser!“<br>→ Die Ärztin sagt, dass ich viel Wasser trinken <span class="v">soll</span>.</p>
@@ -373,7 +452,7 @@ html,body{overflow-x:hidden}
 <div class="orig"><a href="blackcard/public/presentaciones/unterwegs.html" target="_blank">↗ Unterwegs</a></div><div class="kick"><span class="sec"><span class="no">F</span>Dativ</span></div><h2>Wem? → dem · der · dem · den …n 🔵</h2>
  <div class="grid g2">
   <div style="display:flex;flex-direction:column;gap:1.4vh">
-   <table class="mini card"><tr><th></th><th>mask.</th><th>fem.</th><th>neutr.</th><th>Plural</th></tr>
+   <table class="mini card"><tr><th></th><th class="der">mask.</th><th class="die">fem.</th><th class="das">neutr.</th><th class="pl">Plural</th></tr>
     <tr><td class="mut">Nom.</td><td>der / ein</td><td>die / eine</td><td>das / ein</td><td>die / –</td></tr>
     <tr><td class="gold">Dativ</td><td class="end">dem / einem</td><td class="end">der / einer</td><td class="end">dem / einem</td><td class="end">den …n</td></tr>
     <tr><td class="gold">mein</td><td>meinem</td><td>meiner</td><td>meinem</td><td>meinen</td></tr></table>
@@ -408,7 +487,7 @@ html,body{overflow-x:hidden}
 <div class="orig"><a href="blackcard/public/presentaciones/akkusativ.html" target="_blank">↗ Mission Stadt</a></div><div class="kick"><span class="sec"><span class="no">G</span>Akkusativ</span></div><h2>Wen? Was? → nur maskulin ändert sich 🎯</h2>
  <div class="grid g2">
   <div style="display:flex;flex-direction:column;gap:1.4vh">
-   <table class="mini card"><tr><th></th><th>mask.</th><th>fem.</th><th>neutr.</th><th>Plural</th></tr>
+   <table class="mini card"><tr><th></th><th class="der">mask.</th><th class="die">fem.</th><th class="das">neutr.</th><th class="pl">Plural</th></tr>
     <tr><td class="mut">Nom.</td><td>der / ein</td><td>die / eine</td><td>das / ein</td><td>die / –</td></tr>
     <tr><td class="gold">Akk.</td><td class="end">den / einen</td><td>die / eine</td><td>das / ein</td><td>die / –</td></tr>
     <tr><td class="gold">kein</td><td class="end">keinen</td><td>keine</td><td>kein</td><td>keine</td></tr></table>

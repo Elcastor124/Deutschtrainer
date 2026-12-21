@@ -320,3 +320,39 @@ body[data-theme='workshop'] {
   --dt-nb-pixel-shadow-sm: 2px 2px 0 0 var(--dt-nb-desk-edge);
   --dt-nb-veil: rgba(8, 6, 4, 0.72);
 }
+
+/* ── 6. Presentaciones (public/presentaciones/): una sola paleta para todas las clases ──
+   Escenario = negro lacado con brillo rojo u oro; nada de fondos teal, azul, morado o rosa a pantalla completa.
+   Los colores DIDÁCTICOS (género, conectores) son siempre los mismos cinco tonos de la marca, iguales en todas las clases:
+   rojo · oro · verde acierto · azul frío (el mismo de --dt-corner-blue) · papel. Un relleno vivo lleva SIEMPRE texto --dt-on-accent
+   (negro, como los botones rojos y dorados de la web); sobre negro, el texto de color usa el tono vivo (todos ≥ 5:1 sobre --dt-ink-1). */
+:root {
+  --dt-blue: var(--dt-corner-blue);          /* #8cc4e8 · 10:1 sobre --dt-ink-1 */
+  --dt-blue-deep: var(--dt-corner-blue-deep);
+  --dt-ok-deep: #1f7a4b;                     /* relleno oscuro de acierto con texto papel (4.7:1) */
+  --dt-on-accent: var(--dt-black);           /* texto sobre rojo, oro, verde, azul y papel */
+  /* Género (der · die · das · Plural) */
+  --dt-genus-m: var(--dt-blue);
+  --dt-genus-f: var(--dt-red);
+  --dt-genus-n: var(--dt-ok);
+  --dt-genus-pl: var(--dt-gold);
+  /* Conectores: weil · obwohl · dass · wenn · deshalb (deshalb = el «distinto»: verbo en posición 2) */
+  --dt-k-weil: var(--dt-blue);
+  --dt-k-obwohl: var(--dt-gold);
+  --dt-k-dass: var(--dt-ok);
+  --dt-k-wenn: var(--dt-paper);
+  --dt-k-deshalb: var(--dt-red);
+  /* Dos equipos o dos alumnos (marcadores A · B): azul contra rojo, como las esquinas del ring */
+  --dt-team-a: var(--dt-blue);
+  --dt-team-b: var(--dt-red);
+  /* Escenarios (fondo de diapositiva). Base, sección roja, sección dorada (pausa, premio, gramática clave), tinta y cuadrícula. */
+  --dt-stage: radial-gradient(900px 600px at 80% 0%, color-mix(in srgb, var(--dt-red) 9%, transparent), transparent 70%), var(--dt-ink-1);
+  --dt-stage-red: radial-gradient(1100px 700px at 85% 0%, color-mix(in srgb, var(--dt-red) 22%, transparent), transparent 70%), linear-gradient(140deg, color-mix(in srgb, var(--dt-red-deep) 38%, var(--dt-ink-1)) 0%, var(--dt-ink-0) 100%);
+  --dt-stage-gold: radial-gradient(1100px 700px at 85% 0%, color-mix(in srgb, var(--dt-gold) 16%, transparent), transparent 70%), linear-gradient(140deg, color-mix(in srgb, var(--dt-gold-deep) 30%, var(--dt-ink-1)) 0%, var(--dt-ink-0) 100%);
+  --dt-stage-ink: linear-gradient(140deg, var(--dt-ink-3) 0%, var(--dt-ink-0) 100%);
+  --dt-stage-grid: linear-gradient(var(--dt-hair) 1px, transparent 1px) 0 0 / 44px 44px, var(--dt-stage);
+  /* Superficies: tarjeta oscura (--dt-ink-2 + --dt-hair), tarjeta clara (--dt-paper + texto --dt-black) y velo de categoría:
+     color-mix(in srgb, <color> 14%, var(--dt-ink-2)) con borde color-mix(in srgb, <color> 45%, transparent). */
+  --dt-tint: 14%;
+  --dt-tint-line: 45%;
+}

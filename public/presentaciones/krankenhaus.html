@@ -132,7 +132,7 @@ h3{font-size:clamp(18px,2vw,30px);font-weight:800;letter-spacing:-.02em}
 .flip .t{font-size:clamp(13px,1.35vw,21px);font-weight:700;opacity:.95;line-height:1.3}
 .der{color:#2563eb}.die{color:var(--dt-red)}.das{color:#059669}
 .dark .flip .f{background:var(--dt-ink-2);border-color:rgba(255,255,255,.25);color:#fff;box-shadow:none}
-.dark .flip .b{background:var(--dt-ink-2);color:var(--ink)}
+.dark .flip .b{background:var(--dt-ink-2);color:var(--ink);border:2px solid var(--dt-hair-2)}
 .flip.tall{min-height:24vh}
 
 /* ================= BOTONES ================= */
@@ -175,7 +175,7 @@ h3{font-size:clamp(18px,2vw,30px);font-weight:800;letter-spacing:-.02em}
 .amb{position:absolute;bottom:26%;font-size:clamp(50px,9vh,110px);line-height:1;animation:drive 5.5s linear infinite}
 @keyframes drive{0%{left:105%}100%{left:-22%}}
 .amb .sir{position:absolute;top:8%;left:42%;width:14%;aspect-ratio:1;border-radius:50%;animation:siren .5s steps(1) infinite}
-@keyframes siren{0%{background:var(--dt-red);box-shadow:0 0 34px 14px var(--dt-red)}50%{background:#3b82f6;box-shadow:0 0 34px 14px #3b82f6}}
+@keyframes siren{0%{background:var(--dt-red);box-shadow:0 0 34px 14px var(--dt-red)}50%{background:var(--dt-blue-deep);box-shadow:0 0 34px 14px var(--dt-blue-deep)}}
 .story{display:flex;gap:.8vw;align-items:center;flex-wrap:nowrap;font-size:clamp(14px,1.9vw,30px);font-weight:900;white-space:nowrap}
 .story .st{background:var(--dt-ink-2);border:2px solid rgba(255,255,255,.22);border-radius:18px;padding:1.2vh 1.2vw;display:flex;align-items:center;gap:.6vw}
 .story .ar{opacity:.5}
@@ -301,6 +301,77 @@ h3{font-size:clamp(18px,2vw,30px);font-weight:800;letter-spacing:-.02em}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .code-art{color:#0a0a0a;position:relative;height:190px;min-height:150px;border:2px solid rgba(20,184,166,.25);border-radius:24px;background:linear-gradient(145deg,#ffffffcc,#ccfbf1);overflow:hidden;display:grid;place-items:center;isolation:isolate}.code-art::before{content:"";position:absolute;inset:18px;border:1px dashed rgba(15,118,110,.28);border-radius:50%;animation:spinfl 9s linear infinite}.code-art .heart{font-size:80px;filter:drop-shadow(0 8px 8px #0f766e44);animation:beat 1.1s ease-in-out infinite}.code-art .crossmini{position:absolute;width:74px;height:74px;right:24px;top:24px;transform:rotate(10deg)}.code-art .crossmini::before,.code-art .crossmini::after{content:"";position:absolute;background:var(--coral);border-radius:8px;box-shadow:0 0 18px #f43f5e88}.code-art .crossmini::before{left:29%;right:29%;top:0;bottom:0}.code-art .crossmini::after{top:29%;bottom:29%;left:0;right:0}.code-art .stetho{width:106px;height:112px;border:8px solid #0f766e;border-top-color:transparent;border-radius:0 0 55px 55px;position:relative;transform:rotate(-12deg);animation:floatst 3s ease-in-out infinite}.code-art .stetho::before{content:"";position:absolute;width:25px;height:25px;border:7px solid #0f766e;border-radius:50%;left:-18px;top:34px;background:#ccfbf1}.code-art .stetho::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;right:-18px;bottom:-12px;background:#fbbf24;box-shadow:0 0 15px #fbbf24aa}.code-art .pill{width:128px;height:54px;border-radius:35px;background:linear-gradient(90deg,#0ea5e9 0 50%,var(--dt-red) 50%);transform:rotate(-25deg);box-shadow:0 10px 15px #0f172a33;animation:pill 3s ease-in-out infinite}.code-art .ambulance{font-size:88px;animation:drive 4s linear infinite}.code-art small{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#0f766e;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:10px}@keyframes floatst{50%{transform:rotate(4deg) translateY(-10px)}}@keyframes pill{50%{transform:rotate(25deg) translateY(-12px)}}
 .mini-exercise{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;margin-top:2vh}.mini-exercise .q{min-height:15vh}.mini-exercise .pick.selected{background:var(--teal);border-color:var(--teal);color:#fff}.mini-score{font-size:clamp(16px,1.8vw,28px);font-weight:900;background:var(--ink);color:#fff;border-radius:14px;padding:.6vh 1.1vw;display:inline-block}.teams-dialog{max-width:760px}.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.team-card{border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center;background:var(--dt-ink-2)}.team-card h3{margin-bottom:8px}.team-card output{display:block;font-size:76px;font-weight:900;color:var(--teal);line-height:1;margin:8px 0 15px}.team-card.dani output{color:var(--coral)}.team-card button{border:0;border-radius:99px;background:var(--teal);color:#fff;font-weight:900;padding:10px 16px;cursor:pointer}.team-card.dani button{background:var(--coral)}.score-actions{display:flex;gap:9px;justify-content:center;margin-top:16px}.score-actions button{border:2px solid var(--line);border-radius:99px;background:var(--dt-ink-2);padding:9px 15px;font-weight:800;cursor:pointer}@media(max-width:850px){.mini-exercise{grid-template-columns:1fr}.teams-grid{grid-template-columns:1fr}}
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   colores didácticos fijos (conectores y género) y texto negro sobre cualquier relleno vivo. */
+:root{
+  --teal:var(--dt-red); --teal2:var(--dt-red-deep); --coral:var(--dt-red);
+  --sky:var(--dt-k-weil); --orange:var(--dt-k-obwohl); --pink:var(--dt-k-wenn); --purple:var(--dt-k-deshalb);
+  --mint:var(--dt-ok); --gold:var(--dt-gold);
+}
+.bg-teal,.bg-sky,.bg-purple{background:var(--dt-stage-ink);color:var(--dt-paper)}
+.bg-coral,.bg-pink{background:var(--dt-stage-red);color:var(--dt-paper)}
+.bg-gold,.bg-mint{background:var(--dt-stage-gold);color:var(--dt-paper)}
+.bg-navy{background:var(--dt-stage)}
+.bg-clinic{background:var(--dt-stage-grid)}
+/* conectores: mismo color en todas las clases; relleno vivo → texto negro */
+.k{color:var(--dt-on-accent)}
+.k.weil{background:var(--dt-k-weil)}.k.obwohl{background:var(--dt-k-obwohl)}.k.dass{background:var(--dt-k-dass)}
+.k.wenn{background:var(--dt-k-wenn)}.k.deshalb{background:var(--dt-k-deshalb)}
+.k.inv.weil{color:var(--dt-k-weil)}.k.inv.dass{color:var(--dt-k-dass)}.k.inv.wenn{color:var(--dt-k-wenn)}
+.tok.c-weil{background:var(--dt-k-weil);border-color:var(--dt-k-weil);color:var(--dt-on-accent)}
+.tok.c-obwohl{background:var(--dt-k-obwohl);border-color:var(--dt-k-obwohl);color:var(--dt-on-accent)}
+.tok.c-dass{background:var(--dt-k-dass);border-color:var(--dt-k-dass);color:var(--dt-on-accent)}
+.tok.c-wenn{background:var(--dt-k-wenn);border-color:var(--dt-k-wenn);color:var(--dt-on-accent)}
+.tok.c-deshalb{background:var(--dt-k-deshalb);border-color:var(--dt-k-deshalb);color:var(--dt-on-accent)}
+.tok.v{color:var(--dt-on-accent)}.tok.p{color:var(--dt-on-accent)}
+.rule[style*="--dt-k-wenn"],.rule[style*="--pink"]{color:var(--dt-paper)!important}
+/* género */
+.der{color:var(--dt-genus-m)}.die{color:var(--dt-genus-f)}.das{color:var(--dt-genus-n)}
+/* tarjetas y botones */
+.rv{color:var(--dt-paper)}
+.rv.open{border-color:var(--dt-gold);background:var(--dt-paper);color:var(--dt-black)}
+.flip .b{background:linear-gradient(150deg,var(--dt-red),var(--dt-red-deep));color:var(--dt-paper)}
+.b{background:var(--dt-paper);color:var(--dt-black)}
+.b.g{background:var(--dt-gold);color:var(--dt-on-accent)}
+.b.t{background:var(--dt-red);color:var(--dt-on-accent)}
+.builder .tabs .b.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop .tile{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop.ok{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--dt-ok) 18%,transparent)}
+.drop.ok .tile{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.hit{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.miss{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.mini-exercise .pick.selected{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.q.right{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.q.bad{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.q .gap,.drop{border-color:var(--dt-muted)}
+.score,.mini-score{background:var(--dt-paper);color:var(--dt-black)}
+.ck.on{background:color-mix(in srgb,var(--dt-ok) 20%,transparent);border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.bg-clinic .ck .box{border-color:var(--dt-muted)}
+.bg-clinic .ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.bg-clinic .warnbox{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper);border-color:var(--dt-gold)}
+.team-card output{color:var(--dt-team-a)}.team-card button{background:var(--dt-team-a);color:var(--dt-on-accent)}
+.team-card.dani output{color:var(--dt-team-b)}.team-card.dani button{background:var(--dt-team-b);color:var(--dt-on-accent)}
+/* cromo: barra, temporizador, notas */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#timer.run{border-color:var(--dt-ok);box-shadow:0 0 18px color-mix(in srgb,var(--dt-ok) 50%,transparent)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
+/* tarjetas «reveal»: oscuras cerradas, PAPEL con texto negro al abrirse (en cualquier escenario) */
+.bg-gold .rv,.dark .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open,.bg-gold .rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open *,.rv.open .back,.dark .rv.open .back,.bg-gold .rv.open .back{color:var(--dt-black)}
+/* ilustraciones dibujadas en CSS: papel cálido y tinta de la marca */
+.code-art{background:linear-gradient(145deg,var(--dt-paper),color-mix(in srgb,var(--dt-gold) 16%,var(--dt-paper)));border-color:color-mix(in srgb,var(--dt-gold) 40%,transparent)}
+.code-art::before{border-color:color-mix(in srgb,var(--dt-red-deep) 30%,transparent)}
+.code-art .stetho,.code-art .stetho::before{border-color:var(--dt-red-deep)}.code-art .stetho::before{border-top-color:var(--dt-red-deep);background:var(--dt-paper)}
+.code-art .stetho{border-top-color:transparent}
+.code-art small{color:var(--dt-black)}
+.drop{background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent)}
+.tile:hover{border-color:var(--dt-gold)}
 </style>
 </head>
 <body>
@@ -501,11 +572,11 @@ h3{font-size:clamp(18px,2vw,30px);font-weight:800;letter-spacing:-.02em}
   <div class="eyebrow a">Die große Übersicht</div>
   <h2 class="a">Wo steht das Verb? 🧭</h2>
   <table class="sum mt2">
-    <tr class="a"><td><span class="k weil">weil</span></td><td>Ich bin hier, weil ich gefallen <span class="vb">bin</span>.</td><td class="rule" style="color:var(--sky)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k obwohl">obwohl</span></td><td>Ich lache, obwohl es <span class="vb">wehtut</span>.</td><td class="rule" style="color:var(--orange)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k dass">dass</span></td><td>Sie sagt, dass mein Arm gebrochen <span class="vb">ist</span>.</td><td class="rule" style="color:var(--teal)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k wenn">wenn</span></td><td>Rufen Sie an, wenn das Fieber <span class="vb">steigt</span>.</td><td class="rule" style="color:var(--pink)">Verb → Ende</td></tr>
-    <tr class="a"><td><span class="k deshalb">deshalb</span></td><td>Mein Arm ist gebrochen. Deshalb <span class="vb">bekomme</span> ich einen Gips.</td><td class="rule" style="color:var(--purple)">Verb → Pos. 2</td></tr>
+    <tr class="a"><td><span class="k weil">weil</span></td><td>Ich bin hier, weil ich gefallen <span class="vb">bin</span>.</td><td class="rule" style="color:var(--dt-k-weil)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k obwohl">obwohl</span></td><td>Ich lache, obwohl es <span class="vb">wehtut</span>.</td><td class="rule" style="color:var(--dt-k-obwohl)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k dass">dass</span></td><td>Sie sagt, dass mein Arm gebrochen <span class="vb">ist</span>.</td><td class="rule" style="color:var(--dt-k-dass)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k wenn">wenn</span></td><td>Rufen Sie an, wenn das Fieber <span class="vb">steigt</span>.</td><td class="rule" style="color:var(--dt-k-wenn)">Verb → Ende</td></tr>
+    <tr class="a"><td><span class="k deshalb">deshalb</span></td><td>Mein Arm ist gebrochen. Deshalb <span class="vb">bekomme</span> ich einen Gips.</td><td class="rule" style="color:var(--dt-k-deshalb)">Verb → Pos. 2</td></tr>
     <tr class="a"><td>⭐ <span class="k wenn">Wenn…</span></td><td>Wenn es <span class="vb">wehtut</span>, <span class="vb">nehme</span> ich eine Tablette.</td><td class="rule" style="color:var(--coral)">Verb , Verb</td></tr>
   </table>
 </section>
@@ -727,7 +798,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b');if(!b
 const cv=document.getElementById('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
 function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
 function boom(x=innerWidth/2,y=innerHeight/2,n=110){
-  const cols=['#14b8a6','var(--dt-red)','#fbbf24','#0ea5e9','#a855f7','#ec4899','#10b981','#ffffff'];
+  const T=getComputedStyle(document.documentElement),cols=['--dt-red','--dt-gold','--dt-paper','--dt-ok','--dt-blue','--dt-red-deep','--dt-gold-deep','--dt-paper'].map(v=>T.getPropertyValue(v).trim());
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0,plus:Math.random()<.35})}
   if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}

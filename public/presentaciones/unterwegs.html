@@ -299,6 +299,108 @@ h2{font-size:clamp(30px,4.4vw,66px);line-height:.95;letter-spacing:-.035em;font-
   .rv{padding:1.3vh 1.1vw}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   colores didácticos fijos (conectores, género, Dativ = azul) y texto negro sobre cualquier relleno vivo. */
+:root{
+  --teal:var(--dt-k-dass); --teal2:var(--dt-ok-deep); --coral:var(--dt-red); --sky:var(--dt-k-weil); --orange:var(--dt-k-obwohl);
+  --purple:var(--dt-red); --pink:var(--dt-red); --gold:var(--dt-gold); --mint:var(--dt-ok); --blue:var(--dt-blue);
+}
+/* escenarios: base (portada, descubrimiento, metro) · rejilla (ejercicios) · tinta (regla neutra) · rojo (juego, reto) · oro (pausa, Fehlerjagd, cierre) */
+.bg-navy{background:var(--dt-stage)}
+.bg-light{background:var(--dt-stage-grid)}
+.bg-purple,.bg-teal{background:var(--dt-stage-ink);color:var(--dt-paper)}
+.bg-blue,.bg-pink,.bg-coral{background:var(--dt-stage-red);color:var(--dt-paper)}
+.bg-gold,.bg-mint{background:var(--dt-stage-gold);color:var(--dt-paper)}
+/* conectores y Dativ: relleno vivo → texto negro */
+.k{color:var(--dt-on-accent)}
+.k.weil{background:var(--dt-k-weil)}.k.obwohl{background:var(--dt-k-obwohl)}.k.dass{background:var(--dt-k-dass)}.k.dat{background:var(--dt-blue)}
+.tok{background:color-mix(in srgb,var(--dt-paper) 10%,transparent);border-color:var(--dt-hair-2)}
+.tok.v{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent)}
+.tok.p{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.tok.c-weil{background:var(--dt-k-weil);border-color:var(--dt-k-weil);color:var(--dt-on-accent)}
+.tok.c-dass{background:var(--dt-k-dass);border-color:var(--dt-k-dass);color:var(--dt-on-accent)}
+.tok.c-obwohl{background:var(--dt-k-obwohl);border-color:var(--dt-k-obwohl);color:var(--dt-on-accent)}
+.tok.d{background:var(--dt-blue);border-color:var(--dt-blue);color:var(--dt-on-accent)}
+.dk,.dark .dk,.bg-blue .dk{color:var(--dt-blue)}
+.model .dk{background:color-mix(in srgb,var(--dt-blue) var(--dt-tint),var(--dt-ink-2));box-shadow:0 0 0 1px color-mix(in srgb,var(--dt-blue) var(--dt-tint-line),transparent)}
+.rulebar b{color:var(--dt-blue)}
+.vb,.dark .vb{color:var(--dt-red)}
+.wrong{text-decoration-color:var(--dt-red)}
+/* género */
+.der{color:var(--dt-genus-m)}.die{color:var(--dt-genus-f)}.das{color:var(--dt-genus-n)}.pl{color:var(--dt-genus-pl)}
+.atab .hd.der{background:color-mix(in srgb,var(--dt-genus-m) var(--dt-tint),var(--dt-ink-2));border-color:color-mix(in srgb,var(--dt-genus-m) var(--dt-tint-line),transparent)}
+.atab .hd.die{background:color-mix(in srgb,var(--dt-genus-f) var(--dt-tint),var(--dt-ink-2));border-color:color-mix(in srgb,var(--dt-genus-f) var(--dt-tint-line),transparent)}
+.atab .hd.das{background:color-mix(in srgb,var(--dt-genus-n) var(--dt-tint),var(--dt-ink-2));border-color:color-mix(in srgb,var(--dt-genus-n) var(--dt-tint-line),transparent)}
+.atab .hd.pl{background:color-mix(in srgb,var(--dt-genus-pl) var(--dt-tint),var(--dt-ink-2));border-color:color-mix(in srgb,var(--dt-genus-pl) var(--dt-tint-line),transparent)}
+.atab .flip:has(.f .der){--g:var(--dt-genus-m)}.atab .flip:has(.f .die){--g:var(--dt-genus-f)}
+.atab .flip:has(.f .das){--g:var(--dt-genus-n)}.atab .flip:has(.f .pl){--g:var(--dt-genus-pl)}
+.atab .flip .b{background:linear-gradient(150deg,color-mix(in srgb,var(--g) 24%,var(--dt-ink-2)),color-mix(in srgb,var(--g) 8%,var(--dt-ink-1)));border-color:color-mix(in srgb,var(--g) var(--dt-tint-line),transparent)}
+.atab .flip .b .w b{color:var(--g)}
+.mrmn span{background:var(--dt-blue);color:var(--dt-on-accent);box-shadow:0 8px 0 var(--dt-blue-deep)}
+/* tarjetas «reveal»: oscuras cerradas, PAPEL con texto negro al abrirse (en cualquier escenario) */
+.rv,.dark .rv,.bg-gold .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:none}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back,.dark .rv .back,.bg-gold .rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open,.bg-gold .rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open *,.rv.open .back,.dark .rv.open .back,.bg-gold .rv.open .back{color:var(--dt-black)}
+.rv.open .back b{color:var(--dt-blue-deep)}
+.rv.open .vb,.dark .rv.open .vb{color:var(--dt-red-deep)}
+/* cartas que giran: cara oscura, dorso rojo profundo con el resalte en oro */
+.flip:hover .f{border-color:var(--dt-gold)}
+.dark .flip .f{border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.flip .b,.dark .flip .b{background:linear-gradient(150deg,var(--dt-red-deep),color-mix(in srgb,var(--dt-red-deep) 55%,var(--dt-ink-1)));color:var(--dt-paper);border:2px solid color-mix(in srgb,var(--dt-red) var(--dt-tint-line),transparent)}
+.flip .b .w b,.dark .flip .b .w b{color:var(--dt-gold)}
+.flip .hv,.dark .flip .f .hv{color:var(--dt-red)}.flip .sv,.dark .flip .f .sv{color:var(--dt-ok)}
+/* botones */
+.b{background:var(--dt-paper);color:var(--dt-black)}
+.b.g{background:var(--dt-gold);color:var(--dt-on-accent)}
+.b.w{background:var(--dt-ink-2);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+.b.t{background:var(--dt-red);color:var(--dt-on-accent)}
+.cbtns .b.on{background:var(--dt-gold);color:var(--dt-on-accent)}
+.builder .tabs .b.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.chip{background:color-mix(in srgb,var(--dt-paper) 8%,transparent);border-color:var(--dt-hair-2)}
+/* metro: línea roja → oro, estaciones en tinta, la actual en oro */
+.metro .line{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red) 45%,var(--dt-gold))}
+.stop{border-color:var(--dt-ink-0)}
+.stop span{color:var(--dt-paper)}
+.stop.cur{box-shadow:0 0 0 8px var(--dt-gold-glow),0 0 30px var(--dt-gold)}
+.stage,.bg-light .stage{border-color:var(--dt-hair-2)}
+.stage .sol,.bg-light .stage .sol{color:var(--dt-gold)}
+/* quiz y constructor */
+.q .gap{border-bottom-color:var(--dt-muted)}
+.pick:hover{border-color:var(--dt-gold);color:var(--dt-gold)}
+.q.right{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.q.bad{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+.pick.hit{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.pick.miss{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.score{background:var(--dt-paper);color:var(--dt-black)}
+.tile:hover{border-color:var(--dt-gold)}
+.drop{border-color:var(--dt-muted);background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent)}
+.drop .tile{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop.ok{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));box-shadow:0 0 0 6px color-mix(in srgb,var(--dt-ok) 18%,transparent)}
+.drop.ok .tile{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.drop.no{border-color:var(--dt-red)}
+/* checklist, cajas, avisos y temas */
+.ck,.bg-light .ck{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.ck .box,.bg-light .ck .box{border-color:var(--dt-muted)}
+.ck.on,.bg-light .ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.box2,.bg-light .box2{border-color:var(--dt-hair-2)}
+.warnbox,.bg-light .warnbox{background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper);border-left-color:var(--dt-gold)}
+.topic.on{border-color:var(--dt-gold);background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));box-shadow:0 10px 24px -8px var(--dt-gold-glow)}
+/* ilustración de la habitación: conserva su paleta; los emojis sobre la pared clara se miden con tinta negra */
+.room{color:var(--dt-on-accent)}
+/* cromo: barra, navegación, temporizador, notas */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+.nb{color:var(--dt-paper)}
+#num{background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent);color:var(--dt-paper)}
+#hint{color:var(--dt-muted)}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#timer.run{border-color:var(--dt-ok);box-shadow:0 0 18px color-mix(in srgb,var(--dt-ok) 50%,transparent)}
+#timer.low{border-color:var(--dt-red)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
 </style>
 </head>
 <body>
@@ -490,7 +592,7 @@ h2{font-size:clamp(30px,4.4vw,66px);line-height:.95;letter-spacing:-.035em;font-
       <h1 class="a" style="font-size:clamp(50px,8vw,130px)">Pause!</h1>
       <p class="lead a mt1">5 Minuten. Bis gleich! 👋</p>
       <div class="row mt3 a"><button class="b" onclick="setT(300);startT()">⏱ 5 min starten</button></div>
-      <div class="warnbox mt3 a" style="background:rgba(255,255,255,.4)">🤓 <b>Wusstest du?</b> „Ich gehe <b>zu</b> Hause“ ✗ — „Ich <b>bin</b> zu Hause“ ✓ · „Ich gehe <b>nach</b> Hause“ ✓</div>
+      <div class="warnbox mt3 a" style="background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2))">🤓 <b>Wusstest du?</b> „Ich gehe <b>zu</b> Hause“ ✗ — „Ich <b>bin</b> zu Hause“ ✓ · „Ich gehe <b>nach</b> Hause“ ✓</div>
     </div>
   </div>
 </section>
@@ -666,7 +768,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b');if(!b
 const cv=document.getElementById('cf'),cx=cv.getContext('2d');let parts=[],loopOn=false;
 function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',()=>{rs();stTrain()});
 function boom(x=innerWidth/2,y=innerHeight/2,n=110){
-  const cols=['#2563eb','var(--dt-red)','#fbbf24','#0ea5e9','#a855f7','#14b8a6','#10b981','#ffffff'];
+  const T=getComputedStyle(document.documentElement),cols=['--dt-red','--dt-gold','--dt-paper','--dt-ok','--dt-blue','--dt-red-deep','--dt-gold-deep','--dt-paper'].map(v=>T.getPropertyValue(v).trim());
   for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,s=3+Math.random()*10;
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:5+Math.random()*6,c:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.35,life:0})}
   if(!loopOn){loopOn=true;requestAnimationFrame(loop)}}
@@ -833,12 +935,12 @@ function bPop(){if(!BR._picked.length)return;BR._picked.pop().classList.remove('
 function bCheck(){const s=SENT[BR._i],got=norm(BR._picked.map(b=>b.textContent).join(' '));
   const ok=[s.a,...s.alt].some(x=>norm(x)===got),d=BR.querySelector('.drop'),m=BR.querySelector('.bmsg');
   d.classList.remove('ok','no');void d.offsetWidth;
-  if(ok){d.classList.add('ok');m.textContent='✓ Richtig!';m.style.color='var(--mint)';boomAt(d,120)}
-  else{d.classList.add('no');m.textContent=BR._picked.length<words(s.a).length?'… faltan palabras':'✗ Nochmal!';m.style.color='var(--coral)'}}
+  if(ok){d.classList.add('ok');m.textContent='✓ Richtig!';m.style.color='var(--dt-ok)';boomAt(d,120)}
+  else{d.classList.add('no');m.textContent=BR._picked.length<words(s.a).length?'… faltan palabras':'✗ Nochmal!';m.style.color='var(--dt-red)'}}
 function bShow(){const s=SENT[BR._i],d=BR.querySelector('.drop');d.innerHTML='';
   words(s.a).forEach(x=>{const e=document.createElement('span');e.className='tile';e.textContent=x;d.appendChild(e)});
   d.className='drop ok';BR.querySelectorAll('.tiles .tile').forEach(t=>t.classList.add('used'));BR._picked=[];
-  const m=BR.querySelector('.bmsg');m.textContent='→ '+s.a;m.style.color='var(--mint)'}
+  const m=BR.querySelector('.bmsg');m.textContent='→ '+s.a;m.style.color='var(--dt-ok)'}
 
 /* ===== TEMAS ===== */
 let tpI=-1;

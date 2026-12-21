@@ -174,6 +174,96 @@ h3{font-size:clamp(18px,2vw,30px);font-weight:800;letter-spacing:-.02em}
 @media(max-width:900px){.split,.g3,.g4{grid-template-columns:1fr 1fr}}
 html,body{overflow-x:hidden}
 #deck,main,body>section{overflow-x:clip}
+/* ================= PALETA DE MARCA (DESIGN_SYSTEM.md · tokens.css §6) =================
+   Una sola paleta para todas las presentaciones: escenario negro lacado con brillo rojo u oro,
+   conectores fijos (weil azul · obwohl oro · deshalb/deswegen rojo), Perfekt: haben oro · sein verde ·
+   Partizip verde, y texto negro sobre cualquier relleno vivo. */
+:root{
+  --deep:var(--dt-gold); --sea:var(--dt-gold); --mint:var(--dt-ok); --lav:var(--dt-red); --rose:var(--dt-red);
+  --weil:var(--dt-k-weil); --obwohl:var(--dt-k-obwohl); --deshalb:var(--dt-k-deshalb); --verb:var(--dt-red);
+}
+/* escenarios: base · tinta (neutro) · rojo (impacto, juego) · oro (regla clave, cierre) · rejilla (ejercicios) */
+.bg-cream{background:var(--dt-stage);color:var(--dt-paper)}
+.bg-cream:has(.builder),.bg-cream:has(#game1),.bg-cream:has(.ck){background:var(--dt-stage-grid)}
+.bg-ink,.bg-deep,.bg-sky{background:var(--dt-stage-ink);color:var(--dt-paper)}
+#deck > section.slide:first-child{background:var(--dt-stage)}
+.bg-lav,.bg-rose{background:var(--dt-stage-red);color:var(--dt-paper)}
+.bg-orange,.bg-mint,.bg-gold{background:var(--dt-stage-gold);color:var(--dt-paper)}
+section.slide::-webkit-scrollbar-thumb{background:var(--dt-hair-2)}
+/* conectores: mismo color en todas las clases; relleno vivo → texto negro */
+.k{color:var(--dt-on-accent)}
+.k.weil{background:var(--dt-k-weil)}.k.obwohl{background:var(--dt-k-obwohl)}.k.deshalb{background:var(--dt-k-deshalb)}
+/* conector en «velo» (titulares y la ficha de obwohl): oscuro, texto y borde del color del conector */
+.k[style*="--dt-ink-2"]{box-shadow:inset 0 0 0 2px currentColor}
+.tok[style*="--dt-k-obwohl"]{border-color:var(--dt-k-obwohl)}
+.vb{color:var(--dt-red)}
+.dark .vb,.bg-deep .vb,.bg-ink .vb,.bg-sky .vb,.bg-lav .vb,.bg-orange .vb,.bg-rose .vb,.bg-mint .vb{color:var(--dt-gold)}
+/* fichas */
+.tok{background:color-mix(in srgb,var(--dt-paper) 12%,transparent);border-color:color-mix(in srgb,var(--dt-paper) 24%,transparent)}
+.bg-cream .tok{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.tok.v{background:var(--dt-gold);border-color:var(--dt-gold);color:var(--dt-on-accent);box-shadow:0 6px 0 color-mix(in srgb,var(--dt-black) 30%,transparent)}
+.tok.w{background:var(--dt-k-weil);border-color:var(--dt-k-weil);color:var(--dt-on-accent)}
+.tok.o{background:var(--dt-k-obwohl);border-color:var(--dt-k-obwohl);color:var(--dt-on-accent)}
+.tok.d{background:var(--dt-k-deshalb);border-color:var(--dt-k-deshalb);color:var(--dt-on-accent)}
+.tok.p{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* tarjetas «reveal»: oscuras cerradas, PAPEL con texto negro al abrirse (en cualquier escenario) */
+.rv,.dark .rv{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper);box-shadow:none}
+.rv:hover,.dark .rv:hover{border-color:var(--dt-gold);background:var(--dt-ink-3);box-shadow:0 16px 30px -12px var(--dt-gold-glow)}
+.rv .back,.dark .rv .back{color:var(--dt-gold)}
+.rv.open,.dark .rv.open{background:var(--dt-paper);border-color:var(--dt-gold);color:var(--dt-black)}
+.rv.open *,.rv.open .back,.dark .rv.open .back{color:var(--dt-black)}
+.rv.open .lbl[style]{color:var(--dt-black)!important}
+.wrong{text-decoration-color:var(--dt-red)}
+/* botones */
+.b{background:var(--dt-paper);color:var(--dt-black)}
+.b:hover{box-shadow:0 12px 26px -8px color-mix(in srgb,var(--dt-gold) 45%,transparent)}
+.b.g{background:var(--dt-gold);color:var(--dt-on-accent)}
+.b.w{background:var(--dt-ink-2);color:var(--dt-paper);border-color:var(--dt-hair-2)}
+.b.o{color:var(--dt-paper)}
+/* haben oder sein: mismos colores que la regla (haben oro · sein verde) */
+.arena .b.w{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* juego de elección */
+.q{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.q .gap{border-bottom-color:var(--dt-muted)}
+.pick{background:var(--dt-ink-3);border-color:var(--dt-hair-2);color:var(--dt-paper-2)}
+.pick:hover{border-color:var(--dt-gold);color:var(--dt-paper)}
+.q.right{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2))}
+.q.bad{border-color:var(--dt-red);background:color-mix(in srgb,var(--dt-red) var(--dt-tint),var(--dt-ink-2))}
+/* tablas */
+.pos td{background:var(--dt-ink-2);color:var(--dt-paper)}
+.pos td.p2{background:var(--dt-gold);color:var(--dt-on-accent)}
+.pos td.empty{background:transparent}
+.sum td{border-bottom-color:var(--dt-hair-2)}
+/* constructor */
+.builder .tabs .b.on{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.tile{background:var(--dt-ink-2);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.tile:hover{border-color:var(--dt-gold)}
+.drop{border-color:var(--dt-muted);background:color-mix(in srgb,var(--dt-ink-0) 70%,transparent)}
+.drop .tile{background:var(--dt-red);border-color:var(--dt-red);color:var(--dt-on-accent)}
+.drop.ok{border-color:var(--dt-ok);background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));box-shadow:0 0 0 6px color-mix(in srgb,var(--dt-ok) 18%,transparent)}
+.drop.ok .tile{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+.drop.no{border-color:var(--dt-red)}
+/* arena y excusas */
+.arena,.excuse{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.excuse .sol{color:var(--dt-gold)}
+/* checklist */
+.ck,.bg-cream .ck{background:color-mix(in srgb,var(--dt-ink-2) 80%,transparent);border-color:var(--dt-hair-2);color:var(--dt-paper)}
+.ck .box,.bg-cream .ck .box{border-color:var(--dt-muted)}
+.ck.on,.bg-cream .ck.on{background:color-mix(in srgb,var(--dt-ok) var(--dt-tint),var(--dt-ink-2));border-color:var(--dt-ok)}
+.ck.on .box{background:var(--dt-ok);border-color:var(--dt-ok);color:var(--dt-on-accent)}
+/* chips, cajas, avisos */
+.chip{background:color-mix(in srgb,var(--dt-paper) 10%,transparent);border-color:color-mix(in srgb,var(--dt-paper) 22%,transparent)}
+.bg-cream .chip{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.box2,.bg-cream .box2{background:var(--dt-ink-2);border-color:var(--dt-hair-2)}
+.warnbox{border-left-color:var(--dt-gold);background:color-mix(in srgb,var(--dt-gold) var(--dt-tint),var(--dt-ink-2));color:var(--dt-paper)}
+/* cromo: barra, navegación, temporizador, notas */
+#bar{background:linear-gradient(90deg,var(--dt-red-deep),var(--dt-red))}
+.nb{background:color-mix(in srgb,var(--dt-paper) 12%,transparent)}
+.nb:hover{background:color-mix(in srgb,var(--dt-paper) 24%,transparent)}
+#timer{background:color-mix(in srgb,var(--dt-ink-2) 88%,transparent);color:var(--dt-paper)}
+#timer.run{border-color:var(--dt-ok);box-shadow:0 0 18px color-mix(in srgb,var(--dt-ok) 50%,transparent)}
+#timer.low{border-color:var(--dt-red)}
+#notes{background:color-mix(in srgb,var(--dt-ink-0) 95%,transparent);color:var(--dt-gold)}#notes b{color:var(--dt-paper)}
 </style>
 </head>
 <body>
@@ -184,8 +274,8 @@ html,body{overflow-x:hidden}
 <!-- 1 PORTADA -->
 <section class="slide bg-ink dark" data-min="0" data-note="Portada. Pon en marcha: pregunta rápida «¿Qué tal el finde?» en alemán mientras se sientan.">
   <div class="eyebrow">Deutsch · Grammatik · ca. 50 min</div>
-  <h1>WARUM?<br><span style="color:var(--gold)">DESHALB!</span></h1>
-  <p class="lead mt2">Nebensätze mit <span class="k weil">weil</span> und <span class="k obwohl">obwohl</span> · <span class="k deshalb">deshalb / deswegen</span> · das <b style="color:var(--mint)">Perfekt</b></p>
+  <h1>WARUM?<br><span style="color:var(--dt-k-deshalb)">DESHALB!</span></h1>
+  <p class="lead mt2">Nebensätze mit <span class="k weil">weil</span> und <span class="k obwohl">obwohl</span> · <span class="k deshalb">deshalb / deswegen</span> · das <b style="color:var(--dt-ok)">Perfekt</b></p>
   <div class="row mt3">
     <span class="chip">1 · Gründe geben</span><span class="chip">2 · Gegensätze</span><span class="chip">3 · Folgen</span>
     <span class="chip">4 · Die Vergangenheit</span><span class="chip">5 · Alles zusammen</span><span class="chip">6 · Jetzt ihr! ✍️</span>
@@ -232,12 +322,12 @@ html,body{overflow-x:hidden}
 <!-- 4 OBWOHL -->
 <section class="slide bg-orange dark" data-min="8–12" data-note="Idea clave: weil = lógico, obwohl = sorpresa/contra lo esperado. Misma regla de orden: verbo al final. Que inventen ellos un ejemplo propio antes de pasar.">
   <div class="eyebrow">Teil 2 · Gegensätze</div>
-  <h2><span class="k obwohl" style="background:var(--dt-ink-2);color:var(--obwohl)">obwohl</span> = aunque</h2>
+  <h2><span class="k obwohl" style="background:var(--dt-ink-2);color:var(--dt-k-obwohl)">obwohl</span> = aunque</h2>
   <div class="mt3">
     <div class="sent"><span class="tok">Es</span><span class="tok v">regnet.</span><span class="tok">Ich gehe spazieren.</span><span style="font-size:.8em">🌧️🚶</span></div>
   </div>
   <div class="step arrow">⬇ ¿Lógico? No… ¡sorpresa!</div>
-  <div class="step"><div class="sent"><span class="tok">Ich gehe spazieren,</span><span class="tok" style="background:var(--dt-ink-2);color:var(--obwohl)">obwohl</span><span class="tok">es</span><span class="tok v">regnet.</span></div></div>
+  <div class="step"><div class="sent"><span class="tok">Ich gehe spazieren,</span><span class="tok" style="background:var(--dt-ink-2);color:var(--dt-k-obwohl)">obwohl</span><span class="tok">es</span><span class="tok v">regnet.</span></div></div>
   <div class="step grid g2 mt2">
     <div class="box2"><div class="lbl">weil</div><div class="lead">✔ lógico: Ich esse, weil ich Hunger habe.</div></div>
     <div class="box2"><div class="lbl">obwohl</div><div class="lead">⚡ sorpresa: Ich esse, obwohl ich keinen Hunger habe.</div></div>
@@ -267,7 +357,7 @@ html,body{overflow-x:hidden}
 <!-- 6 DESHALB -->
 <section class="slide bg-lav dark" data-min="15–20" data-note="LO MÁS IMPORTANTE DEL DÍA: deshalb NO es Nebensatz. El verbo se queda en posición 2 y el sujeto salta detrás. Muéstralo con la tabla. Deswegen = deshalb (idéntico).">
   <div class="eyebrow">Teil 3 · Folgen</div>
-  <h2><span class="k deshalb" style="background:var(--dt-ink-2);color:var(--deshalb)">deshalb</span> = <span class="k deshalb" style="background:var(--dt-ink-2);color:var(--deshalb)">deswegen</span> = por eso</h2>
+  <h2><span class="k deshalb" style="background:var(--dt-ink-2);color:var(--dt-k-deshalb)">deshalb</span> = <span class="k deshalb" style="background:var(--dt-ink-2);color:var(--dt-k-deshalb)">deswegen</span> = por eso</h2>
   <div class="warnbox mt2">⚠️ ¡Trampa! <b>deshalb</b> NO es Nebensatz → el verbo se queda en la <b>posición 2</b> y el sujeto va <b>detrás</b>.</div>
   <table class="pos mt2">
     <tr><th>Pos. 1</th><th>Pos. 2 · Verb</th><th>…</th></tr>
@@ -290,10 +380,10 @@ html,body{overflow-x:hidden}
   <div class="eyebrow">Die große Übersicht</div>
   <h2>¿Dónde va el verbo? 🧭</h2>
   <table class="sum mt2">
-    <tr><td><span class="k weil">weil</span></td><td>Ich bleibe zu Hause, weil ich krank <span class="vb">bin</span>.</td><td class="rule" style="color:var(--weil)">Verb → Ende</td></tr>
-    <tr><td><span class="k obwohl">obwohl</span></td><td>Ich gehe raus, obwohl ich krank <span class="vb">bin</span>.</td><td class="rule" style="color:var(--obwohl)">Verb → Ende</td></tr>
-    <tr><td><span class="k deshalb">deshalb</span></td><td>Ich bin krank. Deshalb <span class="vb">bleibe</span> ich zu Hause.</td><td class="rule" style="color:var(--deshalb)">Verb → Pos. 2</td></tr>
-    <tr><td>⭐ <span class="k weil">Weil…</span></td><td>Weil ich krank <span class="vb">bin</span>, <span class="vb">bleibe</span> ich zu Hause.</td><td class="rule" style="color:var(--rose)">Verb , Verb</td></tr>
+    <tr><td><span class="k weil">weil</span></td><td>Ich bleibe zu Hause, weil ich krank <span class="vb">bin</span>.</td><td class="rule" style="color:var(--dt-k-weil)">Verb → Ende</td></tr>
+    <tr><td><span class="k obwohl">obwohl</span></td><td>Ich gehe raus, obwohl ich krank <span class="vb">bin</span>.</td><td class="rule" style="color:var(--dt-k-obwohl)">Verb → Ende</td></tr>
+    <tr><td><span class="k deshalb">deshalb</span></td><td>Ich bin krank. Deshalb <span class="vb">bleibe</span> ich zu Hause.</td><td class="rule" style="color:var(--dt-k-deshalb)">Verb → Pos. 2</td></tr>
+    <tr><td>⭐ <span class="k weil">Weil…</span></td><td>Weil ich krank <span class="vb">bin</span>, <span class="vb">bleibe</span> ich zu Hause.</td><td class="rule" style="color:var(--dt-red)">Verb , Verb</td></tr>
   </table>
   <p class="tiny mt2">💡 Truco: <b>weil / obwohl</b> mandan el verbo a casa (al final). <b>deshalb</b> se sienta en la silla 1 y el verbo sigue en la 2.</p>
 </section>
@@ -328,9 +418,9 @@ html,body{overflow-x:hidden}
   </div>
   <div class="step warnbox mt2">📌 <b>haben / sein</b> (Pos. 2) + … + <b>Partizip II</b> (al final)</div>
   <div class="grid g3 mt2">
-    <div class="step box2"><div class="lead">Ich <b>habe</b> Fußball <b style="color:var(--gold)">gespielt</b>.</div></div>
-    <div class="step box2"><div class="lead">Wir <b>sind</b> nach Madrid <b style="color:var(--gold)">gefahren</b>.</div></div>
-    <div class="step box2"><div class="lead"><b>Hast</b> du Deutsch <b style="color:var(--gold)">gelernt</b>?</div></div>
+    <div class="step box2"><div class="lead">Ich <b>habe</b> Fußball <b style="color:var(--dt-ok)">gespielt</b>.</div></div>
+    <div class="step box2"><div class="lead">Wir <b>sind</b> nach Madrid <b style="color:var(--dt-ok)">gefahren</b>.</div></div>
+    <div class="step box2"><div class="lead"><b>Hast</b> du Deutsch <b style="color:var(--dt-ok)">gelernt</b>?</div></div>
   </div>
 </section>
 
@@ -339,13 +429,13 @@ html,body{overflow-x:hidden}
   <div class="eyebrow">Das Partizip II</div>
   <h2>4 Familien 👨‍👩‍👧‍👦</h2>
   <div class="grid g4 mt3">
-    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--sea)">1 · regelmäßig</div><div class="front">ge + … + t</div><div class="tiny mt1">machen · spielen · kaufen · arbeiten</div>
+    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--dt-blue)">1 · regelmäßig</div><div class="front">ge + … + t</div><div class="tiny mt1">machen · spielen · kaufen · arbeiten</div>
       <div class="back">gemacht · gespielt · gekauft · gearbeitet</div></div>
-    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--obwohl)">2 · unregelmäßig</div><div class="front">ge + … + en</div><div class="tiny mt1">essen · trinken · schreiben · sehen</div>
+    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--dt-gold)">2 · unregelmäßig</div><div class="front">ge + … + en</div><div class="tiny mt1">essen · trinken · schreiben · sehen</div>
       <div class="back">gegessen · getrunken · geschrieben · gesehen</div></div>
-    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--deshalb)">3 · trennbar</div><div class="front">auf-<b>ge</b>-…</div><div class="tiny mt1">aufstehen · einkaufen · fernsehen · anrufen</div>
+    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--dt-ok)">3 · trennbar</div><div class="front">auf-<b>ge</b>-…</div><div class="tiny mt1">aufstehen · einkaufen · fernsehen · anrufen</div>
       <div class="back">aufgestanden · eingekauft · ferngesehen · angerufen</div></div>
-    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--rose)">4 · ohne ge-</div><div class="front">-ieren · be- · ver-</div><div class="tiny mt1">studieren · telefonieren · besuchen · verstehen</div>
+    <div class="rv" onclick="rv(this)"><div class="lbl" style="color:var(--dt-red)">4 · ohne ge-</div><div class="front">-ieren · be- · ver-</div><div class="tiny mt1">studieren · telefonieren · besuchen · verstehen</div>
       <div class="back">studiert · telefoniert · besucht · verstanden</div></div>
   </div>
 </section>
@@ -353,19 +443,19 @@ html,body{overflow-x:hidden}
 <!-- 12 HABEN/SEIN -->
 <section class="slide bg-ink dark" data-min="35–37" data-note="Regla simple: SEIN = me muevo de A a B, o cambio de estado (+ sein, bleiben, passieren). Todo lo demás, HABEN (≈ 90%).">
   <div class="eyebrow">haben oder sein?</div>
-  <h2>90 % <span style="color:var(--mint)">haben</span> · 10 % <span style="color:var(--gold)">sein</span></h2>
+  <h2>90 % <span style="color:var(--dt-gold)">haben</span> · 10 % <span style="color:var(--dt-ok)">sein</span></h2>
   <div class="grid g2 mt3">
-    <div class="box2" style="border-color:var(--gold)">
-      <h3 style="color:var(--gold)">SEIN 🚶➡️📍</h3>
+    <div class="box2" style="border-color:var(--dt-ok)">
+      <h3 style="color:var(--dt-ok)">SEIN 🚶➡️📍</h3>
       <p class="lead mt1">Movimiento A → B</p><div class="tiny mt1" style="opacity:.85">gehen · fahren · fliegen · kommen · laufen</div>
       <p class="lead mt2">Cambio de estado</p><div class="tiny mt1" style="opacity:.85">aufstehen · einschlafen · werden</div>
       <p class="lead mt2">+ los 3 raros</p><div class="tiny mt1" style="opacity:.85">sein → gewesen · bleiben → geblieben · passieren → passiert</div>
     </div>
-    <div class="box2" style="border-color:var(--mint)">
-      <h3 style="color:var(--mint)">HABEN ✅</h3>
+    <div class="box2" style="border-color:var(--dt-gold)">
+      <h3 style="color:var(--dt-gold)">HABEN ✅</h3>
       <p class="lead mt1">Todo lo demás</p>
       <div class="tiny mt1" style="opacity:.85">essen · spielen · lernen · sehen · schlafen · kaufen · machen…</div>
-      <div class="step warnbox mt3" style="color:#fff">🤔 Ich <b>habe</b> geschlafen — pero Ich <b>bin</b> eingeschlafen. ¿Por qué?</div>
+      <div class="step warnbox mt3" style="color:var(--dt-paper)">🤔 Ich <b>habe</b> geschlafen — pero Ich <b>bin</b> eingeschlafen. ¿Por qué?</div>
     </div>
   </div>
 </section>
@@ -518,9 +608,9 @@ function ch(btn,ok){
   const q=btn.closest('.q');if(q.classList.contains('right'))return;
   q.querySelectorAll('.pick').forEach(b=>b.style.cssText='');
   q.classList.remove('bad');void q.offsetWidth;
-  if(ok){q.classList.add('right');btn.style.cssText='background:var(--mint);color:#fff;border-color:var(--mint)';
-    q.querySelector('.gap').textContent=btn.textContent;q.querySelector('.gap').style.color='var(--mint)';}
-  else{q.classList.add('bad');btn.style.cssText='background:var(--rose);color:#fff;border-color:var(--rose)';}
+  if(ok){q.classList.add('right');btn.style.cssText='background:var(--dt-ok);color:var(--dt-on-accent);border-color:var(--dt-ok)';
+    q.querySelector('.gap').textContent=btn.textContent;q.querySelector('.gap').style.color='var(--dt-ok)';}
+  else{q.classList.add('bad');btn.style.cssText='background:var(--dt-red);color:var(--dt-on-accent);border-color:var(--dt-red)';}
   const root=q.parentElement;
   document.getElementById('sc1').textContent=root.querySelectorAll('.q.right').length+' / '+root.querySelectorAll('.q').length;
 }
@@ -587,14 +677,14 @@ function bCheck(root){
   const ok=[s.a,...s.alt].some(x=>norm(x)===got);
   const d=root.querySelector('.drop'),m=root.querySelector('.bmsg');
   d.classList.remove('ok','no');void d.offsetWidth;
-  if(ok){d.classList.add('ok');m.textContent='✓ Richtig!';m.style.color='var(--mint)'}
-  else{d.classList.add('no');m.textContent=root._picked.length<words(s.a).length?'… faltan palabras':'✗ Nochmal!';m.style.color='var(--rose)'}
+  if(ok){d.classList.add('ok');m.textContent='✓ Richtig!';m.style.color='var(--dt-ok)'}
+  else{d.classList.add('no');m.textContent=root._picked.length<words(s.a).length?'… faltan palabras':'✗ Nochmal!';m.style.color='var(--dt-red)'}
 }
 function bShow(root){
   const s=root._set[root._i],d=root.querySelector('.drop');
   d.innerHTML='';words(s.a).forEach(x=>{const e=document.createElement('span');e.className='tile';e.textContent=x;d.appendChild(e)});
   d.className='drop ok';root.querySelectorAll('.tiles .tile').forEach(t=>t.classList.add('used'));
-  root._picked=[];const m=root.querySelector('.bmsg');m.textContent='→ '+s.a;m.style.color='var(--mint)';
+  root._picked=[];const m=root.querySelector('.bmsg');m.textContent='→ '+s.a;m.style.color='var(--dt-ok)';
 }
 document.querySelectorAll('.builder').forEach(initBuilder);
 
@@ -628,7 +718,7 @@ function hsAns(aux){
   if(!hsCur||hsDone)return;hsDone=true;
   const ok=aux===hsCur[1],full='ich '+(hsCur[1]==='haben'?'habe':'bin')+' '+hsCur[2];
   const r=document.getElementById('hsRes');
-  r.textContent=(ok?'✔ ':'✘ ')+full;r.style.color=ok?'#6ee7b7':'#fda4af';
+  r.textContent=(ok?'✔ ':'✘ ')+full;r.style.color=ok?'var(--dt-ok)':'var(--dt-red)';
   ok?hsOk++:hsBad++;
   document.getElementById('hsScore').textContent='✔ '+hsOk+' · ✘ '+hsBad;
 }
