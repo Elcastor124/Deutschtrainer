@@ -3,12 +3,13 @@
 //   node scripts/pres-shots.mjs [id ...]        → shots/pres/<id>/NN.png + shots/pres/<id>/contraste.json  (1600×900)
 //   W=390 H=844 node scripts/pres-shots.mjs id  → tamaño móvil (carpeta <id>-m)
 //   NOSHOTS=1 …                                  → solo el informe de contraste
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { launch, sleep } from './cdp.mjs';
 
 const root = resolve(import.meta.dirname, '..');
+const pub = resolve(root, 'public');
 const catalog = JSON.parse(readFileSync(resolve(root, 'public/presentaciones/catalogo.json'), 'utf8'));
 const want = process.argv.slice(2);
 const list = catalog.filter((e) => !want.length || want.includes(e.id));
@@ -20,10 +21,11 @@ const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', json:
 const srv = createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/api/health') { res.end('ok'); return; }
-  const f = p === '/design-tokens.css' ? resolve(root, 'src/design/tokens.css') : resolve(root, 'public' + p);
-  if (!f.startsWith(root) || !existsSync(f)) { res.statusCode = 404; res.end(); return; }
+  // Solo sirve public/ (y los tokens): nada de «..» ni rutas fuera de esa carpeta.
+  const f = p === '/design-tokens.css' ? resolve(root, 'src/design/tokens.css') : resolve(pub, '.' + p);
+  if (p.includes('..') || (f !== resolve(root, 'src/design/tokens.css') && !f.startsWith(pub + sep)) || !existsSync(f) || !statSync(f).isFile()) { res.statusCode = 404; res.end(); return; }
   res.setHeader('content-type', TYPES[f.split('.').pop()] ?? 'application/octet-stream'); res.end(readFileSync(f));
-}).listen(0);
+}).listen(0, '127.0.0.1');
 await new Promise((r) => srv.once('listening', r));
 const L = await launch({ shots: 'shots/pres', base: process.env.BASE ?? `http://127.0.0.1:${srv.address().port}` });
 
